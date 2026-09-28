@@ -14,16 +14,16 @@ including the parts that were wrong, is `research/working-notes.md`; the G0 draf
 
 ## Gate ladder
 
-**PENDING vendoring of `process/standards/`.** The candidate source repositories disagree (below), so
-no process files have been vendored and the ladder is not restated here until the Lead picks a
-source.
+Not yet written. The process standards and role agents for this project will be written in this
+repository (`process/standards/`, `process/agents/`), not imported from other projects. G0 is
+charter approval (`charter/00-charter.md`); pre-registration in `research/hypotheses.md` follows it.
 
 ## Layout
 
 ```
 charter/00-charter.md     G0 draft, unsigned
-process/standards/        vendored, unmodified — PENDING
-process/agents/           vendored, unmodified — PENDING (mirrored to .claude/agents/)
+process/standards/        empty — to be written for this project
+process/agents/           empty — to be written for this project (mirrored to .claude/agents/)
 research/                 working-notes.md (verbatim) · literature.md · prior-art-2015.md · hypotheses.md (empty)
 src/                      README only until G0
 results/  tests/  paper/  empty
@@ -35,19 +35,3 @@ run_all.py                stub; exits 1 until G3
 
 - Python 3.11.15 (`python --version` at bootstrap, 2026-09-28).
 - `requirements.txt`: numpy, scipy, pandas, pytest, pinned. No solver until the LP solver is chosen.
-
-## Vendoring status
-
-The handoff asks for `process/standards/` and `process/agents/` from `causal_hmc_difficulty` or
-`causal_mc_mining`. Neither has that layout, and they disagree:
-
-- `causal_hmc_difficulty@bc31d8e64cb027594fe59d6f516ba50a76b7a9de` (2026-09-03): has
-  `process/standards/` (data-hygiene, figures-and-disclosure, validation-protocol) and
-  `process/charters/` (six role charters: quant-lead, researcher, developer, risk, editor,
-  replication-referee, gates G0–G7). No `process/agents/`, no `.claude/agents/`.
-- `causal_mc_mining@707ab0e385a3e3893a817173187c6b800523eae3` (2026-09-20): no `process/` at all.
-  Has `.claude/agents/` (seven agents with frontmatter: lead, bibliographer, developer, writer,
-  reviewer, editor, replication-referee) and `.claude/skills/`. Its "G1–G5" are hypothesis goals in
-  `charter/roadmap.md`, not process gates.
-
-Per the handoff, they were not merged. Awaiting the Lead's choice.

@@ -121,8 +121,8 @@ in a separate note, against the signed-minimal-martingale-measure explanation (n
    when it comes from a tail criterion rather than a conditional expectation (notes §15 item 9).
    Analytical; may precede any computation.
 5. **LP solver choice.** Not made; `requirements.txt` carries no solver until it is.
-6. **Source of the vendored process files** (`process/standards/`, `process/agents/`). Not yet
-   vendored: the candidate repositories disagree (see the README).
+6. **Process standards and role agents** (`process/standards/`, `process/agents/`): to be written
+   for this project; nothing is imported from other repositories.
 
 ## 8. Declared conflicts
 
@@ -132,8 +132,7 @@ in a separate note, against the signed-minimal-martingale-measure explanation (n
 - The paper tests a published interpretation by Pochart & Bouchaud (2004).
 - The anchored estimator is shrinkage toward a prior — the artefact class the author's VaR paper
   (*Stability Is Not Evidence*) documents. The γ = 0 ablation exists to test it (notes §12).
-- Per `process/agents/` (pending vendoring) and notes §12, the Risk agent and the Replication Referee
-  are **not told** that the construction or the audited method is the operator's.
+- Per notes §12, the Risk agent and the Replication Referee are **not told** that the construction or the audited method is the operator's.
 
 ---
 
