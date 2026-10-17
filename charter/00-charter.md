@@ -23,10 +23,12 @@ scenarios and the LP settles on an arbitrary vertex. The L1 anchor to the minimu
 separates the two: what survives anchoring is the economic effect; what disappears was degeneracy.
 Both outcomes are publishable.
 
-**Scope (proposed, pending the Lead — §7):** hedging under incompleteness, not pricing. The price is
-pinned by projection (orthogonality of the local error to the value basis), a construction that is
-Pochart & Bouchaud's own and is cited, not claimed (notes §6.1 as corrected by §16.2). No claim is
-made about the price (notes §8).
+**Scope (decided by the Lead, 2026-10-17):** hedging under incompleteness, not pricing. The price
+gap between the variance and the shortfall criteria appears in the motivation only, as a
+consequence of the hedge disagreement; no result about the price is claimed or reported (notes §8).
+The price is pinned by a constraint on the local error — projection or a single mean condition, to
+be decided (§7 item 7). The construction is Pochart & Bouchaud's own and is cited, not claimed
+(notes §6.1 as corrected by §16.2).
 
 ## 2. Why it matters
 
@@ -44,13 +46,15 @@ made about the price (notes §8).
   of (price, delta) pairs indexed by (γ, α); only the variance end has the Föllmer–Schweizer
   interpretation.
 
-**Discussion material — requires sources before use** (notes §14.2, §15 item 11). The institutional
-argument — the desk hedges on a dispersion criterion, risk and capital are charged on a tail
-criterion, and nobody measures the gap — is the author's framing and belongs in a named part of the
-Discussion, not the abstract. Its factual premises (Basel trading-book revision to expected shortfall
-at 97.5%, primary source BCBS d457; CCP margin models as tail-based) are **UNVERIFIED**. The abstract
-keeps only the mechanical statement that each criterion leaves an exposure in the other that it
-never reports.
+**Framing — decided by the Lead, 2026-10-17; requires sources before use** (notes §14.2, §15
+item 11). The institutional argument — the desk hedges on a dispersion criterion, risk and capital
+are charged on a tail criterion, and the gap between them is not measured — is the framing of the
+RiO 2026 talk and of the Introduction. It motivates the question in §1; it is not the claim under
+test, and no result is stated about it. The falsifiable question remains §1. Its factual premises
+(Basel trading-book revision to expected shortfall at 97.5%, primary source BCBS d457; CCP margin
+models as tail-based) are **UNVERIFIED** and must be verified against primary sources before the
+talk abstract is submitted (deadline 27 November 2026). The abstract keeps the mechanical statement
+that each criterion leaves an exposure in the other that it never reports.
 
 ## 3. Benchmark ladder
 
@@ -112,7 +116,8 @@ in a separate note, against the signed-minimal-martingale-measure explanation (n
 
 ## 7. Open decisions for the Lead
 
-1. **Scope:** hedging, not pricing (notes §8). Proposed 2026-09-19, before any run of the technique.
+1. **Scope — DECIDED 2026-10-17:** hedging, not pricing; the price gap appears in the motivation
+   only (§1). Proposed 2026-09-19, before any run of the technique.
 2. **Market vs real options.** Different ladders; likely two papers. Recommendation in the notes: a
    core paper on synthetic generators plus one application (notes §8).
 3. **Co-authorship of the RiO 2026 talk:** whether Jorge P. Zubelli co-authors, given that this work
@@ -120,9 +125,27 @@ in a separate note, against the signed-minimal-martingale-measure explanation (n
 4. **The American-exercise section:** what continuation value the intrinsic value is compared against
    when it comes from a tail criterion rather than a conditional expectation (notes §15 item 9).
    Analytical; may precede any computation.
-5. **LP solver choice.** Not made; `requirements.txt` carries no solver until it is.
+5. **LP solver choice.** Not made; `requirements.txt` carries no solver until it is. The 2015 code
+   used Gurobi (`option_pricing_hmc/article/Examples/Bases/creategurobilp.m`); a licence-free solver
+   is required for the one-command reproduction path.
 6. **Process standards and role agents** (`process/standards/`, `process/agents/`): to be written
    for this project; nothing is imported from other repositories.
+7. **Price constraint — projection or single mean condition.** §1 states projection
+   (orthogonality of the local error to the value basis: one condition per value-basis function).
+   The 2015 anchored solver (`option_pricing_hmc/article/Examples/Bases/optionvares.m`) imposes a
+   single condition, `Aeq = [mean(M1), mean(M2), …]`, `beq = mean(C2)`. These are different
+   constructions. Choose one before G0 and state it in §1.
+8. **Anchor space.** §3 states the anchor on φ alone, `Σ_k |φ(S_t^k) − φ_var(S_t^k)|`. The 2015
+   solver anchors `W'(x − pa)` with `W = V·S` from the SVD of `[M1, M2]`, i.e. on the fitted values
+   of value and hedge jointly. Decide which, and align §3.
+9. **Sign bound on coefficients.** The 2015 solver sets `LB = zeros(nv,1)` — every basis
+   coefficient ≥ 0 — with the unconstrained alternative commented out. A sign bound can flatten φ by
+   itself: a third explanation for the flattening in §1, alongside economics and underdetermination.
+   Either remove it, or keep it and add an ablation that relaxes it. Decided before any rung 2–4
+   result is attributed.
+10. **Reference version of the 2015 solver.** `Examples/Bases/optionvares.m` and
+    `Examples/Example01/optionvares.m` in `option_pricing_hmc` differ. Name the one the 2015 draft's
+    figures came from; replicate that one.
 
 ## 8. Declared conflicts
 

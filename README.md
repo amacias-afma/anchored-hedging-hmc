@@ -31,6 +31,18 @@ talk/rio2026/abstract.md  Research in Options 2026
 run_all.py                stub; exits 1 until G3
 ```
 
+## Related repositories
+
+This repository is the official one for this work. Two others exist and are not developed further:
+
+- `amacias-afma/option_pricing_hmc` — archive. The 2015 draft *Pricing and Hedging with Minimum
+  Local Expected Shortfall and Variance* (Macías & Zubelli, `article/POFMJZ20150423.tex`) and its
+  MATLAB code, including the anchored solver `article/Examples/Bases/optionvares.m`. Reference for
+  replication only.
+- `amacias-afma/pricing_options` — superseded prototype (branch
+  `research/numerical-pricing-benchmarks`, commit `9f5eade`): a variance-HMC in Python. Not a
+  source of results; its `academic_article.tex` is withdrawn.
+
 ## Environment
 
 - Python 3.11.15 (`python --version` at bootstrap, 2026-09-28).
