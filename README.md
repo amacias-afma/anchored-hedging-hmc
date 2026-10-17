@@ -26,6 +26,7 @@ process/standards/        empty — to be written for this project
 process/agents/           empty — to be written for this project (mirrored to .claude/agents/)
 research/                 working-notes.md (verbatim) · literature.md · prior-art-2015.md · hypotheses.md (empty)
 src/                      README only until G0
+notebooks/                exploratory work; nothing there is a result (see notebooks/README.md)
 results/  tests/  paper/  empty
 talk/rio2026/abstract.md  Research in Options 2026
 run_all.py                stub; exits 1 until G3
