@@ -24,7 +24,7 @@ charter approval (`charter/00-charter.md`); pre-registration in `research/hypoth
 charter/00-charter.md     G0 draft, unsigned
 process/standards/        empty — to be written for this project
 process/agents/           empty — to be written for this project (mirrored to .claude/agents/)
-research/                 working-notes.md (verbatim) · literature.md · prior-art-2015.md · hypotheses.md (empty)
+research/                 working-notes.md (verbatim) · theory.md · literature.md · prior-art-2015.md · hypotheses.md (empty)
 src/                      README only until G0
 notebooks/                exploratory work; nothing there is a result (see notebooks/README.md)
 results/  tests/  paper/  empty
