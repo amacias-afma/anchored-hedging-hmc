@@ -1,0 +1,9 @@
+\section{Setup}\label{sec:setup}
+% Argument: fix notation and the incompleteness setting before any method.
+\begin{itemize}
+  \item \textbf{Incompleteness.} Without perfect replication, no-arbitrage does not give a unique price and the residual risk is intrinsic; a criterion tied to preferences is needed \citep{pochart2004shortfall}. Non-constant volatility alone does not break completeness; a non-traded risk source, jumps, or discrete rebalancing does.
+  \item \textbf{Local error.} $\varepsilon = C_{t+1}e^{-r\Delta t} - C_t - \varphi_t\Delta S$; value block $C_t$ and hedge block $\varphi_t$ on function bases.
+  \item \textbf{Criteria.} Variance; CVaR$_\alpha$ at level $\alpha$; the lower partial moment at fixed $\Delta_0$ used by \citet{pochart2004shortfall}. State that the last two are different objectives.
+  \item \textbf{Notation.} $\gamma$ = anchor weight ($\gamma=0$ unanchored CVaR); $\alpha$ = tail level; $\phivar$ = minimum-variance hedge.
+  \item \textbf{Where criteria separate.} Elliptical coincidence; the $\tfrac12\Gamma(\Delta S)^2$ term under discrete rebalancing; skewness of the local error. \todo{skewness pre-test result: placeholder \placeholder{skewness-table}; decides whether the paper exists.}
+\end{itemize}
