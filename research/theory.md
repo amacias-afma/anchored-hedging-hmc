@@ -1,0 +1,172 @@
+# Theory — working notes
+
+**Status: working notes, 2026-10-17. Not pre-registered. Nothing here is a result.**
+This file collects the mathematics as it is agreed, so that notebooks, charter and paper read from
+one place. Open choices are marked **OPEN** and cross-referenced to `charter/00-charter.md` §7.
+
+---
+
+## 1. Setting and notation
+
+- Dates $t_0 < t_1 < \dots < t_n = T$, step $\Delta t$, constant rate $r$.
+- Underlying $S_t$, simulated under the physical measure $\mathbb{P}$ on $N$ scenarios
+  $k = 1,\dots,N$. No risk-neutral measure is assumed.
+- Claim with payoff $H(S_T)$; for the European call $H = (S_T - K)^+$.
+- Discounted one-step increments:
+  $$\Delta\tilde S_t = e^{-r\Delta t}S_{t+\Delta t} - S_t,\qquad
+    \Delta\tilde C_t = e^{-r\Delta t}C_{t+\Delta t} - C_t .$$
+- $C_t = C_t(S_t)$ is the value, $\phi_t = \phi_t(S_t)$ the hedge ratio, both functions of the state.
+- $\mathcal F_t$ is the information at $t$.
+
+## 2. Position and sign convention
+
+The classical derivation is for a **long call**: the holder owns the option and hedges by selling
+$\phi_t$ units of the underlying, portfolio $\Pi_t = C_t - \phi_t S_t$. To cover both sides with one
+derivation, introduce $\varepsilon \in \{+1\ \text{(long)}, -1\ \text{(short)}\}$.
+
+**Local discounted P&L**
+$$J_t(C_t,\phi_t) = \varepsilon\,\big[\,\Delta\tilde C_t - \phi_t\,\Delta\tilde S_t\,\big],
+\qquad \text{loss } L_t = -J_t .$$
+
+Both sides are run and reported. The short side carries the heavy loss tail (§6) and is the main
+case of the motivation.
+
+## 3. The problem at each date
+
+Backward from $C_T = H(S_T)$, at each date:
+
+1. **Price condition** $\;\mathbb{E}[J_t \mid \mathcal F_t] = 0$, which gives
+   $$C_t = \mathbb{E}\big[e^{-r\Delta t}C_{t+\Delta t} - \phi_t\,\Delta\tilde S_t \,\big|\, \mathcal F_t\big].$$
+   Given $\phi_t$, the value is determined; the optimisation is over $\phi_t$ only.
+2. **Hedge** $\;\min_{\phi_t} \mathcal R\big[L_t \mid \mathcal F_t\big]$ for a risk measure
+   $\mathcal R$.
+
+Why the price condition is needed: expected shortfall is translation invariant,
+$\mathrm{ES}(L - c) = \mathrm{ES}(L) - c$, so minimising it over the price has no lower bound.
+Condition 1 pins the price; the risk measure acts on the hedge.
+
+**Finite-basis form.** With $C_t(s) = \sum_a \theta_a K_a(s)$ and $\phi_t(s) = \sum_b \psi_b B_b(s)$,
+condition 1 becomes one of:
+
+- **Projection:** $\frac1N\sum_k K_a(S_t^k)\,J_t^k = 0$ for every value-basis function $a$
+  (orthogonality of the local error to the value basis — the conditional statement projected).
+- **Single mean:** $\frac1N\sum_k J_t^k = 0$ (one condition; what the 2015 code imposes).
+
+**OPEN** (charter §7 item 7): which of the two. The conditional statement in item 1 supports
+projection.
+
+## 4. The three cases
+
+### 4.1 Case 1 — variance
+
+$$\phi_t^{\mathrm{var}} = \frac{\operatorname{Cov}\big(e^{-r\Delta t}C_{t+\Delta t},\, e^{-r\Delta t}S_{t+\Delta t} \mid \mathcal F_t\big)}
+{\operatorname{Var}\big(e^{-r\Delta t}S_{t+\Delta t} \mid \mathcal F_t\big)} .$$
+
+- **Side-symmetric:** $\operatorname{Var}(J) = \operatorname{Var}(-J)$, so $\phi^{\mathrm{var}}$ and the
+  price do not depend on $\varepsilon$.
+- This is the local-risk-minimising hedge (Föllmer–Schweizer); the price is the expectation under
+  the minimal martingale measure. With a basis, it is the joint least-squares problem of Potters,
+  Bouchaud & Šestović (2001).
+- Under the tower property, minimising $\mathbb E[J^2]$ over a basis on the scenario cross-section
+  is consistent with minimising the conditional variance.
+
+### 4.2 Case 2 — expected shortfall
+
+Rockafellar–Uryasev representation, at tail level $\alpha$:
+$$\mathrm{ES}_\alpha(L) = \min_{v}\Big\{ v + \tfrac{1}{1-\alpha}\,\mathbb E\big[(L - v)^+\big]\Big\}.$$
+
+Linear programme at date $t$, variables $(\theta,\psi,v,u)$:
+$$\min\; v + \frac{1}{(1-\alpha)N}\sum_k u_k
+\quad\text{s.t.}\quad u_k \ge L_t^k - v,\;\; u_k \ge 0,\;\; \text{price condition (§3)}.$$
+
+- **Side-dependent:** the tail of $L$ differs from the tail of $-L$, so $\phi^{\mathrm{ES}}$ and the
+  price depend on $\varepsilon$.
+- **Underdetermined away from the tail:** only scenarios beyond the VaR level enter the objective;
+  elsewhere the LP can settle on an arbitrary vertex. This is the degeneracy the anchor addresses.
+
+### 4.3 Case 3 — expected shortfall anchored to the variance hedge
+
+$$\min\; \underbrace{v + \frac{1}{(1-\alpha)N}\sum_k u_k}_{\mathrm{ES}}
+\;+\; \gamma\,\frac1N\sum_k w_k$$
+$$\text{s.t.}\quad \text{constraints of 4.2},\qquad
+w_k \ge \phi_t(S_t^k) - \phi_t^{\mathrm{var}}(S_t^k),\quad
+w_k \ge -\big(\phi_t(S_t^k) - \phi_t^{\mathrm{var}}(S_t^k)\big).$$
+
+- Still a linear programme. This is the point: a weighted sum $\mathrm{ES} + \lambda\,\mathrm{Var}$
+  would be quadratic, and is just one more criterion inside Pochart & Bouchaud's framework.
+- **Limits:** $\gamma = 0$ is the pure-ES LP; for $\gamma$ above a finite threshold $\gamma^*$ the L1
+  penalty is exact and $\phi = \phi^{\mathrm{var}}$ (V0 unit tests).
+- The anchor lives in function space over the scenarios, so it is invariant to how the basis is
+  parameterised. **OPEN** (charter §7 item 8): anchor $\phi$ alone (as written here) or the fitted
+  values of value and hedge jointly (as in the 2015 code).
+- Deliverable: the frontier traced by $\gamma$ — for each $\gamma$, the hedge, and the out-of-sample
+  variance and ES of the residual. Not a single operating point.
+
+## 5. Notation note
+
+$\gamma$ is the weight on the anchor ($\gamma = 0$ is unanchored ES), as in the charter. The 2015
+code uses the opposite convex weighting, `gama·ES + (1−gama)·anchor`; translate when replicating.
+
+## 6. Why the side matters
+
+For a delta-hedged position the local P&L is, to leading order,
+$$J_t \approx \varepsilon\Big[\tfrac12\Gamma_t(\Delta S_t)^2 - \Theta_t\,\Delta t\Big]
+\quad(\text{sign conventions of the Greeks aside}).$$
+
+- **Long ($\varepsilon=+1$):** long gamma; right-skewed P&L, gains on large moves, bounded loss (theta)
+  on small moves. Thin loss tail — variance and ES may nearly coincide (risk of kill criterion KA).
+- **Short ($\varepsilon=-1$):** short gamma; the loss tail is the large moves. This is where the desk
+  (variance) and risk (ES) disagree, and the main case of the motivation.
+
+Text for the paper: *Variance is symmetric in the sign of the P&L, so the minimum-variance price and
+hedge do not depend on the side. Expected shortfall is not: the hedge and the price depend on the
+side, and the buyer's and seller's prices bracket the forward as a bid/ask pair.*
+
+**To verify:** which side Potters–Bouchaud–Šestović (2001) and Pochart–Bouchaud (2004) take.
+
+## 7. Price — motivation only
+
+No result about the price is claimed (charter §1). For the motivation:
+
+- Variance: one price, the minimal-martingale price, no tail premium.
+- ES: side-dependent prices. The seller's price carries a tail load; the gap to the variance price
+  reads as a valuation adjustment.
+- Consistency check (not a backtest): call–put parity must hold **exactly** under variance (the
+  projection is linear in the payoff and the forward is replicated with $\phi = 1$), and only as an
+  **inequality** under ES:
+  $C^{\mathrm{ask}} - P^{\mathrm{bid}} \ge F \ge C^{\mathrm{bid}} - P^{\mathrm{ask}}$.
+- Parity does **not** detect the martingale defect (§9): the bias is identical for the call and the
+  put and cancels in the difference.
+
+## 8. Consistency issues to state, not hide
+
+1. **Cross-sectional vs conditional ES.** The LP minimises the ES of the scenario cross-section at
+   date $t$ (all $S_t^k$ pooled), not the conditional ES at each state. There is no tower property
+   for ES, so the two differ; the pooled tail is dominated by the riskiest states. The paper states
+   the measure as computed.
+2. **Local vs global.** The ES is minimised step by step; the motivation and the backtest concern
+   the ES of the terminal P&L. Sums of local ES are not the global ES. Measure or disclose the gap.
+3. **Tail sample size.** At $\alpha = 97.5\%$ and $N = 10{,}000$, about 250 scenarios lie in the
+   tail of the pooled cross-section. Quantify the noise of the local ES; it motivates the anchor.
+4. **Choice of $\gamma$, $\alpha$.** Researcher degrees of freedom. Report the full frontier; any
+   single point is chosen once on a validation block.
+5. **Sign bound in the 2015 code** (`LB = 0` on all coefficients) can flatten $\phi$ by itself.
+   **OPEN** (charter §7 item 9).
+
+## 9. Known hazard — the martingale defect
+
+When the discounted underlying is not a $\mathbb P$-martingale ($\mu \ne r$), basis-restricted HMC
+is biased even under GBM, where the true price is Black–Scholes for any drift (exploratory finding,
+not yet registered; `projects/h0-finding-martingale-defect.md` in the lab notes). The anchor target
+$\phi^{\mathrm{var}}$ inherits that bias. Kept outside this paper (charter §6), but every experiment
+records $\mu - r$, and the control $\mu = r$ is always run.
+
+## 10. Evaluation (summary; design in the charter and the talk notes)
+
+- **Gates with known truth:** V0 algebra (limits of §4.3, golden LP tests), V1 GBM fine rebalancing
+  (no method separates), V2 GBM coarse rebalancing. Any separation on V1 is a harness bug.
+- **Then:** V3 Heston (vol-of-vol swept), V4 Merton jumps.
+- **Object evaluated:** the hedged P&L at maturity, out of sample on fresh paths, ≥ 10 seeds,
+  median + IQR. Metrics: std, ES at 97.5 %, mean. Comparisons: Diebold–Mariano; Acerbi–Székely for ES.
+- **PIT as validation, not estimation:** realised terminal P&L evaluated in the predicted
+  distribution, built from scenarios not used in fitting; tail-focused test (Berkowitz type).
