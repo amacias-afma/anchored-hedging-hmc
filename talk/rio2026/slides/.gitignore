@@ -1,0 +1,17 @@
+# Synced from results/ by `make sync`; never committed, never edited by hand.
+figures/*
+tables/*
+!figures/.gitkeep
+!tables/.gitkeep
+# LaTeX build products
+*.aux
+*.log
+*.nav
+*.out
+*.snm
+*.toc
+*.vrb
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+main.pdf
