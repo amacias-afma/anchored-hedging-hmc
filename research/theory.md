@@ -161,6 +161,8 @@ not yet registered; `projects/h0-finding-martingale-defect.md` in the lab notes)
 $\phi^{\mathrm{var}}$ inherits that bias. Kept outside this paper (charter §6), but every experiment
 records $\mu - r$, and the control $\mu = r$ is always run.
 
+**Exploratory correction (2026-10-17, not registered; `notebooks/LOG.md`).** In *discrete* time the minimal martingale measure is not risk-neutral, so with μ ≠ r the exact discrete-time minimum-variance price under GBM is **not** Black–Scholes; the gap is O(Δt) (grid solver `reference.py`: −10.1 %, −2.4 %, −0.6 % at Sharpe 2.5 for n = 25, 100, 400). Part of what was read as a method defect is this discretisation gap; the rest is basis error, which grows with the Sharpe ratio and falls with the basis degree. The truth for the gates at finite n is the discrete LRM price from the grid solver; Black–Scholes only in the limit.
+
 ## 10. Evaluation (summary; design in the charter and the talk notes)
 
 - **Gates with known truth:** V0 algebra (limits of §4.3, golden LP tests), V1 GBM fine rebalancing

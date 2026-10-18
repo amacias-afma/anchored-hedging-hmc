@@ -1,0 +1,53 @@
+"""Exact discrete-time minimum-variance (local-risk-minimising) price under GBM.
+
+Reference solver for the gates: no basis, no sampling. The backward recursion of
+``variance.py`` is run on a fine grid in log S, with the true one-step law (Gauss–Hermite) and a
+cubic spline for C_{t+dt}.
+
+Why this, and not Black–Scholes, is the truth at finite n: in discrete time the market is
+incomplete and the minimal martingale measure is not the risk-neutral measure, so with mu != r
+the discrete LRM price differs from Black–Scholes. The difference vanishes as dt -> 0 (first
+order in dt). With mu = r the two coincide up to discretisation of the grid.
+"""
+
+from __future__ import annotations
+
+import numpy as np
+from numpy.polynomial.hermite_e import hermegauss
+from scipy.interpolate import CubicSpline
+
+
+def lrm_price_gbm_grid(
+    s0: float,
+    payoff,
+    mu: float,
+    sigma: float,
+    r: float,
+    maturity: float,
+    n_steps: int,
+    n_grid: int = 4001,
+    n_quad: int = 80,
+    width: float = 8.0,
+):
+    """Return (price, hedge) at t = 0 of the exact discrete-time minimum-variance recursion."""
+    dt = maturity / n_steps
+    z, w = hermegauss(n_quad)
+    w = w / w.sum()
+    spread = width * sigma * np.sqrt(maturity)
+    drift = abs(mu - 0.5 * sigma**2) * maturity
+    x = np.linspace(np.log(s0) - spread - drift, np.log(s0) + spread + drift, n_grid)
+    s = np.exp(x)
+    a = (mu - 0.5 * sigma**2) * dt
+    u = sigma * np.sqrt(dt)
+    c = payoff(s)
+    phi = np.full_like(s, np.nan)
+    for j in range(n_steps):
+        s_next = s[:, None] * np.exp(a + u * z)
+        c_next = payoff(s_next) if j == 0 else CubicSpline(x, c)(np.log(s_next))
+        e_c, e_cs = c_next @ w, (c_next * s_next) @ w
+        e_s = s_next @ w
+        var_s = (s_next**2) @ w - e_s**2
+        phi = (e_cs - e_c * e_s) / var_s
+        c = np.exp(-r * dt) * (e_c - phi * e_s) + phi * s
+    x0 = np.log(s0)
+    return float(np.interp(x0, x, c)), float(np.interp(x0, x, phi))
