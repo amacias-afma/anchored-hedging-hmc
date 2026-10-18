@@ -163,6 +163,8 @@ records $\mu - r$, and the control $\mu = r$ is always run.
 
 **Exploratory correction (2026-10-17, not registered; `notebooks/LOG.md`).** In *discrete* time the minimal martingale measure is not risk-neutral, so with μ ≠ r the exact discrete-time minimum-variance price under GBM is **not** Black–Scholes; the gap is O(Δt) (grid solver `reference.py`: −10.1 %, −2.4 %, −0.6 % at Sharpe 2.5 for n = 25, 100, 400). Part of what was read as a method defect is this discretisation gap; the rest is basis error, which grows with the Sharpe ratio and falls with the basis degree. The truth for the gates at finite n is the discrete LRM price from the grid solver; Black–Scholes only in the limit.
 
+**Exploratory (2026-10-17, not registered; `notebooks/02_bases_and_nodes`).** The recursion is regress-later (Glasserman & Yu; Beutner, Pelsser & Schweizer): P-paths only estimate the one-step law, and the states where $C_t$ is computed and fitted are free. The basis error at high Sharpe comes from fitting $C_t$ where P sends the paths, while the minimum-variance price is an expectation under the minimal martingale measure, which weights the region below. *Martingale nodes* — generated from the estimated law with a martingale drift — remove most of the error (price and hedge) on GBM. **OPEN:** (i) dedicated literature search on the node design before any novelty claim; (ii) behaviour under V3/V4, where the martingale drift is not the MMM; (iii) node design for expected shortfall, which weights the P-tail at each node; (iv) basis and node design frozen before V3/V4.
+
 ## 10. Evaluation (summary; design in the charter and the talk notes)
 
 - **Gates with known truth:** V0 algebra (limits of §4.3, golden LP tests), V1 GBM fine rebalancing
