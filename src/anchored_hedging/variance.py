@@ -82,9 +82,16 @@ class VarianceHMC:
 
     # ------------------------------------------------------------------ fitting
 
-    def fit(self, paths: np.ndarray) -> "VarianceHMC":
-        """Run the backward recursion on training paths of shape (n_steps + 1, n_paths)."""
+    def fit(self, paths: np.ndarray, nodes: np.ndarray | None = None) -> "VarianceHMC":
+        """Run the backward recursion.
+
+        ``paths`` (n_steps + 1, n_paths) are the P-scenarios: they estimate the one-step return
+        law at each date. ``nodes`` (n_steps + 1, n_nodes), optional, are the states at which
+        C_t is computed and the basis is fitted; by default the paths themselves. Regress-later
+        only needs the law, so the nodes are free to cover the region the price depends on.
+        """
         paths = np.asarray(paths, dtype=float)
+        nodes = paths if nodes is None else np.asarray(nodes, dtype=float)
         n = paths.shape[0] - 1
         self.n_steps = n
         self.models: list[LocationScaleReturnModel | None] = [None] * n
@@ -104,18 +111,19 @@ class VarianceHMC:
                 if self.innovation_kind == "normal"
                 else model.innovation(self.n_quad)
             )
-            c_nodes, phi_nodes = self._solve(j, paths[j])
+            c_nodes, phi_nodes = self._solve(j, nodes[j])
             self.node_values[j] = c_nodes
             self.node_hedges[j] = phi_nodes
             if j > 0:
                 basis = (
-                    MonomialBasis.fit(paths[j], c_nodes, self.basis_degree)
+                    MonomialBasis.fit(nodes[j], c_nodes, self.basis_degree)
                     if self.basis_factory is None
-                    else self.basis_factory.fit(paths[j], c_nodes)
+                    else self.basis_factory.fit(nodes[j], c_nodes)
                 )
                 self.bases[j] = basis
-                self.basis_rmse[j] = float(np.sqrt(np.mean((basis(paths[j]) - c_nodes) ** 2)))
+                self.basis_rmse[j] = float(np.sqrt(np.mean((basis(nodes[j]) - c_nodes) ** 2)))
 
+        self.nodes = nodes
         self.price = float(np.mean(self.node_values[0]))
         self.hedge0 = float(np.mean(self.node_hedges[0]))
         return self

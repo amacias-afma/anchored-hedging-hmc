@@ -138,3 +138,37 @@ class LocationScaleReturnModel:
     def innovation(self, n_nodes: int | None = 1000) -> EmpiricalInnovation:
         """Empirical law of the fitted standardised residuals."""
         return EmpiricalInnovation(self.z, n_nodes=n_nodes)
+
+
+def martingale_nodes(
+    paths: np.ndarray,
+    r: float,
+    dt: float,
+    n_nodes: int,
+    seed: int,
+    m_degree: int = 0,
+    s_degree: int = 0,
+) -> np.ndarray:
+    """Node paths generated from the *estimated* one-step law with a martingale drift.
+
+    At each date the scale s(S) and the innovations Z are those estimated from the P-paths; the
+    location is replaced by the one that makes the discounted price a martingale,
+    m~(S) = r - ln M_Z(s(S) dt) / dt. Nothing about the true generator is used. The nodes cover
+    the region weighted by a martingale measure instead of the region visited under P.
+    """
+    paths = np.asarray(paths, dtype=float)
+    n = paths.shape[0] - 1
+    rng = np.random.default_rng(seed)
+    out = np.empty((n + 1, n_nodes))
+    out[0] = paths[0, 0]
+    for j in range(n):
+        model = LocationScaleReturnModel.fit(paths[j], paths[j + 1], dt, m_degree, s_degree)
+        innov = model.innovation(None)
+        z = rng.choice(model.z, size=n_nodes, replace=True)
+        u = model.s(out[j]) * dt
+        if np.ptp(u) == 0:
+            m_tilde = r * dt - np.log(innov.mgf(u[0]))
+        else:
+            m_tilde = r * dt - np.log(np.concatenate([innov.mgf(c) for c in np.array_split(u, max(1, u.size // 500))]))
+        out[j + 1] = out[j] * np.exp(m_tilde + u * z)
+    return out
