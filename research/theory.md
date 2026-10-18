@@ -1,6 +1,6 @@
 # Theory — working notes
 
-**Status: working notes, 2026-10-17. Not pre-registered. Nothing here is a result.**
+**Status: working notes, 2026-10-18. Not pre-registered. Nothing here is a result.**
 This file collects the mathematics as it is agreed, so that notebooks, charter and paper read from
 one place. Open choices are marked **OPEN** and cross-referenced to `charter/00-charter.md` §7.
 
@@ -54,6 +54,58 @@ condition 1 becomes one of:
 
 **OPEN** (charter §7 item 7): which of the two. The conditional statement in item 1 supports
 projection.
+
+### 3.1 Implemented scheme for case 1 (per-node, regress-later)
+
+**Status: implemented (`src/anchored_hedging/`), exploratory evidence only (`notebooks/01`, `02`,
+`scratch_law_oos.py`; `notebooks/LOG.md`). Not registered.**
+
+**Algorithm.** Backward from $C_T = H$; at each date $t_j$:
+
+1. **One-step law.** From the P-paths, $\alpha = \ln(S_{t+\Delta t}/S_t)/\Delta t = m(S) + s(S)\,Z$:
+   $m$, $s^2$ low-order polynomials in $\ln S$ by least squares; $Z$ the pooled standardised
+   residuals (or $N(0,1)$). Empirical $Z$ compressed to $M$ quantiles **rescaled to the sample
+   mean and variance** (unscaled mid-point quantiles under-disperse: variance 0.97 at $M=50$, a
+   −0.3 % price bias).
+2. **Nodes.** States $S^\ell_t$ where $C_t$ is computed. Default: the P-paths. Preferred:
+   *martingale nodes* — paths from the estimated law with drift $\tilde m = r - \ln M_Z(s\Delta t)/\Delta t$.
+3. **Per-node moments.** With $S' = S e^{(m + sZ)\Delta t}$ and $C' = C_{t+\Delta t}(S')$:
+   $\phi = \mathrm{Cov}(C',S'\mid S)/\mathrm{Var}(S'\mid S)$,
+   $C = e^{-r\Delta t}(\mathbb E[C'\mid S] - \phi\,\mathbb E[S'\mid S]) + \phi S$.
+   Monomial basis: closed form through $M_Z$; any other basis, or the last step: quadrature of $Z$.
+4. **Project** $C_t$ on the basis at the nodes, to evaluate it at off-node successors next step.
+
+This is regress-later (Glasserman & Yu; Beutner, Pelsser & Schweizer) — an implementation choice,
+not a contribution.
+
+**Findings so far (GBM, $n = 25$, $N = 15{,}000$, 10 seeds; truth = exact discrete LRM on a grid).**
+
+- Gates: call–put parity to round-off at any drift; $\mu = r$ recovers Black–Scholes (−0.1 %).
+- With $\mu \ne r$ the discrete LRM price is not Black–Scholes (§9); compare against the grid truth.
+- With P-nodes, error grows with the Sharpe ratio (monomial deg 4: −30 % at Sharpe 2.5; hinge 32:
+  −11 %). The basis is fitted where P sends the paths, not where the MMM weights.
+- With martingale nodes, error ≤ 0.06 % (hinge 16, normal $Z$) and the $t=0$ hedge error falls
+  from +0.23 to −0.0005 at Sharpe 2.5; with estimated $Z$ (moment-matched) −0.06 to +0.33 % across
+  seeds, no Sharpe dependence.
+- The estimated law holds out of sample: test exceedances of the training 2.5/97.5 % quantiles
+  4.9–5.5 %. The marginal PIT is weak against a misspecified $s(S)$; a conditional PIT (by $S$
+  bucket, or $z^2$ on $S$) is the right check when $s$ depends on the state.
+
+**Note — known generator.** In the synthetic rungs (V1–V4) we simulate the scenarios ourselves,
+so the generator is known: $\mu$, $\sigma$, the law of $Z$, and for Heston/Merton the full
+transition. The law can then be **plugged in** instead of estimated — exact $m$, $s$, $M_Z$ and
+quadrature — which removes estimation error and isolates the method (basis, nodes, risk
+measure). Use both modes:
+
+| Mode | Law | Use |
+|---|---|---|
+| Oracle | true transition of the simulator | method gates; separates basis/node error from estimation error |
+| Estimated | $m(S), s(S), Z$ from the P-paths | the realistic setting, and the only one for historical data (Nivel 2) |
+
+Report oracle and estimated side by side on each rung; the gap between them is the cost of
+estimating the law. Do not spend more effort on the estimator than that comparison requires.
+For Heston the one-step law also depends on the variance state, so the oracle uses the true
+two-factor transition and the estimated mode needs $v_t$ (or a proxy) as a state; decided at V3.
 
 ## 4. The three cases
 
