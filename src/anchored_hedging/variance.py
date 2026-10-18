@@ -17,7 +17,11 @@ The four conditional moments are explicit, without simulating successors:
       E[(S'/s_ref)^p | S] = (S/s_ref)^p exp(p m(S) dt) M_Z(p s(S) dt).
 
 * At the last step C' is the payoff (not polynomial) and the moments are computed with the
-  quadrature rule of Z.
+  quadrature rule of Z. With a non-monomial ``basis_factory`` (``bases.py``) every step uses the
+  quadrature rule.
+
+This fit-next-date-then-integrate-exactly scheme is "regress-later" (Glasserman & Yu); it is an
+implementation choice here, not a contribution.
 
 After the per-node values C_t(S^l) are computed on the nodes, C_t is projected on the basis so
 that it can be evaluated at off-path points in the next backward step. That projection is the
@@ -60,8 +64,9 @@ class VarianceHMC:
         s_degree: int = 0,
         innovation: str = "empirical",
         n_quad: int = 1000,
+        basis_factory=None,
     ):
-        if basis_degree < 1:
+        if basis_factory is None and basis_degree < 1:
             raise ValueError("basis_degree must be >= 1 (Var(S'|S) needs the second power)")
         if innovation not in ("empirical", "normal"):
             raise ValueError("innovation must be 'empirical' or 'normal'")
@@ -73,6 +78,7 @@ class VarianceHMC:
         self.s_degree = s_degree
         self.innovation_kind = innovation
         self.n_quad = n_quad
+        self.basis_factory = basis_factory  # None: monomials with the MGF closed form
 
     # ------------------------------------------------------------------ fitting
 
@@ -102,7 +108,11 @@ class VarianceHMC:
             self.node_values[j] = c_nodes
             self.node_hedges[j] = phi_nodes
             if j > 0:
-                basis = MonomialBasis.fit(paths[j], c_nodes, self.basis_degree)
+                basis = (
+                    MonomialBasis.fit(paths[j], c_nodes, self.basis_degree)
+                    if self.basis_factory is None
+                    else self.basis_factory.fit(paths[j], c_nodes)
+                )
                 self.bases[j] = basis
                 self.basis_rmse[j] = float(np.sqrt(np.mean((basis(paths[j]) - c_nodes) ** 2)))
 
@@ -134,15 +144,17 @@ class VarianceHMC:
         a = model.m(s) * self.dt
         u = model.s(s) * self.dt
         if j + 1 == self.n_steps:
-            return self._moments_quadrature(s, a, u, innov)
+            return self._moments_quadrature(s, a, u, innov, self.payoff)
+        if self.basis_factory is not None:
+            return self._moments_quadrature(s, a, u, innov, self.bases[j + 1])
         return self._moments_mgf(s, a, u, innov, self.bases[j + 1])
 
-    def _moments_quadrature(self, s, a, u, innov: Innovation):
+    def _moments_quadrature(self, s, a, u, innov: Innovation, value_next):
         out = [np.empty(s.size) for _ in range(4)]
         for lo in range(0, s.size, _CHUNK):
             sl = slice(lo, lo + _CHUNK)
             s_next = s[sl, None] * np.exp(a[sl, None] + u[sl, None] * innov.nodes)
-            c_next = self.payoff(s_next)
+            c_next = value_next(s_next)
             w = innov.weights
             e_s = s_next @ w
             out[0][sl] = c_next @ w
