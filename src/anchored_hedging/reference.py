@@ -28,8 +28,13 @@ def lrm_price_gbm_grid(
     n_grid: int = 4001,
     n_quad: int = 80,
     width: float = 8.0,
+    return_grid: bool = False,
 ):
-    """Return (price, hedge) at t = 0 of the exact discrete-time minimum-variance recursion."""
+    """Return (price, hedge) at t = 0 of the exact discrete-time minimum-variance recursion.
+
+    With ``return_grid=True`` also return ``(s_grid, value, hedge)`` on the whole grid at t = 0,
+    i.e. the value and hedge functions with ``n_steps`` steps to maturity.
+    """
     dt = maturity / n_steps
     z, w = hermegauss(n_quad)
     w = w / w.sum()
@@ -50,4 +55,7 @@ def lrm_price_gbm_grid(
         phi = (e_cs - e_c * e_s) / var_s
         c = np.exp(-r * dt) * (e_c - phi * e_s) + phi * s
     x0 = np.log(s0)
-    return float(np.interp(x0, x, c)), float(np.interp(x0, x, phi))
+    out = (float(np.interp(x0, x, c)), float(np.interp(x0, x, phi)))
+    if return_grid:
+        return out + ((s, c, phi),)
+    return out
