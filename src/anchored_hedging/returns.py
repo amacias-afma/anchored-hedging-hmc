@@ -55,7 +55,7 @@ class EmpiricalInnovation(Innovation):
     """Empirical law of the pooled standardised residuals.
 
     With ``n_nodes`` set, the sample is compressed to equally weighted empirical quantiles at
-    ``(j + 0.5) / n_nodes`` — deterministic and smoother than a random subsample.
+    ``(j + 0.5) / n_nodes``, rescaled to the mean and variance of the full sample.
 
     Caution: for heavy-tailed Z the population MGF does not exist for u > 0; the empirical one is
     finite but dominated by the largest residuals. Keep the basis degree low in that regime.
@@ -64,8 +64,12 @@ class EmpiricalInnovation(Innovation):
     def __init__(self, z: np.ndarray, n_nodes: int | None = None):
         z = np.sort(np.asarray(z, dtype=float).ravel())
         if n_nodes is not None and n_nodes < z.size:
+            mean, sd = z.mean(), z.std()
             probs = (np.arange(n_nodes) + 0.5) / n_nodes
-            z = np.quantile(z, probs)
+            q = np.quantile(z, probs)
+            # mid-point quantiles thin the tails (variance 0.97 at 50 nodes); match the first
+            # two moments of the full sample so the compressed law is not under-dispersed
+            z = mean + (q - q.mean()) * (sd / q.std())
         self.nodes = z
         self.weights = np.full(z.size, 1.0 / z.size)
 

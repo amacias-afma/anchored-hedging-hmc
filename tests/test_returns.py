@@ -49,3 +49,11 @@ def test_fit_recovers_gbm_location_and_scale():
     assert model.m(100.0)[0] == pytest.approx(mu - 0.5 * sigma**2, abs=4 * se_m)
     assert model.s(100.0)[0] == pytest.approx(sigma / np.sqrt(dt), rel=0.01)
     assert np.mean(model.z) == pytest.approx(0.0, abs=1e-10)
+
+
+def test_quantile_compression_preserves_mean_and_variance():
+    """Without moment matching, 50 mid-point quantiles have variance about 0.97."""
+    z = np.random.default_rng(3).standard_normal(20_000)
+    innov = EmpiricalInnovation(z, n_nodes=50)
+    assert innov.nodes @ innov.weights == pytest.approx(z.mean(), abs=1e-12)
+    assert (innov.nodes**2) @ innov.weights - (innov.nodes @ innov.weights) ** 2 == pytest.approx(z.var(), rel=1e-10)
