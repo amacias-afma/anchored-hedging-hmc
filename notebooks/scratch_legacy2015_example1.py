@@ -11,16 +11,21 @@ root = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(root / "src"))
 from anchored_hedging import legacy2015 as L
 
+VARIANTS = {
+    "faithful": dict(),  # MATLAB as written
+    "raw": dict(american=False, truncate=False, clip_delta=False, lb_zero=False),  # no post-processing, no sign bound
+}
 rows = []
-for dist in ("normal", "t"):
+for variant, kw in VARIANTS.items():
+  for dist in ("normal", "t"):
     for seed in range(10):
         t0 = time.time()
-        out = L.example1(seed=seed, dist=dist)
+        out = L.example1(seed=seed, dist=dist, **kw)
         for m, st in out["stats"].items():
-            rows.append(dict(dist=dist, seed=seed, model=m, **st,
+            rows.append(dict(variant=variant, dist=dist, seed=seed, model=m, **st,
                              price0=out["price0"].get(m, np.nan), delta0=out["delta0"].get(m, np.nan)))
-        print(dist, seed, f"{time.time() - t0:.1f}s", flush=True)
+        print(variant, dist, seed, f"{time.time() - t0:.1f}s", flush=True)
 df = pd.DataFrame(rows)
 df.to_csv(sys.argv[1] if len(sys.argv) > 1 else "legacy2015_example1.csv", index=False)
-g = df.groupby(["dist", "model"])[["var", "VaR95", "CVaR95", "mean", "price0", "delta0"]]
+g = df.groupby(["variant", "dist", "model"])[["var", "VaR95", "CVaR95", "mean", "price0", "delta0"]]
 print(g.median().round(3)); print("IQR"); print((g.quantile(.75) - g.quantile(.25)).round(3))

@@ -108,7 +108,8 @@ def option_variance(m1, m2, c2, truncate=True):
     ``quadprog(H, f, [], [], Aeq, beq)`` with H = Cov(h), f = Cov(h, -C2) — no bounds.
     """
     m1, m2 = np.atleast_2d(m1.T).T, np.atleast_2d(m2.T).T
-    aux = np.column_stack([m1, m2, -np.asarray(c2, float)])
+    d = _col_scale(np.column_stack([m1, m2]))  # same QP in p_s = d * p; conditioning only
+    aux = np.column_stack([np.column_stack([m1, m2]) / d, -np.asarray(c2, float)])
     cov = np.cov(aux, rowvar=False)
     h, f = cov[:-1, :-1], cov[:-1, -1]
     e = aux.mean(axis=0)
@@ -116,7 +117,7 @@ def option_variance(m1, m2, c2, truncate=True):
     nv = h.shape[0]
     kkt = np.block([[h, a_eq[:, None]], [a_eq[None, :], np.zeros((1, 1))]])
     rhs = np.concatenate([-f, [b_eq]])
-    x = np.linalg.lstsq(kkt, rhs, rcond=None)[0][:nv]
+    x = np.linalg.lstsq(kkt, rhs, rcond=None)[0][:nv] / d
     q = m1 @ x[: m1.shape[1]]
     return (np.maximum(q, 0) if truncate else q), x
 
@@ -325,6 +326,8 @@ def example1(
     scale_t: bool = False,
     lb_zero: bool = True,
     u_norm: str = "full",
+    truncate: bool = True,
+    clip_delta: bool = True,
 ):
     """Bases/ExemploDifS.m — paper section 4.1 (one-year call, S0=100, K=110, dates 0, 0.5, 1).
 
@@ -336,6 +339,7 @@ def example1(
     section 4.1), plus prices and hedges at t = 0 and at t = 0.5.
     """
     rng = np.random.default_rng(seed)
+    clip = (lambda v: np.maximum(v, 0)) if clip_delta else (lambda v: v)
     dt = 1.0 / (n_dates - 1)
     x = np.zeros((ns, n_dates))
     x[:, 0] = s0
@@ -372,27 +376,27 @@ def example1(
         # variance
         c2 = cval["var"][:, t + 1] * np.exp(-r * dt)
         if t > 0:
-            qv, p = option_variance(m1, m2, c2)
+            qv, p = option_variance(m1, m2, c2, truncate=truncate)
             cval["var"][:, t] = np.maximum(intrinsic[:, t], qv)
-            dval["var"][:, t] = np.maximum(bd @ p[nc : nc + nd], 0)
+            dval["var"][:, t] = clip(bd @ p[nc : nc + nd])
         else:
             cv = np.cov(dx, c2)
             d0 = cv[0, 1] / cv[0, 0]
             cval["var"][:, t] = c2.mean() - d0 * dx.mean()
-            dval["var"][:, t] = max(d0, 0)
+            dval["var"][:, t] = clip(d0)
 
         # expected shortfall
         c2 = cval["es"][:, t + 1] * np.exp(-r * dt)
-        qe, p, _ = option_exsh(m1, m2, c2, beta0, lb_zero=lb_zero)
+        qe, p, _ = option_exsh(m1, m2, c2, beta0, lb_zero=lb_zero, truncate=truncate)
         cval["es"][:, t] = np.maximum(intrinsic[:, t], qe) if t > 0 else qe
-        dval["es"][:, t] = np.maximum(bd @ p[nc : nc + nd], 0) if t > 0 else max(p[1], 0)
+        dval["es"][:, t] = clip(bd @ p[nc : nc + nd]) if t > 0 else clip(p[1])
 
         # variance + expected shortfall (anchored)
         c2 = cval["ves"][:, t + 1] * np.exp(-r * dt)
         _, pa = option_variance(m1, m2, c2)
-        qa, p, _ = option_vares(m1, m2, c2, beta0, pa, gama, lb_zero=lb_zero, u_norm=u_norm)
+        qa, p, _ = option_vares(m1, m2, c2, beta0, pa, gama, lb_zero=lb_zero, u_norm=u_norm, truncate=truncate)
         cval["ves"][:, t] = np.maximum(intrinsic[:, t], qa) if t > 0 else qa
-        dval["ves"][:, t] = np.maximum(bd @ p[nc : nc + nd], 0) if t > 0 else max(p[1], 0)
+        dval["ves"][:, t] = clip(bd @ p[nc : nc + nd]) if t > 0 else clip(p[1])
 
     # statistics of dW over the last step, from t = 0.5 (MATLAB to = 2)
     to = 1
