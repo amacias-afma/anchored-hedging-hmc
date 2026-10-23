@@ -16,7 +16,8 @@ not state. Each one is a keyword argument so it can be switched off:
 * ``american=True`` in the Example-1 driver — the value is ``max(intrinsic, continuation)`` at
   every date, as in ``ExemploDifS.m``, although the text describes a European call.
 
-Solvers: Gurobi is replaced by HiGHS (``scipy.optimize.linprog``); MATLAB ``quadprog`` by the KKT
+Solvers: Gurobi is replaced by HiGHS (``scipy.optimize.linprog``) with an equivalent positive column scaling of the LPs (the
+2015 basis reaches 1e15 on heavy-tailed scenarios); MATLAB ``quadprog`` by the KKT
 system solved in least squares (minimum-norm solution when the basis is collinear — fitted
 values are unique, coefficients need not be).
 
@@ -120,6 +121,15 @@ def option_variance(m1, m2, c2, truncate=True):
     return (np.maximum(q, 0) if truncate else q), x
 
 
+def _col_scale(mm):
+    """Positive column scales. Solving in p_s = d * p is the same LP (sign bounds preserved);
+    needed because the 2015 basis reaches 1e13-1e15 on heavy-tailed scenarios, which HiGHS
+    rejects as a model error."""
+    d = np.abs(mm).max(axis=0)
+    d[d == 0] = 1.0
+    return d
+
+
 def _solve_lp(c, a_ub, b_ub, a_eq, b_eq, bounds):
     res = linprog(c, A_ub=a_ub, b_ub=b_ub, A_eq=a_eq, b_eq=b_eq, bounds=bounds, method="highs")
     if res.status != 0:
@@ -137,13 +147,17 @@ def option_exsh(m1, m2, c2, beta0, lb_zero=True, truncate=True):
     ns, nc = m1.shape
     nv = nc + m2.shape[1]
     c = np.concatenate([np.zeros(nv), [1.0], np.full(ns, 1.0 / (ns * (1 - beta0)))])
+    mm = np.column_stack([m1, m2])
+    d = _col_scale(mm)
+    mms = mm / d
     a_ub = sparse.hstack(
-        [sparse.csr_matrix(-np.column_stack([m1, m2])), -sparse.csr_matrix(np.ones((ns, 1))), -sparse.identity(ns)]
+        [sparse.csr_matrix(-mms), -sparse.csr_matrix(np.ones((ns, 1))), -sparse.identity(ns)]
     ).tocsr()
-    a_eq = np.concatenate([m1.mean(0), m2.mean(0), [0.0], np.zeros(ns)])[None, :]
+    a_eq = np.concatenate([mms.mean(0), [0.0], np.zeros(ns)])[None, :]
     lb_p = 0.0 if lb_zero else None
     bounds = [(lb_p, None)] * nv + [(None, None)] + [(0.0, None)] * ns
     x, fun = _solve_lp(c, a_ub, -c2, a_eq, [c2.mean()], bounds)
+    x[:nv] /= d
     q = m1 @ x[:nc]
     return (np.maximum(q, 0) if truncate else q), x, fun
 
@@ -173,14 +187,16 @@ def option_vares(m1, m2, c2, beta0, pa, gama, lb_zero=True, truncate=True, u_nor
     wt[~keep] = 0.0
     wpa = wt @ pa
 
+    d = _col_scale(mm)
+    mms, wts = mm / d, wt / d  # same LP in p_s = d * p
     z_n = sparse.csr_matrix((ns, nv))
     a1 = sparse.hstack(
-        [sparse.csr_matrix(-mm), -sparse.csr_matrix(np.ones((ns, 1))), -sparse.identity(ns), z_n, z_n]
+        [sparse.csr_matrix(-mms), -sparse.csr_matrix(np.ones((ns, 1))), -sparse.identity(ns), z_n, z_n]
     )
     z_vx = sparse.csr_matrix((nv, 1 + ns))
     eye_nv = sparse.identity(nv)
-    a2 = sparse.hstack([sparse.csr_matrix(wt), z_vx, -eye_nv, sparse.csr_matrix((nv, nv))])
-    a3 = sparse.hstack([sparse.csr_matrix(-wt), z_vx, sparse.csr_matrix((nv, nv)), -eye_nv])
+    a2 = sparse.hstack([sparse.csr_matrix(wts), z_vx, -eye_nv, sparse.csr_matrix((nv, nv))])
+    a3 = sparse.hstack([sparse.csr_matrix(-wts), z_vx, sparse.csr_matrix((nv, nv)), -eye_nv])
     a_ub = sparse.vstack([a1, a2, a3]).tocsr()
     b_ub = np.concatenate([-c2, wpa, -wpa])
     c = np.concatenate(
@@ -190,10 +206,11 @@ def option_vares(m1, m2, c2, beta0, pa, gama, lb_zero=True, truncate=True, u_nor
             np.full(2 * nv, (1 - gama) * n_u / ns),
         ]
     )
-    a_eq = np.concatenate([m1.mean(0), m2.mean(0), [0.0], np.zeros(ns + 2 * nv)])[None, :]
+    a_eq = np.concatenate([mms.mean(0), [0.0], np.zeros(ns + 2 * nv)])[None, :]
     lb_p = 0.0 if lb_zero else None
     bounds = [(lb_p, None)] * nv + [(None, None)] + [(0.0, None)] * (ns + 2 * nv)
     x, fun = _solve_lp(c, a_ub, b_ub, a_eq, [c2.mean()], bounds)
+    x[:nv] /= d
     q = m1 @ x[:nc]
     return (np.maximum(q, 0) if truncate else q), x, fun
 
