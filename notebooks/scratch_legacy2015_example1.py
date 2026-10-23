@@ -20,7 +20,11 @@ for variant, kw in VARIANTS.items():
   for dist in ("normal", "t"):
     for seed in range(10):
         t0 = time.time()
-        out = L.example1(seed=seed, dist=dist, **kw)
+        try:
+            out = L.example1(seed=seed, dist=dist, **kw)
+        except RuntimeError as err:  # record and continue; counted in the log
+            print(variant, dist, seed, "FAILED", err, flush=True)
+            continue
         for m, st in out["stats"].items():
             rows.append(dict(variant=variant, dist=dist, seed=seed, model=m, **st,
                              price0=out["price0"].get(m, np.nan), delta0=out["delta0"].get(m, np.nan)))

@@ -132,10 +132,15 @@ def _col_scale(mm):
 
 
 def _solve_lp(c, a_ub, b_ub, a_eq, b_eq, bounds):
-    res = linprog(c, A_ub=a_ub, b_ub=b_ub, A_eq=a_eq, b_eq=b_eq, bounds=bounds, method="highs")
-    if res.status != 0:
-        raise RuntimeError(f"LP failed: {res.message}")
-    return res.x, res.fun
+    """HiGHS; on an internal failure retry with dual simplex, then interior point. Free and
+    nearly collinear coefficients (condition ~1e18) make the LP highly degenerate."""
+    msgs = []
+    for method in ("highs", "highs-ds", "highs-ipm"):
+        res = linprog(c, A_ub=a_ub, b_ub=b_ub, A_eq=a_eq, b_eq=b_eq, bounds=bounds, method=method)
+        if res.status == 0:
+            return res.x, res.fun
+        msgs.append(f"{method}: {res.message}")
+    raise RuntimeError("LP failed: " + " | ".join(msgs))
 
 
 def option_exsh(m1, m2, c2, beta0, lb_zero=True, truncate=True):
