@@ -219,6 +219,20 @@ if lv.exists():
     sel = l[(l.model == "later | hinge16 P-nodes") & (l.sharpe == 2.5)]
     num["p_nodes_moment_t"] = {"mean": float(sel.t_mean.median()), "orth": float(sel.t_orth.median())}
 
+# ---------------------------------------------------------------- moneyness diagnostic (scratch_anchor_moneyness.py)
+for g in ("V2", "V4"):
+    f = NB / f"scratch_anchor_moneyness_{g}.csv"
+    if not f.exists():
+        continue
+    mm = pd.read_csv(f)
+    out = {}
+    for (side, case, zone), d in mm.groupby(["side", "case", "zone"]):
+        z = "itm" if zone.startswith("ITM") else "otm"
+        out.setdefault(side, {}).setdefault(case, {})[z] = {"mean_gap": float(d.mean_gap.median()),
+                                                             "share_moved": float((d.share_up + d.share_down).median()),
+                                                             "c_star": float(d.c_star_median.median())}
+    num.setdefault("moneyness", {})[g] = {"n_seeds": int(mm.seed.nunique()), **out}
+
 # ---------------------------------------------------------------- disclosure
 log = (NB / "LOG.md").read_text().splitlines()
 spec_rows = [l for l in log if l.startswith("| 20")]
