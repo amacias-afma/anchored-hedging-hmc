@@ -19,7 +19,13 @@ caminos nuevos.
 Modelo de varianza: regress-later, base de bisagras de 16 nodos, nodos mixtos (mitad P, mitad
 martingala).
 
-**Hallazgos principales** — ver §6. {{SUMMARY_FINDINGS}}
+**Hallazgos principales** — ver §6. (Borrador con V2 completo — 10 semillas —; V1 y V4 se agregan cuando terminen.)
+
+1. **Compuerta de varianza.** En V2 el precio de varianza queda a {{n:var_gate_err_pct.V2|.3f}} % de la LRM discreta exacta (mediana), con la cobertura en t = 0 igual a la exacta a 4 decimales.
+2. **Vendedor (V2):** la cobertura ES baja el ES97.5 fuera de muestra en {{n:es_minus_var.V2_seller.oos_es_pct|.1f}} % y sube la desviación estándar en {{n:es_minus_var.V2_seller.oos_std_pct|.1f}} % frente a la de varianza ({{n:es_minus_var.V2_seller.es_lower_in_seeds|d}}/{{n:es_minus_var.V2_seller.n|d}} semillas). El ancla traza una frontera monótona entre ambos extremos: con c = 0.5, ES {{n:anchor_vs.V2_seller.anchor c=0.5.oos_es_pct_vs_var|.1f}} % y std +{{n:anchor_vs.V2_seller.anchor c=0.5.oos_std_pct_vs_var|.1f}} %.
+3. **Comprador (V2):** la cobertura ES casi no baja el ES ({{n:es_minus_var.V2_buyer.oos_es_pct|.1f}} %) y sube la std en {{n:es_minus_var.V2_buyer.oos_std_pct|.1f}} %. Las anclas c = 0.5 y c = 0.25 **dominan** al ES puro: menor ES ({{n:anchor_vs.V2_buyer.anchor c=0.25.oos_es_pct_vs_es|.2f}} % con c = 0.25) y menor std ({{n:anchor_vs.V2_buyer.anchor c=0.25.oos_std_pct_vs_es|.1f}} %). Es la primera señal directa de la pregunta del charter: con cola delgada, parte de lo que hace la cobertura ES es ruido de un objetivo subdeterminado, y el ancla lo elimina sin perder cola.
+4. **Precio (solo motivación):** el criterio mueve el precio solo vía (φ − φ_var)·E[ΔS̃], de orden (μ − r)Δt (identidad exacta, §2). En GBM los precios ES de vendedor y comprador **no** encierran el de varianza (0/{{n:bracket.V2.n|d}} semillas) y el precio no es monótono a lo largo del ancla; el diagnóstico por moneyness (§6.3) lo explica.
+5. **Criterio KA:** asimetría del error local de la cobertura de varianza {{n:ka.V2.skew|.2f}} en V2: lejos de elíptico; el criterio de muerte no se activa.
 
 **Qué revisar primero.** §6.2 (la frontera), §6.3 (el precio por lado), §7 (lo que un backtest bajo
 P puede y no puede validar) y §9 (decisiones abiertas).
@@ -141,7 +147,7 @@ minimum-variance price cannot.
 All three generators have total volatility near 0.20 and drift μ = 0.10 (r = 0.05). Train: 15,000
 P-paths (law), 4,000 mixed nodes, M = 400 innovation nodes, α = 0.975 (so 10 innovation nodes in
 the per-node tail). Out of sample: 20,000 fresh paths per seed; terminal P&L of each side with its
-own price and hedge. Anchor grid c ∈ {0.25, 0.5, 1, 2, 3}. Seeds: {{n:n_seeds.V2|d}} per generator.
+own price and hedge. Anchor grid c ∈ {0.25, 0.5, 1, 2, 3}. Seeds: 10 per generator by design; each table states how many had finished when the draft was rendered.
 
 ## 6. Results
 
@@ -149,7 +155,7 @@ own price and hedge. Anchor grid c ∈ {0.25, 0.5, 1, 2, 3}. Seeds: {{n:n_seeds.
 
 {{table:t1_variance_gate}}
 
-{{GATE_TEXT}}
+The variance hedge is the baseline both other cases are measured against, so it is checked first on each generator against the exact discrete-time LRM computed on a grid from the true law. On V2 the median price error is {{n:var_gate_err_pct.V2|.3f}} % and the hedge at t = 0 agrees with the exact one to four decimals; the IQR of the price across seeds brackets the exact value. The V1 row is a single seed so far and is read as a check, not a distribution.
 
 ### 6.2 The frontier
 
@@ -157,7 +163,9 @@ own price and hedge. Anchor grid c ∈ {0.25, 0.5, 1, 2, 3}. Seeds: {{n:n_seeds.
 
 {{fig:f1b_frontier_paired|The same frontier paired by seed and expressed relative to the variance hedge, which removes the seed-to-seed level noise.}}
 
-{{FRONTIER_TEXT}}
+**Seller, V2.** The ES hedge lowers out-of-sample ES97.5 by {{n:es_minus_var.V2_seller.oos_es_pct|.1f}} % and raises the P&L std by {{n:es_minus_var.V2_seller.oos_std_pct|.1f}} % relative to the variance hedge, in {{n:es_minus_var.V2_seller.es_lower_in_seeds|d}} of {{n:es_minus_var.V2_seller.n|d}} seeds for each sign. The anchor path is monotone in both coordinates: c = 2 already moves ES by {{n:anchor_vs.V2_seller.anchor c=2.0.oos_es_pct_vs_var|.2f}} % for a std change of {{n:anchor_vs.V2_seller.anchor c=2.0.oos_std_pct_vs_var|.2f}} %, and c = 0.25 reaches {{n:anchor_vs.V2_seller.anchor c=0.25.oos_es_pct_vs_var|.1f}} %. At c = 3 every node is snapped to the variance hedge (c above every node's threshold c*), so c = 3 reproduces the variance row exactly.
+
+**Buyer, V2.** The long-gamma side has a thin loss tail. The pure ES hedge buys little ({{n:es_minus_var.V2_buyer.oos_es_pct|.2f}} % of ES) at a large cost in std (+{{n:es_minus_var.V2_buyer.oos_std_pct|.1f}} %). The anchored hedges with c = 0.5 and c = 0.25 have *both* lower ES and lower std than pure ES (c = 0.25: ES {{n:anchor_vs.V2_buyer.anchor c=0.25.oos_es_pct_vs_es|.2f}} %, std {{n:anchor_vs.V2_buyer.anchor c=0.25.oos_std_pct_vs_es|.1f}} % relative to ES). Pure ES is dominated out of sample: the part of the ES hedge that the anchor removes does not improve the tail it targets. This is consistent with the charter's underdetermination mechanism: the per-node ES objective is piecewise linear and can be flat over a range of φ; the optimiser then returns an arbitrary point in that range, and the anchor selects the point closest to the variance hedge. Flatness has not been measured directly yet.
 
 {{table:t2_ladder_V1}}
 {{table:t2_ladder_V2}}
@@ -165,9 +173,9 @@ own price and hedge. Anchor grid c ∈ {0.25, 0.5, 1, 2, 3}. Seeds: {{n:n_seeds.
 
 ### 6.3 Hedge profiles
 
-{{fig:f2_delta_profiles|Hedge ratio at mid-life as a function of S (median over seeds), for the variance hedge, the ES hedge and three anchor weights.}}
+{{fig:f2_delta_profiles|Hedge gap to the variance hedge at mid-life, φ − φ_var, as a function of S (paired by seed, median), for the ES hedge and three anchor weights.}}
 
-{{PROFILE_TEXT}}
+Under GBM the seller's ES hedge differs from the variance hedge in opposite directions on the two sides of the strike: it hedges **less** in the money and **more** out of the money (figure above), and the buyer's ES hedge is the mirror image. If the node-wise exact-penalty threshold c* is smaller out of the money (being checked in `notebooks/scratch_anchor_moneyness_V2.csv`), then as c rises from 0 the anchor first removes the out-of-the-money deviations and keeps the in-the-money ones. This is why the t = 0 hedge moves monotonically along the path while the price does not (§6.4).
 
 ### 6.4 Prices by side (motivation only)
 
@@ -175,17 +183,21 @@ own price and hedge. Anchor grid c ∈ {0.25, 0.5, 1, 2, 3}. Seeds: {{n:n_seeds.
 
 {{fig:f3_price_by_side|Price at t = 0 along the anchor path for each side.}}
 
-{{PRICE_TEXT}}
+Price is motivation only. Two observations, both explained by the identity of §2. (i) Under GBM the seller's and buyer's ES prices do **not** bracket the variance price ({{n:bracket.V2.inside|d}}/{{n:bracket.V2.n|d}} seeds; seller − buyer = {{n:bracket.V2.seller_minus_buyer|.3f}}): lognormal increments are right-skewed, so the seller's tail is the up-move, the seller's ES hedge is slightly *larger* at t = 0 (+{{n:es_minus_var.V2_seller.hedge0|.4f}}) and, with μ > r, a larger hedge means a lower price. (ii) Along the anchor path the price is not monotone in c, because the hedge gap changes sign with moneyness and the anchor removes the two signs at different c (§6.3). Neither is a defect of the method; both say that a "tail premium" read off ES prices depends on the shape of the tail of ΔS and on μ − r, not on ES alone. The sizes involved are hundredths of a currency unit on a price of about 10.
 
 ### 6.5 Kill criterion KA and the exact-penalty threshold
 
 {{table:t4_ka_cstar}}
 
-{{KA_TEXT}}
+Kill criterion KA asks whether the local hedging error of the variance hedge is close enough to elliptical that variance and ES must coincide. It is not: the median skewness of the local loss is {{n:ka.V2.skew|.2f}} on V2 (excess kurtosis {{n:ka.V2.exkurt|.1f}}). The median node-wise threshold c* is {{n:ka.V2.c_star_seller|.2f}} for the seller and {{n:ka.V2.c_star_buyer|.2f}} for the buyer: above roughly these values of c most nodes are pinned to the variance hedge, which matches where the frontier flattens.
 
 ## 7. Reading the results
 
-{{READING_TEXT}}
+Three readings, all provisional (V4 pending, no registered hypothesis).
+
+1. **The seller's ES hedge is a real, monotone trade-off.** Out of sample, each step along the anchor path buys tail reduction with variance; nothing is dominated. For the short-gamma side the desk/risk disagreement is genuine and the anchor gives risk a one-parameter dial.
+2. **The buyer's ES hedge is partly noise.** With a thin loss tail the per-node ES objective is nearly flat; the ES optimum is underdetermined, and its out-of-sample cost in variance is not repaid in tail. A small anchor removes the noise and improves both coordinates. This is the mechanism the charter attributes the Pochart–Bouchaud flattening to; here it is visible without any change of objective.
+3. **Price gaps between criteria are small and sign-ambiguous** under these generators, which supports keeping the price as motivation only.
 
 ## 8. Caveats
 
@@ -205,7 +217,11 @@ own price and hedge. Anchor grid c ∈ {0.25, 0.5, 1, 2, 3}. Seeds: {{n:n_seeds.
 
 ## 9. Open decisions for the Lead
 
-{{OPEN_TEXT}}
+1. **Whether to pre-register the buyer-dominance result** as hypothesis H1 (anchored ES dominates pure ES out of sample on the long-gamma side for c in a stated range), with the V1/V2/V4 design frozen as is. It was found in exploration, so registering it now and testing on a fresh generator (V3 Heston, or new seeds and a different strike) is the HARKing-safe route.
+2. **Talk framing:** the seller frontier (desk vs risk) as the main figure, the buyer dominance as the second.
+3. **V3 (Heston):** requires the law conditional on (S, v); not started.
+4. **Pochart–Bouchaud replication** (fixed threshold, adaptive basis) before any claim against their method.
+5. **Zubelli's co-author status** in the charter and the abstract (pending since 2026-10-17).
 
 ## 10. Disclosure
 

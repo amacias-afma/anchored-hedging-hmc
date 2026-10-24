@@ -169,13 +169,17 @@ styles = {"var": ("-", 2.0), "es": (":", 1.6), "anchor c=0.5": ("--", 1.0), "anc
 for i, g in enumerate(GENS):
     for jx, side in enumerate(("seller", "buyer")):
         ax = axes[i, jx]
+        base = prof[(prof.generator == g) & (prof.side == side) & (prof.case == "var")].set_index("seed")[scols]
         for case, (ls, lw) in styles.items():
-            d = prof[(prof.generator == g) & (prof.side == side) & (prof.case == case)][scols].to_numpy()
-            if d.size == 0:
+            if case == "var":
                 continue
-            ax.plot(svals, np.median(d, 0), ls, color="0.1", lw=lw, label=case)
-        ax.axvline(100, color="0.6", lw=0.6)
-        ax.set(title=f"{GEN_LABEL[g]} — {side}, mid-life", xlabel="S", ylabel="hedge ratio phi", ylim=(-0.05, 1.05))
+            d = prof[(prof.generator == g) & (prof.side == side) & (prof.case == case)].set_index("seed")[scols]
+            if d.empty:
+                continue
+            gap = (d - base.loc[d.index]).to_numpy()  # paired by seed
+            ax.plot(svals, np.median(gap, 0), ls, color="0.1", lw=lw, label=case)
+        ax.axhline(0, color="0.4", lw=0.6); ax.axvline(100, color="0.6", lw=0.6)
+        ax.set(title=f"{GEN_LABEL[g]} — {side}, mid-life", xlabel="S", ylabel="phi − phi_var")
 axes[0, 0].legend(fontsize=7)
 fig.tight_layout(); fig.savefig(DR / "figures" / "f2_delta_profiles.png", bbox_inches="tight"); plt.close(fig)
 

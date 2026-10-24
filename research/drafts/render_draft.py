@@ -16,20 +16,32 @@ num = json.load(open(DR / "numbers.json"))
 
 
 def get(path):
-    cur = num
-    for k in path.split("."):
-        cur = cur[k]
+    # keys may contain dots (e.g. "anchor c=0.5"): take the longest matching prefix at each level
+    cur, parts = num, path.split(".")
+    while parts:
+        for i in range(len(parts), 0, -1):
+            k = ".".join(parts[:i])
+            if isinstance(cur, dict) and k in cur:
+                cur, parts = cur[k], parts[i:]
+                break
+        else:
+            raise KeyError(path)
     return cur
 
 
 def sub_n(m):
     path, _, spec = m.group(1).partition("|")
-    val = get(path.strip())
+    try:
+        val = get(path.strip())
+    except KeyError:  # generator not finished yet
+        print("pending:", path.strip())
+        return "(pending)"
     return format(val, spec.strip() or ".3f") if isinstance(val, (int, float)) else str(val)
 
 
 def sub_t(m):
-    return (DR / "tables" / f"{m.group(1).strip()}.md").read_text()
+    f = DR / "tables" / f"{m.group(1).strip()}.md"
+    return f.read_text() if f.exists() else f"*Table {m.group(1).strip()}: pending (generator still running).*\n"
 
 
 md_text = re.sub(r"\{\{n:([^}]+)\}\}", sub_n, tpl)
