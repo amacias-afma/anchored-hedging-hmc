@@ -3,7 +3,7 @@
 **Status: exploratory working draft, 24 October 2026. Not pre-registered. Nothing here is a
 result of the paper.** Every number is read from the CSV files produced by the scripts named in
 each section (`notebooks/`); none is typed by hand. Repository `amacias-afma/anchored-hedging-hmc`,
-commit `cb65b06`. Authors: Álvaro F. Macías Araya and Jorge P. Zubelli (AFMA
+commit `db0470b`. Authors: Álvaro F. Macías Araya and Jorge P. Zubelli (AFMA
 Ingeniería SpA).
 
 ## Resumen para la revisión (español)
@@ -19,15 +19,15 @@ caminos nuevos.
 Modelo de varianza: regress-later, base de bisagras de 16 nodos, nodos mixtos (mitad P, mitad
 martingala).
 
-**Hallazgos principales** — ver §6. (Borrador con V2 completo — 10 semillas —; V1 y V4 se agregan cuando terminen.)
+**Hallazgos principales** — ver §6. V2 y V4 completos (10 y 10 semillas); V1 con 3 de 10 al renderizar.
 
-1. **Compuerta de varianza.** En V2 el precio de varianza queda a 0.015 % de la LRM discreta exacta (mediana), con la cobertura en t = 0 igual a la exacta a 4 decimales.
-2. **Vendedor (V2):** la cobertura ES baja el ES97.5 fuera de muestra en -6.4 % y sube la desviación estándar en 2.2 % frente a la de varianza (10/10 semillas). El ancla traza una frontera monótona entre ambos extremos: con c = 0.5, ES -4.3 % y std +1.3 %.
-3. **Comprador (V2):** la cobertura ES casi no baja el ES (-1.2 %) y sube la std en 12.1 %. Las anclas c = 0.5 y c = 0.25 **dominan** al ES puro: menor ES (-0.34 % con c = 0.25) y menor std (-5.2 %). Es la primera señal directa de la pregunta del charter: con cola delgada, parte de lo que hace la cobertura ES es ruido de un objetivo subdeterminado, y el ancla lo elimina sin perder cola.
-4. **Precio (solo motivación):** el criterio mueve el precio solo vía (φ − φ_var)·E[ΔS̃], de orden (μ − r)Δt (identidad exacta, §2). En GBM los precios ES de vendedor y comprador **no** encierran el de varianza (0/10 semillas) y el precio no es monótono a lo largo del ancla; el diagnóstico por moneyness (§6.3) lo explica.
-5. **Criterio KA:** asimetría del error local de la cobertura de varianza 3.06 en V2: lejos de elíptico; el criterio de muerte no se activa.
+1. **Compuerta de varianza.** Error del precio de varianza frente a la LRM discreta exacta (mediana): V2 0.015 %, V1 0.034 %, V4 0.202 %. Con saltos la compuerta es más débil (precio y cobertura en t = 0 algo sesgados; §6.1).
+2. **Vendedor — frontera monótona en los tres generadores.** La cobertura ES baja el ES97.5 fuera de muestra y sube la std frente a la de varianza: V2 -6.4 % / +2.2 %, V4 -9.4 % / +7.2 % (10/10 semillas en cada signo). El ancla recorre la frontera sin puntos dominados; en V4, c = 0.5 logra -7.3 % de ES con +3.0 % de std.
+3. **Comprador — la dominancia del ancla aparece solo en V2.** En V2 la cobertura ES casi no baja el ES (-1.2 %) y sube la std 12.1 %; las anclas c = 0.5 y 0.25 tienen menor ES y menor std que el ES puro. En V4 (cola pesada) y en V1 la frontera del comprador es monótona y el ES puro no está dominado (V4: ES -17.5 %, std +19.0 %). La dominancia es, por ahora, un fenómeno de cola delgada con rebalanceo grueso, no un resultado general.
+4. **Precio (solo motivación):** el criterio mueve el precio solo vía (φ − φ_var)·E[ΔS̃] (identidad exacta, §2). Con saltos los precios ES encierran el de varianza (10/10 semillas; vendedor − comprador = 0.633); en GBM no (0/10), con diferencias de centésimas. El signo lo fija hacia dónde se desvía cada cobertura ES, que depende de la forma de la cola de ΔS (§6.3).
+5. **Criterio KA:** asimetría del error local de la cobertura de varianza 3.06 (V2) y 6.75 (V4): no se activa.
 
-**Qué revisar primero.** §6.2 (la frontera), §6.3 (el precio por lado), §7 (lo que un backtest bajo
+**Qué revisar primero.** §6.2 (la frontera y el contraste V2/V4 del comprador), §6.4 (el precio por lado), §7 (lo que un backtest bajo
 P puede y no puede validar) y §9 (decisiones abiertas).
 
 ## 1. Question and framing
@@ -144,7 +144,7 @@ minimum-variance price cannot.
 |---|---|---|---|
 | V1 | GBM, σ = 0.20 | 52 | gate: small discrete-hedging error, criteria should barely separate |
 | V2 | GBM, σ = 0.20 | 12 | discrete-hedging skew only (½Γ(ΔS)²) |
-| V4 | Merton: σ = (pending), λ = (pending), μ_J = (pending), σ_J = (pending) | (pending) | down-jumps: heavy left tail of ΔS |
+| V4 | Merton: σ = 0.15, λ = 1.0, μ_J = -0.08, σ_J = 0.12 | 12 | down-jumps: heavy left tail of ΔS |
 
 All three generators have total volatility near 0.20 and drift μ = 0.10 (r = 0.05). Train: 15,000
 P-paths (law), 4,000 mixed nodes, M = 400 innovation nodes, α = 0.975 (so 10 innovation nodes in
@@ -157,11 +157,12 @@ own price and hedge. Anchor grid c ∈ {0.25, 0.5, 1, 2, 3}. Seeds: 10 per gener
 
 | Generator | n | Variance price, median [IQR] | Exact discrete LRM | Error (%) | Hedge at t=0 | Exact hedge |
 |---|---|---|---|---|---|---|
-| V1 GBM, weekly | 52 | 10.451 [10.451, 10.451] | 10.443 | 0.083 [0.083, 0.083] | 0.6394 [0.6394, 0.6394] | 0.6394 |
+| V1 GBM, weekly | 52 | 10.446 [10.442, 10.449] | 10.443 | 0.034 [-0.007, 0.058] | 0.6393 [0.6392, 0.6393] | 0.6394 |
 | V2 GBM, monthly | 12 | 10.418 [10.410, 10.421] | 10.416 | 0.015 [-0.057, 0.052] | 0.6480 [0.6473, 0.6486] | 0.6480 |
+| V4 Merton jumps, monthly | 12 | 10.912 [10.894, 10.939] | 10.890 | 0.202 [0.033, 0.443] | 0.6105 [0.6091, 0.6109] | 0.6065 |
 
 
-The variance hedge is the baseline both other cases are measured against, so it is checked first on each generator against the exact discrete-time LRM computed on a grid from the true law. On V2 the median price error is 0.015 % and the hedge at t = 0 agrees with the exact one to four decimals; the IQR of the price across seeds brackets the exact value. The V1 row is a single seed so far and is read as a check, not a distribution.
+The variance hedge is the baseline both other cases are measured against, so it is checked first on each generator against the exact discrete-time LRM computed on a grid from the true law. Under GBM it passes: median price error 0.015 % on V2 and 0.034 % on V1, hedge at t = 0 equal to the exact one to about four decimals. Under Merton jumps it is weaker: 0.202 % with a wider IQR, and the t = 0 hedge is above the exact one (table). The basis and node design were calibrated on GBM; with jumps the one-step law has a heavy left tail that 400 equally weighted innovation nodes and a 16-knot hinge basis resolve less well. The V4 ES/variance gaps below are an order of magnitude larger than this bias, but the V4 gate should be tightened (more innovation nodes, more knots) before any V4 number is used outside this draft.
 
 ### 6.2 The frontier
 
@@ -173,34 +174,36 @@ The variance hedge is the baseline both other cases are measured against, so it 
 
 *The same frontier paired by seed and expressed relative to the variance hedge, which removes the seed-to-seed level noise.*
 
-**Seller, V2.** The ES hedge lowers out-of-sample ES97.5 by -6.4 % and raises the P&L std by 2.2 % relative to the variance hedge, in 10 of 10 seeds for each sign. The anchor path is monotone in both coordinates: c = 2 already moves ES by -0.68 % for a std change of 0.10 %, and c = 0.25 reaches -5.4 %. At c = 3 every node is snapped to the variance hedge (c above every node's threshold c*), so c = 3 reproduces the variance row exactly.
+**Seller.** The ES hedge lowers out-of-sample ES97.5 and raises the P&L std relative to the variance hedge on every generator: V2 -6.4 % and +2.2 %, V4 -9.4 % and +7.2 %, V1 -4.0 % and +1.1 %; on V2 and V4 in 10 of 10 seeds for each sign. The anchor path is monotone in both coordinates and nothing on it is dominated. Most of the tail reduction comes early on the path: on V4, c = 0.5 gives -7.3 % of ES for +3.0 % of std; on V2, c = 0.5 gives -4.3 % for +1.3 %. At c = 3 every node is pinned to the variance hedge, so c = 3 reproduces the variance row.
 
-**Buyer, V2.** The long-gamma side has a thin loss tail. The pure ES hedge buys little (-1.17 % of ES) at a large cost in std (+12.1 %). The anchored hedges with c = 0.5 and c = 0.25 have *both* lower ES and lower std than pure ES (c = 0.25: ES -0.34 %, std -5.2 % relative to ES). Pure ES is dominated out of sample: the part of the ES hedge that the anchor removes does not improve the tail it targets. This is consistent with the charter's underdetermination mechanism: the per-node ES objective is piecewise linear and can be flat over a range of φ; the optimiser then returns an arbitrary point in that range, and the anchor selects the point closest to the variance hedge. Flatness has not been measured directly yet.
+**Buyer.** On V2 the long-gamma side has a thin loss tail. The pure ES hedge buys little (-1.17 % of ES) at a large cost in std (+12.1 %), and the anchored hedges with c = 0.5 and c = 0.25 have *both* lower ES and lower std than pure ES (c = 0.25: ES -0.34 %, std -5.2 % relative to ES). On V2, pure ES is dominated out of sample. This is consistent with the charter's underdetermination mechanism — the per-node ES objective is piecewise linear and can be nearly flat over a range of φ, the optimiser returns an arbitrary point in that range, and the anchor selects the point closest to the variance hedge — but flatness has not been measured directly.
+
+The dominance does **not** carry over. On V4 the buyer's loss tail is heavy (crashes cost the long-delta buyer), the pure ES hedge cuts ES by -17.5 % for +19.0 % of std, and the anchor path is again a monotone frontier with pure ES at the low-ES end. V1 (so far 3 seeds) is also monotone for both sides. What V2 shows is a specific regime — thin tail, coarse rebalancing — in which part of the ES hedge is noise.
 
 
-**V1 GBM, weekly — seller** (out of sample, 1 seeds, median [IQR])
-
-| Case | Price | Hedge t=0 | P&L std | ES97.5 of loss | Mean P&L |
-|---|---|---|---|---|---|
-| var | 10.451 [10.451, 10.451] | 0.6394 [0.6394, 0.6394] | 0.885 [0.885, 0.885] | 2.490 [2.490, 2.490] | 0.018 [0.018, 0.018] |
-| anchor c=3.0 | 10.451 [10.451, 10.451] | 0.6394 [0.6394, 0.6394] | 0.885 [0.885, 0.885] | 2.490 [2.490, 2.490] | 0.018 [0.018, 0.018] |
-| anchor c=2.0 | 10.451 [10.451, 10.451] | 0.6394 [0.6394, 0.6394] | 0.886 [0.886, 0.886] | 2.482 [2.482, 2.482] | 0.018 [0.018, 0.018] |
-| anchor c=1.0 | 10.451 [10.451, 10.451] | 0.6395 [0.6395, 0.6395] | 0.888 [0.888, 0.888] | 2.467 [2.467, 2.467] | 0.018 [0.018, 0.018] |
-| anchor c=0.5 | 10.449 [10.449, 10.449] | 0.6397 [0.6397, 0.6397] | 0.891 [0.891, 0.891] | 2.436 [2.436, 2.436] | 0.018 [0.018, 0.018] |
-| anchor c=0.25 | 10.452 [10.452, 10.452] | 0.6398 [0.6398, 0.6398] | 0.894 [0.894, 0.894] | 2.418 [2.418, 2.418] | 0.018 [0.018, 0.018] |
-| es | 10.443 [10.443, 10.443] | 0.6417 [0.6417, 0.6417] | 0.898 [0.898, 0.898] | 2.397 [2.397, 2.397] | 0.018 [0.018, 0.018] |
-
-**V1 GBM, weekly — buyer** (out of sample, 1 seeds, median [IQR])
+**V1 GBM, weekly — seller** (out of sample, 3 seeds, median [IQR])
 
 | Case | Price | Hedge t=0 | P&L std | ES97.5 of loss | Mean P&L |
 |---|---|---|---|---|---|
-| var | 10.451 [10.451, 10.451] | 0.6394 [0.6394, 0.6394] | 0.885 [0.885, 0.885] | 2.240 [2.240, 2.240] | -0.018 [-0.018, -0.018] |
-| anchor c=3.0 | 10.451 [10.451, 10.451] | 0.6394 [0.6394, 0.6394] | 0.885 [0.885, 0.885] | 2.240 [2.240, 2.240] | -0.018 [-0.018, -0.018] |
-| anchor c=2.0 | 10.451 [10.451, 10.451] | 0.6394 [0.6394, 0.6394] | 0.885 [0.885, 0.885] | 2.240 [2.240, 2.240] | -0.018 [-0.018, -0.018] |
-| anchor c=1.0 | 10.452 [10.452, 10.452] | 0.6393 [0.6393, 0.6393] | 0.887 [0.887, 0.887] | 2.232 [2.232, 2.232] | -0.017 [-0.017, -0.017] |
-| anchor c=0.5 | 10.452 [10.452, 10.452] | 0.6391 [0.6391, 0.6391] | 0.895 [0.895, 0.895] | 2.214 [2.214, 2.214] | -0.017 [-0.017, -0.017] |
-| anchor c=0.25 | 10.452 [10.452, 10.452] | 0.6388 [0.6388, 0.6388] | 0.906 [0.906, 0.906] | 2.185 [2.185, 2.185] | -0.017 [-0.017, -0.017] |
-| es | 10.452 [10.452, 10.452] | 0.6361 [0.6361, 0.6361] | 0.920 [0.920, 0.920] | 2.156 [2.156, 2.156] | -0.017 [-0.017, -0.017] |
+| var | 10.446 [10.442, 10.449] | 0.6393 [0.6392, 0.6393] | 0.890 [0.887, 0.892] | 2.494 [2.492, 2.541] | 0.010 [-0.002, 0.014] |
+| anchor c=3.0 | 10.446 [10.442, 10.449] | 0.6393 [0.6392, 0.6393] | 0.890 [0.887, 0.892] | 2.494 [2.492, 2.541] | 0.010 [-0.002, 0.014] |
+| anchor c=2.0 | 10.446 [10.442, 10.449] | 0.6394 [0.6392, 0.6394] | 0.890 [0.888, 0.892] | 2.486 [2.484, 2.529] | 0.010 [-0.002, 0.014] |
+| anchor c=1.0 | 10.446 [10.442, 10.448] | 0.6395 [0.6393, 0.6395] | 0.892 [0.890, 0.893] | 2.467 [2.467, 2.505] | 0.010 [-0.001, 0.014] |
+| anchor c=0.5 | 10.444 [10.440, 10.447] | 0.6396 [0.6395, 0.6397] | 0.894 [0.893, 0.895] | 2.437 [2.436, 2.470] | 0.010 [-0.001, 0.014] |
+| anchor c=0.25 | 10.448 [10.443, 10.450] | 0.6398 [0.6396, 0.6398] | 0.895 [0.895, 0.897] | 2.418 [2.414, 2.447] | 0.010 [-0.001, 0.014] |
+| es | 10.440 [10.435, 10.442] | 0.6415 [0.6410, 0.6416] | 0.899 [0.898, 0.900] | 2.397 [2.395, 2.427] | 0.010 [-0.001, 0.014] |
+
+**V1 GBM, weekly — buyer** (out of sample, 3 seeds, median [IQR])
+
+| Case | Price | Hedge t=0 | P&L std | ES97.5 of loss | Mean P&L |
+|---|---|---|---|---|---|
+| var | 10.446 [10.442, 10.449] | 0.6393 [0.6392, 0.6393] | 0.890 [0.887, 0.892] | 2.240 [2.227, 2.250] | -0.010 [-0.014, 0.002] |
+| anchor c=3.0 | 10.446 [10.442, 10.449] | 0.6393 [0.6392, 0.6393] | 0.890 [0.887, 0.892] | 2.240 [2.227, 2.250] | -0.010 [-0.014, 0.002] |
+| anchor c=2.0 | 10.446 [10.442, 10.449] | 0.6393 [0.6391, 0.6393] | 0.890 [0.887, 0.892] | 2.240 [2.227, 2.250] | -0.010 [-0.014, 0.002] |
+| anchor c=1.0 | 10.446 [10.442, 10.449] | 0.6392 [0.6391, 0.6393] | 0.891 [0.889, 0.895] | 2.232 [2.222, 2.240] | -0.011 [-0.014, 0.002] |
+| anchor c=0.5 | 10.447 [10.443, 10.450] | 0.6390 [0.6389, 0.6390] | 0.902 [0.899, 0.906] | 2.214 [2.208, 2.221] | -0.011 [-0.014, 0.002] |
+| anchor c=0.25 | 10.447 [10.443, 10.450] | 0.6387 [0.6386, 0.6388] | 0.916 [0.911, 0.919] | 2.185 [2.177, 2.196] | -0.011 [-0.014, 0.003] |
+| es | 10.447 [10.442, 10.449] | 0.6361 [0.6359, 0.6365] | 0.929 [0.925, 0.931] | 2.156 [2.146, 2.165] | -0.011 [-0.014, 0.003] |
 
 
 **V2 GBM, monthly — seller** (out of sample, 10 seeds, median [IQR])
@@ -227,7 +230,30 @@ The variance hedge is the baseline both other cases are measured against, so it 
 | anchor c=0.25 | 10.418 [10.411, 10.422] | 0.6466 [0.6458, 0.6472] | 1.900 [1.895, 1.906] | 4.056 [4.047, 4.085] | -0.001 [-0.007, 0.005] |
 | es | 10.421 [10.413, 10.424] | 0.6419 [0.6391, 0.6433] | 2.007 [2.001, 2.009] | 4.077 [4.044, 4.087] | -0.002 [-0.009, 0.007] |
 
-*Table t2_ladder_V4: pending (generator still running).*
+
+**V4 Merton jumps, monthly — seller** (out of sample, 10 seeds, median [IQR])
+
+| Case | Price | Hedge t=0 | P&L std | ES97.5 of loss | Mean P&L |
+|---|---|---|---|---|---|
+| var | 10.912 [10.894, 10.939] | 0.6105 [0.6091, 0.6109] | 3.148 [3.124, 3.152] | 10.944 [10.868, 11.088] | 0.030 [0.010, 0.054] |
+| anchor c=3.0 | 10.912 [10.894, 10.939] | 0.6105 [0.6091, 0.6109] | 3.148 [3.124, 3.152] | 10.944 [10.868, 11.088] | 0.030 [0.010, 0.054] |
+| anchor c=2.0 | 10.916 [10.897, 10.942] | 0.6105 [0.6091, 0.6109] | 3.148 [3.125, 3.152] | 10.894 [10.814, 11.005] | 0.030 [0.008, 0.054] |
+| anchor c=1.0 | 11.000 [10.973, 11.018] | 0.5863 [0.5808, 0.5925] | 3.164 [3.155, 3.178] | 10.487 [10.376, 10.627] | 0.034 [0.008, 0.052] |
+| anchor c=0.5 | 11.093 [11.061, 11.109] | 0.5683 [0.5603, 0.5718] | 3.237 [3.227, 3.254] | 10.135 [10.099, 10.272] | 0.038 [0.008, 0.051] |
+| anchor c=0.25 | 11.122 [11.083, 11.145] | 0.5687 [0.5594, 0.5725] | 3.290 [3.261, 3.320] | 10.098 [9.984, 10.196] | 0.035 [0.007, 0.049] |
+| es | 11.190 [11.161, 11.210] | 0.5502 [0.5440, 0.5524] | 3.376 [3.358, 3.393] | 9.933 [9.842, 9.980] | 0.041 [0.010, 0.051] |
+
+**V4 Merton jumps, monthly — buyer** (out of sample, 10 seeds, median [IQR])
+
+| Case | Price | Hedge t=0 | P&L std | ES97.5 of loss | Mean P&L |
+|---|---|---|---|---|---|
+| var | 10.912 [10.894, 10.939] | 0.6105 [0.6091, 0.6109] | 3.148 [3.124, 3.152] | 5.674 [5.641, 5.726] | -0.030 [-0.054, -0.010] |
+| anchor c=3.0 | 10.912 [10.894, 10.938] | 0.6104 [0.6091, 0.6109] | 3.148 [3.124, 3.152] | 5.674 [5.641, 5.726] | -0.030 [-0.054, -0.010] |
+| anchor c=2.0 | 10.908 [10.888, 10.933] | 0.6102 [0.6089, 0.6106] | 3.154 [3.127, 3.157] | 5.672 [5.638, 5.723] | -0.030 [-0.054, -0.008] |
+| anchor c=1.0 | 10.870 [10.853, 10.895] | 0.6086 [0.6073, 0.6092] | 3.211 [3.177, 3.219] | 5.591 [5.554, 5.642] | -0.028 [-0.046, -0.004] |
+| anchor c=0.5 | 10.776 [10.759, 10.795] | 0.6101 [0.6067, 0.6153] | 3.337 [3.307, 3.351] | 5.140 [5.113, 5.178] | -0.025 [-0.044, -0.004] |
+| anchor c=0.25 | 10.673 [10.656, 10.689] | 0.6414 [0.6395, 0.6441] | 3.504 [3.480, 3.528] | 4.824 [4.788, 4.869] | -0.020 [-0.043, -0.007] |
+| es | 10.562 [10.547, 10.574] | 0.6733 [0.6707, 0.6753] | 3.740 [3.707, 3.768] | 4.702 [4.654, 4.750] | -0.016 [-0.044, -0.011] |
 
 
 ### 6.3 Hedge profiles
@@ -236,39 +262,43 @@ The variance hedge is the baseline both other cases are measured against, so it 
 
 *Hedge gap to the variance hedge at mid-life, φ − φ_var, as a function of S (paired by seed, median), for the ES hedge and three anchor weights.*
 
-Under GBM the seller's ES hedge differs from the variance hedge in opposite directions on the two sides of the strike: it hedges **less** in the money and **more** out of the money (figure above), and the buyer's ES hedge is the mirror image. If the node-wise exact-penalty threshold c* is smaller out of the money (being checked in `notebooks/scratch_anchor_moneyness_V2.csv`), then as c rises from 0 the anchor first removes the out-of-the-money deviations and keeps the in-the-money ones. This is why the t = 0 hedge moves monotonically along the path while the price does not (§6.4).
+Under GBM the seller's ES hedge differs from the variance hedge in opposite directions on the two sides of the strike: it hedges **less** in the money and **more** out of the money (figure above); the buyer's ES hedge is the mirror image. A node-level diagnostic on V2 (3 seeds, all dates, `notebooks/scratch_anchor_moneyness_V2.csv`) gives, for the seller, a median gap φ_ES − φ_var of -0.0063 in the money and +0.0139 out of the money, and a median exact-penalty threshold c* of 0.72 in the money against 0.58 out of the money. As c rises from 0 the anchor therefore removes the out-of-the-money deviations first: at c = 0.25 the out-of-the-money gap falls to +0.0056 while the in-the-money gap is unchanged (-0.0064). This is why the t = 0 hedge moves monotonically along the path while the price does not (§6.4). For the buyer c* is small on both sides (0.15 and 0.14), consistent with a nearly flat ES objective around the variance hedge.
+
+With jumps the picture is simpler. On V4 the seller's ES hedge is below the variance hedge on both sides of the strike (-0.0573 in the money, -0.0471 out of the money; `notebooks/scratch_anchor_moneyness_V4.csv`, 3 seeds) — the seller's tail is the crash, where a long stock position loses — and the buyer's is above on both sides (+0.0870, +0.0383). One sign means the hedge and the price move monotonically along the anchor path. The thresholds c* are larger (1.28 and 1.25 for the seller), so the grid up to c = 3 spans the whole frontier.
 
 ### 6.4 Prices by side (motivation only)
 
 | Generator | Variance price | ES price, seller | ES price, buyer | Seller − buyer | Variance price between buyer and seller ES prices (seeds) |
 |---|---|---|---|---|---|
-| V1 GBM, weekly | 10.451 [10.451, 10.451] | 10.443 [10.443, 10.443] | 10.452 [10.452, 10.452] | -0.009 [-0.009, -0.009] | 0/1 |
+| V1 GBM, weekly | 10.446 [10.442, 10.449] | 10.440 [10.435, 10.442] | 10.447 [10.442, 10.449] | -0.008 [-0.009, -0.007] | 0/3 |
 | V2 GBM, monthly | 10.418 [10.410, 10.421] | 10.408 [10.405, 10.414] | 10.421 [10.413, 10.424] | -0.009 [-0.014, -0.006] | 0/10 |
+| V4 Merton jumps, monthly | 10.912 [10.894, 10.939] | 11.190 [11.161, 11.210] | 10.562 [10.547, 10.574] | 0.633 [0.626, 0.642] | 10/10 |
 
 
 ![Price at t = 0 along the anchor path for each side.](figures/f3_price_by_side.png)
 
 *Price at t = 0 along the anchor path for each side.*
 
-Price is motivation only. Two observations, both explained by the identity of §2. (i) Under GBM the seller's and buyer's ES prices do **not** bracket the variance price (0/10 seeds; seller − buyer = -0.009): lognormal increments are right-skewed, so the seller's tail is the up-move, the seller's ES hedge is slightly *larger* at t = 0 (+0.0037) and, with μ > r, a larger hedge means a lower price. (ii) Along the anchor path the price is not monotone in c, because the hedge gap changes sign with moneyness and the anchor removes the two signs at different c (§6.3). Neither is a defect of the method; both say that a "tail premium" read off ES prices depends on the shape of the tail of ΔS and on μ − r, not on ES alone. The sizes involved are hundredths of a currency unit on a price of about 10.
+Price is motivation only; everything here follows from the identity of §2. **With jumps** the two ES prices bracket the variance price in 10/10 seeds (seller − buyer = 0.633; the seller's ES price is 2.53 % above the variance price and the buyer's 3.30 % below): the seller hedges less (t = 0 gap -0.0621) and, with μ > r, a smaller hedge means a higher price. **Under GBM** they do not bracket (0/10 seeds; seller − buyer = -0.009): lognormal increments are right-skewed, the seller's tail is the up-move, the seller's ES hedge is slightly larger at t = 0 (+0.0037) and the price slightly lower; along the anchor path the GBM price is not monotone in c, because the hedge gap changes sign with moneyness (§6.3). A "tail premium" read off ES prices therefore depends on the shape of the tail of ΔS and on μ − r, not on ES alone — which supports keeping the price as motivation and not as a result.
 
 ### 6.5 Kill criterion KA and the exact-penalty threshold
 
 | Generator | Skewness of the local variance-hedge loss | Excess kurtosis | c* median (ES case, seller) | c* median (buyer) |
 |---|---|---|---|---|
-| V1 GBM, weekly | 3.44 [3.44, 3.44] | 21.90 [21.90, 21.90] | 0.27 | 0.24 |
+| V1 GBM, weekly | 3.44 [3.42, 3.44] | 21.90 [21.42, 21.96] | 0.35 | 0.24 |
 | V2 GBM, monthly | 3.06 [3.04, 3.09] | 16.10 [15.66, 16.34] | 0.62 | 0.13 |
+| V4 Merton jumps, monthly | 6.75 [6.67, 6.81] | 78.61 [75.02, 80.36] | 1.29 | 0.72 |
 
 
-Kill criterion KA asks whether the local hedging error of the variance hedge is close enough to elliptical that variance and ES must coincide. It is not: the median skewness of the local loss is 3.06 on V2 (excess kurtosis 16.1). The median node-wise threshold c* is 0.62 for the seller and 0.13 for the buyer: above roughly these values of c most nodes are pinned to the variance hedge, which matches where the frontier flattens.
+Kill criterion KA asks whether the local hedging error of the variance hedge is close enough to elliptical that variance and ES must coincide. It is not on any generator: median skewness of the local loss 3.44 (V1), 3.06 (V2), 6.75 (V4). The median node-wise threshold c* rises with the tail: for the seller 0.62 on V2 and 1.29 on V4; for the buyer 0.13 and 0.72. Above roughly these values of c most nodes are pinned to the variance hedge, which matches where each frontier flattens.
 
 ## 7. Reading the results
 
-Three readings, all provisional (V4 pending, no registered hypothesis).
+Three readings, all provisional (exploratory, no registered hypothesis, V1 incomplete at rendering).
 
-1. **The seller's ES hedge is a real, monotone trade-off.** Out of sample, each step along the anchor path buys tail reduction with variance; nothing is dominated. For the short-gamma side the desk/risk disagreement is genuine and the anchor gives risk a one-parameter dial.
-2. **The buyer's ES hedge is partly noise.** With a thin loss tail the per-node ES objective is nearly flat; the ES optimum is underdetermined, and its out-of-sample cost in variance is not repaid in tail. A small anchor removes the noise and improves both coordinates. This is the mechanism the charter attributes the Pochart–Bouchaud flattening to; here it is visible without any change of objective.
-3. **Price gaps between criteria are small and sign-ambiguous** under these generators, which supports keeping the price as motivation only.
+1. **The desk/risk disagreement is real and the anchor is a usable dial.** For the short-gamma seller, on every generator, the ES hedge buys tail reduction with variance out of sample and the anchor traces a monotone frontier between the two; much of the tail reduction is obtained at small anchor weights with a fraction of the variance cost. This is the talk's main figure.
+2. **Part of the ES hedge can be noise, but only in a thin-tail regime.** On V2 the buyer's pure ES hedge is dominated by anchored hedges — the underdetermination mechanism of the charter, visible without changing the objective. On V4 and V1 it is not. The honest statement is conditional: when the loss tail is thin relative to the per-node sample (α = 0.975 with 10 tail nodes), the anchor removes noise; when the tail is heavy, ES is informative and the anchor only trades it off.
+3. **Price gaps between criteria have no fixed sign.** They follow the direction of each side's ES hedge deviation, set by the tail of ΔS; the bracket is a jump-model property, not an ES property.
 
 ## 8. Caveats
 
@@ -288,14 +318,15 @@ Three readings, all provisional (V4 pending, no registered hypothesis).
 
 ## 9. Open decisions for the Lead
 
-1. **Whether to pre-register the buyer-dominance result** as hypothesis H1 (anchored ES dominates pure ES out of sample on the long-gamma side for c in a stated range), with the V1/V2/V4 design frozen as is. It was found in exploration, so registering it now and testing on a fresh generator (V3 Heston, or new seeds and a different strike) is the HARKing-safe route.
-2. **Talk framing:** the seller frontier (desk vs risk) as the main figure, the buyer dominance as the second.
-3. **V3 (Heston):** requires the law conditional on (S, v); not started.
-4. **Pochart–Bouchaud replication** (fixed threshold, adaptive basis) before any claim against their method.
-5. **Zubelli's co-author status** in the charter and the abstract (pending since 2026-10-17).
+1. **What to pre-register, if anything.** The buyer-dominance result is V2-only and was found in exploration. A HARKing-safe candidate is a *conditional* H1: anchored ES dominates pure ES out of sample when the per-node loss tail is thin (stated through a measurable statistic, e.g. c* below a threshold), tested on a fresh design (new strike or maturity, new seeds) that has not been looked at. The seller frontier is descriptive and needs no hypothesis.
+2. **Tighten the V4 variance gate** (more innovation nodes and knots) before any jump number leaves the notebooks.
+3. **Talk framing:** seller frontier (desk vs risk) as the main figure; the buyer contrast V2 vs V4 as the second (where ES is noise and where it is not).
+4. **V3 (Heston):** requires the law conditional on (S, v); not started.
+5. **Pochart–Bouchaud replication** (fixed threshold, adaptive basis) before any claim against their method.
+6. **Zubelli's co-author status** in the charter and the abstract (pending since 2026-10-17).
 
 ## 10. Disclosure
 
-Specification rows in the exploration log at the time of writing: 14
+Specification rows in the exploration log at the time of writing: 18
 (each row may cover several configurations). Test-set evaluations: 0
 — no held-out test set has been defined; all evaluations are on fresh simulated paths.
