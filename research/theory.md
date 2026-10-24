@@ -117,15 +117,22 @@ t = 0, at every Sharpe ratio up to 2.5. The 2015 basis (Black–Scholes terms + 
 is ill-conditioned (condition number ~1e18) and degrades with finer rebalancing. To be re-checked,
 not re-chosen, on V3/V4.
 
-**Calibration metric for case 1.** Out-of-sample local variance
-$\sum_j e^{-2r t_j}\,\mathrm{Var}(e_j)$ with
-$e_j = C_j(S_j) + \phi_j(S_j)\,\Delta\tilde S_j - e^{-r\Delta t}C_{j+1}(S_{j+1})$ on fresh paths,
-reported as a ratio to the exact LRM. The exact LRM is a lower bound
-($\mathrm{Var}(e_j) = \mathbb E[\mathrm{Var}(e_j\mid S_j)] + \mathrm{Var}(\mathbb E[e_j\mid S_j])$, both terms
-minimised by LRM), so the ratio is ≥ 1 and equals 1 only for a calibrated model
-(`src/anchored_hedging/evaluation.py`). The terminal P&L variance is reported but is **not** a
-calibration metric: when μ ≠ r the global mean–variance hedge (Schweizer) has lower terminal
-variance than LRM, and biased fits were seen to beat the true LRM on it.
+**Calibration metrics for case 1** (`src/anchored_hedging/evaluation.py`). Local residual on fresh
+paths $e_j = C_j(S_j) + \phi_j(S_j)\,\Delta\tilde S_j - e^{-r\Delta t}C^{\rm next}_{j+1}(S_{j+1})$.
+
+1. *Against the truth* (synthetic rungs): $C^{\rm next}$ = exact LRM value. Date by date the exact
+   LRM pair minimises $\mathrm{Var}(e_j) = \mathbb E[\mathrm{Var}(e_j\mid S_j)] + \mathrm{Var}(\mathbb E[e_j\mid S_j])$,
+   so the ratio $\sum_j e^{-2rt_j}\mathrm{Var}(e_j)$ / (same for the exact LRM) is ≥ 1, = 1 iff
+   calibrated.
+2. *Without truth* (any data): the LRM moment conditions $\mathbb E[e_j\mid S_j]=0$ and
+   $\mathbb E[e_j\,\Delta\tilde S_j\mid S_j]=0$ with $C^{\rm next}$ = the model's own value, tested
+   out of sample within quantile bins of $S_j$; RMS of the bin t-statistics ≈ ≤ 1 if calibrated.
+
+*Correction (2026-10-23).* A first version used the self-consistent sum of local variances (each
+model against its own $C_{j+1}$) and called the exact LRM a lower bound for it. That is false: a
+model with a flatter continuation value can have smaller self-consistent residuals, and biased
+fits did (ratio 0.40 at Sharpe 2.5). Nor is the terminal P&L variance a calibration metric: when
+μ ≠ r the global mean–variance hedge (Schweizer) has lower terminal variance than LRM.
 
 **OPEN (Lead): which variance hedge is "the desk".** LRM (local, what HMC and the 2015 draft
 compute, and the natural partner of a *local* ES) or the global mean–variance hedge (what a desk

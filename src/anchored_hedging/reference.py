@@ -30,13 +30,16 @@ def lrm_price_gbm_grid(
     width: float = 8.0,
     return_grid: bool = False,
     s_bounds: tuple[float, float] | None = None,
+    n_quad_payoff: int = 4001,
 ):
     """Return (price, hedge) at t = 0 of the exact discrete-time minimum-variance recursion.
 
     With ``return_grid=True`` also return ``(s_grid, value, hedge)`` on the whole grid at t = 0,
     i.e. the value and hedge functions with ``n_steps`` steps to maturity. ``s_bounds`` widens
     the grid to cover given states (needed when evaluating late dates on drifted paths; by
-    default the grid is centred on ``s0`` and sized by the remaining maturity).
+    default the grid is centred on ``s0`` and sized by the remaining maturity). The step that
+    integrates the (kinked) payoff uses a trapezoidal rule with ``n_quad_payoff`` points on
+    [-10, 10] instead of Gauss–Hermite, whose error at the kink is small but systematic.
     """
     dt = maturity / n_steps
     z, w = hermegauss(n_quad)
@@ -52,12 +55,27 @@ def lrm_price_gbm_grid(
     u = sigma * np.sqrt(dt)
     c = payoff(s)
     phi = np.full_like(s, np.nan)
+    zt = np.linspace(-10.0, 10.0, n_quad_payoff)
+    wt = np.exp(-0.5 * zt**2)
+    wt[[0, -1]] *= 0.5
+    wt /= wt.sum()
     for j in range(n_steps):
-        s_next = s[:, None] * np.exp(a + u * z)
-        c_next = payoff(s_next) if j == 0 else CubicSpline(x, c)(np.log(s_next))
-        e_c, e_cs = c_next @ w, (c_next * s_next) @ w
-        e_s = s_next @ w
-        var_s = (s_next**2) @ w - e_s**2
+        if j == 0:
+            zz, ww = zt, wt
+            e_c, e_cs, e_s, e_s2 = (np.zeros(s.size) for _ in range(4))
+            for lo in range(0, s.size, 500):
+                sl = slice(lo, lo + 500)
+                s_next = s[sl, None] * np.exp(a + u * zz)
+                c_next = payoff(s_next)
+                e_c[sl], e_cs[sl] = c_next @ ww, (c_next * s_next) @ ww
+                e_s[sl], e_s2[sl] = s_next @ ww, (s_next**2) @ ww
+            var_s = e_s2 - e_s**2
+        else:
+            s_next = s[:, None] * np.exp(a + u * z)
+            c_next = CubicSpline(x, c)(np.log(s_next))
+            e_c, e_cs = c_next @ w, (c_next * s_next) @ w
+            e_s = s_next @ w
+            var_s = (s_next**2) @ w - e_s**2
         phi = (e_cs - e_c * e_s) / var_s
         c = np.exp(-r * dt) * (e_c - phi * e_s) + phi * s
     x0 = np.log(s0)
