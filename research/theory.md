@@ -119,7 +119,7 @@ not re-chosen, on V3/V4.
 
 **Calibration metric for case 1.** Out-of-sample local variance
 $\sum_j e^{-2r t_j}\,\mathrm{Var}(e_j)$ with
-$e_j = C_j(S_j) + \phi_j(S_j)\,\Delta	ilde S_j - e^{-r\Delta t}C_{j+1}(S_{j+1})$ on fresh paths,
+$e_j = C_j(S_j) + \phi_j(S_j)\,\Delta\tilde S_j - e^{-r\Delta t}C_{j+1}(S_{j+1})$ on fresh paths,
 reported as a ratio to the exact LRM. The exact LRM is a lower bound
 ($\mathrm{Var}(e_j) = \mathbb E[\mathrm{Var}(e_j\mid S_j)] + \mathrm{Var}(\mathbb E[e_j\mid S_j])$, both terms
 minimised by LRM), so the ratio is ≥ 1 and equals 1 only for a calibrated model
