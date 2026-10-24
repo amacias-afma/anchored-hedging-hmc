@@ -19,7 +19,7 @@ caminos nuevos.
 Modelo de varianza: regress-later, base de bisagras de 16 nodos, nodos mixtos (mitad P, mitad
 martingala).
 
-**Hallazgos principales** — ver §6. V2 y V4 completos ({{n:n_seeds.V2|d}} y {{n:n_seeds.V4|d}} semillas); V1 con {{n:n_seeds.V1|d}} de 10 al renderizar.
+**Hallazgos principales** — ver §6. Los tres generadores completos ({{n:n_seeds.V1|d}}, {{n:n_seeds.V2|d}} y {{n:n_seeds.V4|d}} semillas).
 
 1. **Compuerta de varianza.** Error del precio de varianza frente a la LRM discreta exacta (mediana): V2 {{n:var_gate_err_pct.V2|.3f}} %, V1 {{n:var_gate_err_pct.V1|.3f}} %, V4 {{n:var_gate_err_pct.V4|.3f}} %. Con saltos la compuerta es más débil (precio y cobertura en t = 0 algo sesgados; §6.1).
 2. **Vendedor — frontera monótona en los tres generadores.** La cobertura ES baja el ES97.5 fuera de muestra y sube la std frente a la de varianza: V2 {{n:es_minus_var.V2_seller.oos_es_pct|.1f}} % / +{{n:es_minus_var.V2_seller.oos_std_pct|.1f}} %, V4 {{n:es_minus_var.V4_seller.oos_es_pct|.1f}} % / +{{n:es_minus_var.V4_seller.oos_std_pct|.1f}} % (10/10 semillas en cada signo). El ancla recorre la frontera sin puntos dominados; en V4, c = 0.5 logra {{n:anchor_vs.V4_seller.anchor c=0.5.oos_es_pct_vs_var|.1f}} % de ES con +{{n:anchor_vs.V4_seller.anchor c=0.5.oos_std_pct_vs_var|.1f}} % de std.
@@ -115,7 +115,7 @@ and half is calibrated at every Sharpe ratio tested (up to 2.5): out-of-sample l
 within {{n:mixed_nodes_max_ratio|.4f}} × the exact LRM lower bound, against
 {{n:p_nodes_ratio_sharpe25|.1f}} × with P-nodes at Sharpe 2.5.
 
-{{fig:f0_variance_nodes|Variance model on V1 (GBM, n = 25): out-of-sample local variance relative to the exact LRM, by node design (5 seeds). Source: notebooks/scratch_mixed_nodes.csv.}}
+{{fig:f0_variance_nodes|Variance model on the calibration design (GBM, n = 25, not the V1 ladder generator): out-of-sample local variance relative to the exact LRM, by node design (5 seeds). Source: notebooks/scratch_mixed_nodes.csv.}}
 
 The 2015 draft's formulation (regress-now on the paths, Black–Scholes terms plus 19 weighted
 monomials) was ported to Python and replicated; its basis has condition number about 1e18 and its
@@ -140,7 +140,7 @@ minimum-variance price cannot.
 
 | Generator | Law of log-returns | Rebalancing dates n | Role |
 |---|---|---|---|
-| V1 | GBM, σ = {{n:meta.V1.sigma|.2f}} | {{n:meta.V1.n_steps|d}} | gate: small discrete-hedging error, criteria should barely separate |
+| V1 | GBM, σ = {{n:meta.V1.sigma|.2f}} | {{n:meta.V1.n_steps|d}} | finer rebalancing: smaller hedging error in level |
 | V2 | GBM, σ = {{n:meta.V2.sigma|.2f}} | {{n:meta.V2.n_steps|d}} | discrete-hedging skew only (½Γ(ΔS)²) |
 | V4 | Merton: σ = {{n:meta.V4.sigma|.2f}}, λ = {{n:meta.V4.lam|.1f}}, μ_J = {{n:meta.V4.mu_j|.2f}}, σ_J = {{n:meta.V4.sigma_j|.2f}} | {{n:meta.V4.n_steps|d}} | down-jumps: heavy left tail of ΔS |
 
@@ -167,7 +167,7 @@ The variance hedge is the baseline both other cases are measured against, so it 
 
 **Buyer.** On V2 the long-gamma side has a thin loss tail. The pure ES hedge buys little ({{n:es_minus_var.V2_buyer.oos_es_pct|.2f}} % of ES) at a large cost in std (+{{n:es_minus_var.V2_buyer.oos_std_pct|.1f}} %), and the anchored hedges with c = 0.5 and c = 0.25 have *both* lower ES and lower std than pure ES (c = 0.25: ES {{n:anchor_vs.V2_buyer.anchor c=0.25.oos_es_pct_vs_es|.2f}} %, std {{n:anchor_vs.V2_buyer.anchor c=0.25.oos_std_pct_vs_es|.1f}} % relative to ES). On V2, pure ES is dominated out of sample. This is consistent with the charter's underdetermination mechanism — the per-node ES objective is piecewise linear and can be nearly flat over a range of φ, the optimiser returns an arbitrary point in that range, and the anchor selects the point closest to the variance hedge — but flatness has not been measured directly.
 
-The dominance does **not** carry over. On V4 the buyer's loss tail is heavy (crashes cost the long-delta buyer), the pure ES hedge cuts ES by {{n:es_minus_var.V4_buyer.oos_es_pct|.1f}} % for +{{n:es_minus_var.V4_buyer.oos_std_pct|.1f}} % of std, and the anchor path is again a monotone frontier with pure ES at the low-ES end. V1 (so far {{n:n_seeds.V1|d}} seeds) is also monotone for both sides. What V2 shows is a specific regime — thin tail, coarse rebalancing — in which part of the ES hedge is noise.
+The dominance does **not** carry over. On V4 the buyer's loss tail is heavy (crashes cost the long-delta buyer), the pure ES hedge cuts ES by {{n:es_minus_var.V4_buyer.oos_es_pct|.1f}} % for +{{n:es_minus_var.V4_buyer.oos_std_pct|.1f}} % of std, and the anchor path is again a monotone frontier with pure ES at the low-ES end. V1 is also monotone for both sides (buyer: ES {{n:es_minus_var.V1_buyer.oos_es_pct|.1f}} %, std +{{n:es_minus_var.V1_buyer.oos_std_pct|.1f}} %). Weekly rebalancing does not make the criteria coincide: the hedging error is smaller in level, but its shape — the skewness that separates variance from ES — is about the same (§6.5), so the relative trade-off persists. What V2 shows is a specific regime — thin tail, coarse rebalancing — in which part of the ES hedge is noise.
 
 {{table:t2_ladder_V1}}
 {{table:t2_ladder_V2}}
@@ -197,7 +197,7 @@ Kill criterion KA asks whether the local hedging error of the variance hedge is 
 
 ## 7. Reading the results
 
-Three readings, all provisional (exploratory, no registered hypothesis, V1 incomplete at rendering).
+Three readings, all provisional (exploratory, no registered hypothesis).
 
 1. **The desk/risk disagreement is real and the anchor is a usable dial.** For the short-gamma seller, on every generator, the ES hedge buys tail reduction with variance out of sample and the anchor traces a monotone frontier between the two; much of the tail reduction is obtained at small anchor weights with a fraction of the variance cost. This is the talk's main figure.
 2. **Part of the ES hedge can be noise, but only in a thin-tail regime.** On V2 the buyer's pure ES hedge is dominated by anchored hedges — the underdetermination mechanism of the charter, visible without changing the objective. On V4 and V1 it is not. The honest statement is conditional: when the loss tail is thin relative to the per-node sample (α = 0.975 with 10 tail nodes), the anchor removes noise; when the tail is heavy, ES is informative and the anchor only trades it off.
@@ -207,7 +207,7 @@ Three readings, all provisional (exploratory, no registered hypothesis, V1 incom
 
 - Exploratory: no hypothesis is registered; the γ path is reported in full and no operating point
   is selected. Tonight's specifications are logged; the design of the evaluation nodes and the
-  basis were chosen on V1 and are frozen for V2–V4.
+  basis were chosen on the GBM calibration design (n = 25) and are frozen for V1, V2 and V4.
 - Estimated law in S only. Valid for V1, V2 and V4 (i.i.d. log-returns); V3 (Heston) needs the
   variance state and is **not run**.
 - The per-node ES uses 10 innovation nodes in the tail at α = 0.975; its noise is part of what

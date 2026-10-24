@@ -208,7 +208,7 @@ if mix.exists():
         med, lo, hi = g_.median(), g_.quantile(.25), g_.quantile(.75)
         ax.errorbar(med.index, med, yerr=[med - lo, hi - med], fmt=mk + "-", color="0.15", capsize=2, lw=0.8, label=nodes)
     ax.set(yscale="log", xlabel="Sharpe ratio (mu - r)/sigma", ylabel="OOS local variance / exact LRM",
-           title="Variance model on V1: evaluation nodes")
+           title="Variance model (GBM, n = 25): evaluation nodes")
     ax.legend(fontsize=7); fig.tight_layout(); fig.savefig(DR / "figures" / "f0_variance_nodes.png"); plt.close(fig)
     num["mixed_nodes_max_ratio"] = float(m[m.nodes == "half P + half mart (N)"].groupby("sharpe").truth_target_ratio.median().max())
     num["p_nodes_ratio_sharpe25"] = float(m[(m.nodes == "P (N)") & (m.sharpe == 2.5)].truth_target_ratio.median())

@@ -1,6 +1,6 @@
 {
  "n_seeds": {
-  "V1": 3,
+  "V1": 10,
   "V2": 10,
   "V4": 10
  },
@@ -106,30 +106,30 @@
   }
  },
  "var_gate_err_pct": {
-  "V1": 0.03382684078516718,
+  "V1": 0.045480363026839665,
   "V2": 0.014698516935141015,
   "V4": 0.20195095402160135
  },
  "es_minus_var": {
   "V1_seller": {
-   "price": -0.007488599035314181,
-   "price_pct": -0.07174670885627954,
-   "hedge0": 0.0021638443450358036,
-   "oos_es_pct": -4.0247520000509684,
-   "oos_std_pct": 1.0559258627438561,
-   "es_lower_in_seeds": 3,
-   "std_higher_in_seeds": 3,
-   "n": 3
+   "price": -0.0074333323682411745,
+   "price_pct": -0.0711366688463888,
+   "hedge0": 0.002230443808452609,
+   "oos_es_pct": -3.668788444986748,
+   "oos_std_pct": 1.3963647340015428,
+   "es_lower_in_seeds": 10,
+   "std_higher_in_seeds": 10,
+   "n": 10
   },
   "V1_buyer": {
-   "price": 0.0008481083498175224,
-   "price_pct": 0.00812554959426226,
-   "hedge0": -0.0031926628043325023,
-   "oos_es_pct": -3.7461452229897385,
-   "oos_std_pct": 4.0679207969378295,
-   "es_lower_in_seeds": 3,
-   "std_higher_in_seeds": 3,
-   "n": 3
+   "price": 0.0008859960171712089,
+   "price_pct": 0.008483118389401856,
+   "hedge0": -0.002449953170373609,
+   "oos_es_pct": -3.664548565426673,
+   "oos_std_pct": 3.910867696620668,
+   "es_lower_in_seeds": 10,
+   "std_higher_in_seeds": 10,
+   "n": 10
   },
   "V2_seller": {
    "price": -0.006926029114099563,
@@ -177,64 +177,64 @@
    "anchor c=3.0": {
     "oos_es_pct_vs_var": 0.0,
     "oos_std_pct_vs_var": 0.0,
-    "oos_es_pct_vs_es": 4.19353123219135,
-    "oos_std_pct_vs_es": -1.0448925718399171
+    "oos_es_pct_vs_es": 3.808546017508496,
+    "oos_std_pct_vs_es": -1.3771344947813013
    },
    "anchor c=2.0": {
-    "oos_es_pct_vs_var": -0.3326173617048678,
-    "oos_std_pct_vs_var": 0.00988545537814467,
-    "oos_es_pct_vs_es": 3.846965457539686,
-    "oos_std_pct_vs_es": -1.0351104088507146
+    "oos_es_pct_vs_var": -0.3368741352560711,
+    "oos_std_pct_vs_var": 0.055079388673917595,
+    "oos_es_pct_vs_es": 3.425015569424006,
+    "oos_std_pct_vs_es": -1.329571549538422
    },
    "anchor c=1.0": {
-    "oos_es_pct_vs_var": -1.121639896495652,
-    "oos_std_pct_vs_var": 0.21237486527101446,
-    "oos_es_pct_vs_es": 3.0248550163234356,
-    "oos_std_pct_vs_es": -0.8347367957605711
+    "oos_es_pct_vs_var": -0.9959411707426258,
+    "oos_std_pct_vs_var": 0.2773707440958062,
+    "oos_es_pct_vs_es": 2.754643369856391,
+    "oos_std_pct_vs_es": -1.076902439412336
    },
    "anchor c=0.5": {
-    "oos_es_pct_vs_var": -2.3123534573037063,
-    "oos_std_pct_vs_var": 0.45635603831257754,
-    "oos_es_pct_vs_es": 1.7842085104569527,
-    "oos_std_pct_vs_es": -0.5933049638727983
+    "oos_es_pct_vs_var": -2.151761377385303,
+    "oos_std_pct_vs_var": 0.6470289199232426,
+    "oos_es_pct_vs_es": 1.5720714491618049,
+    "oos_std_pct_vs_es": -0.6872056198996335
    },
    "anchor c=0.25": {
-    "oos_es_pct_vs_var": -3.3637319508798114,
-    "oos_std_pct_vs_var": 0.6452172336358863,
-    "oos_es_pct_vs_es": 0.7657907176364942,
-    "oos_std_pct_vs_es": -0.40641716515051884
+    "oos_es_pct_vs_var": -3.028516499199524,
+    "oos_std_pct_vs_var": 0.907080760697565,
+    "oos_es_pct_vs_es": 0.6603985085492425,
+    "oos_std_pct_vs_es": -0.461033081381379
    }
   },
   "V1_buyer": {
    "anchor c=3.0": {
     "oos_es_pct_vs_var": 0.0,
     "oos_std_pct_vs_var": 0.0,
-    "oos_es_pct_vs_es": 3.891943062091774,
-    "oos_std_pct_vs_es": -3.908909456234222
+    "oos_es_pct_vs_es": 3.804020485438131,
+    "oos_std_pct_vs_es": -3.7636714797721513
    },
    "anchor c=2.0": {
-    "oos_es_pct_vs_var": 0.004465031376277295,
-    "oos_std_pct_vs_var": 0.0037205075553492506,
-    "oos_es_pct_vs_es": 3.8883130202866045,
-    "oos_std_pct_vs_es": -3.9028784388981497
+    "oos_es_pct_vs_var": 0.0002528278322699862,
+    "oos_std_pct_vs_var": 0.0003636018925279316,
+    "oos_es_pct_vs_es": 3.8060016897852544,
+    "oos_std_pct_vs_es": -3.7616248047351366
    },
    "anchor c=1.0": {
-    "oos_es_pct_vs_var": -0.3381486469926198,
-    "oos_std_pct_vs_var": 0.17787728374849543,
-    "oos_es_pct_vs_es": 3.5463694607110074,
-    "oos_std_pct_vs_es": -3.5764566697327083
+    "oos_es_pct_vs_var": -0.3113753275226505,
+    "oos_std_pct_vs_var": 0.15835300613298298,
+    "oos_es_pct_vs_es": 3.4581067869602133,
+    "oos_std_pct_vs_es": -3.5191522645024174
    },
    "anchor c=0.5": {
-    "oos_es_pct_vs_var": -1.157660730867216,
-    "oos_std_pct_vs_var": 1.3851326181283152,
-    "oos_es_pct_vs_es": 2.6949152697405276,
-    "oos_std_pct_vs_es": -2.6590316244560874
+    "oos_es_pct_vs_var": -0.9535256810938697,
+    "oos_std_pct_vs_var": 1.1622965617516412,
+    "oos_es_pct_vs_es": 2.698433532085609,
+    "oos_std_pct_vs_es": -2.6148387828404287
    },
    "anchor c=0.25": {
-    "oos_es_pct_vs_var": -2.3416285959265815,
-    "oos_std_pct_vs_var": 2.900524646665703,
-    "oos_es_pct_vs_es": 1.4591796144860725,
-    "oos_std_pct_vs_es": -1.4274873050676318
+    "oos_es_pct_vs_var": -2.269577165686637,
+    "oos_std_pct_vs_var": 2.3862899993622677,
+    "oos_es_pct_vs_es": 1.4330978722665755,
+    "oos_std_pct_vs_es": -1.3822288224310697
    }
   },
   "V2_seller": {
@@ -368,11 +368,11 @@
  },
  "bracket": {
   "V1": {
-   "seller_minus_buyer": -0.008336707385131703,
-   "seller_minus_var_pct": -0.07174670885627954,
-   "var_minus_buyer_pct": -0.00812554959426226,
+   "seller_minus_buyer": -0.008421551155086249,
+   "seller_minus_var_pct": -0.0711366688463888,
+   "var_minus_buyer_pct": -0.008483118389401856,
    "inside": 0,
-   "n": 3
+   "n": 10
   },
   "V2": {
    "seller_minus_buyer": -0.009131386390302865,
@@ -391,10 +391,10 @@
  },
  "ka": {
   "V1": {
-   "skew": 3.4372786647367235,
-   "exkurt": 21.904432115516705,
-   "c_star_seller": 0.34805536431063133,
-   "c_star_buyer": 0.2386836025823042
+   "skew": 3.400730350550637,
+   "exkurt": 20.95588567324719,
+   "c_star_seller": 0.3476716247993962,
+   "c_star_buyer": 0.23996757127312696
   },
   "V2": {
    "skew": 3.062745370748213,
@@ -625,8 +625,8 @@
   }
  },
  "disclosure": {
-  "log_rows": 18,
+  "log_rows": 19,
   "test_set_evaluations": 0,
-  "git_commit": "db0470b"
+  "git_commit": "f390c98"
  }
 }
