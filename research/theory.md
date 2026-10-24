@@ -141,11 +141,10 @@ model with a flatter continuation value can have smaller self-consistent residua
 fits did (ratio 0.40 at Sharpe 2.5). Nor is the terminal P&L variance a calibration metric: when
 μ ≠ r the global mean–variance hedge (Schweizer) has lower terminal variance than LRM.
 
-**OPEN (Lead): which variance hedge is "the desk".** LRM (local, what HMC and the 2015 draft
-compute, and the natural partner of a *local* ES) or the global mean–variance hedge (what a desk
-minimising the variance of the terminal P&L would use). Recommendation: LRM for the method and the
-anchor, with the mean–variance hedge named in the discussion as the terminal-variance benchmark.
-They coincide when μ = r.
+**DECIDED (Lead, 2026-10-23): the desk's variance hedge is the LRM.** It is what HMC and the
+2015 draft compute, it is local like the ES it is paired with, and it is the anchor. The global
+mean–variance hedge (Schweizer), which minimises the variance of the terminal P&L, is named in the
+Discussion as the terminal-variance benchmark; the two coincide when μ = r.
 
 ## 4. The three cases
 
