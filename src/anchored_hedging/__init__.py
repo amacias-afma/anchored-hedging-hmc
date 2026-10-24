@@ -10,6 +10,7 @@ from .reference import lrm_price_gbm_grid
 from .gbm import bs_call_delta, bs_call_price, simulate_gbm
 from .returns import EmpiricalInnovation, LocationScaleReturnModel, NormalInnovation, martingale_nodes, mixed_nodes
 from .variance import VarianceHMC
+from .tail import TailHMC, es_equal_weights, side_pnl
 
 __all__ = [
     "HingeFactory",
@@ -19,7 +20,10 @@ __all__ = [
     "LocationScaleReturnModel",
     "MonomialBasis",
     "NormalInnovation",
+    "TailHMC",
     "VarianceHMC",
+    "es_equal_weights",
+    "side_pnl",
     "bs_call_delta",
     "bs_call_price",
     "lrm_price_gbm_grid",
