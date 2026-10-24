@@ -107,6 +107,32 @@ estimating the law. Do not spend more effort on the estimator than that comparis
 For Heston the one-step law also depends on the variance state, so the oracle uses the true
 two-factor transition and the estimated mode needs $v_t$ (or a proxy) as a state; decided at V3.
 
+### 3.2 Variance model fixed for the next steps (Lead, 2026-10-23)
+
+**Decision.** Case 1 is computed with the regress-later recursion (§3.1), hinge basis with 16
+equal-mass knots, on martingale nodes. Chosen on V1 (GBM, known truth) after comparing it with the
+2015 / Potters–Bouchaud regress-now form and five bases (`notebooks/LOG.md`, 2026-10-23): it is the
+only configuration within 0.06 % of the exact discrete LRM price, with hedge error ≤ 0.0003 at
+t = 0, at every Sharpe ratio up to 2.5. The 2015 basis (Black–Scholes terms + weighted monomials)
+is ill-conditioned (condition number ~1e18) and degrades with finer rebalancing. To be re-checked,
+not re-chosen, on V3/V4.
+
+**Calibration metric for case 1.** Out-of-sample local variance
+$\sum_j e^{-2r t_j}\,\mathrm{Var}(e_j)$ with
+$e_j = C_j(S_j) + \phi_j(S_j)\,\Delta	ilde S_j - e^{-r\Delta t}C_{j+1}(S_{j+1})$ on fresh paths,
+reported as a ratio to the exact LRM. The exact LRM is a lower bound
+($\mathrm{Var}(e_j) = \mathbb E[\mathrm{Var}(e_j\mid S_j)] + \mathrm{Var}(\mathbb E[e_j\mid S_j])$, both terms
+minimised by LRM), so the ratio is ≥ 1 and equals 1 only for a calibrated model
+(`src/anchored_hedging/evaluation.py`). The terminal P&L variance is reported but is **not** a
+calibration metric: when μ ≠ r the global mean–variance hedge (Schweizer) has lower terminal
+variance than LRM, and biased fits were seen to beat the true LRM on it.
+
+**OPEN (Lead): which variance hedge is "the desk".** LRM (local, what HMC and the 2015 draft
+compute, and the natural partner of a *local* ES) or the global mean–variance hedge (what a desk
+minimising the variance of the terminal P&L would use). Recommendation: LRM for the method and the
+anchor, with the mean–variance hedge named in the discussion as the terminal-variance benchmark.
+They coincide when μ = r.
+
 ## 4. The three cases
 
 ### 4.1 Case 1 — variance
