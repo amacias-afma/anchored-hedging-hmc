@@ -208,6 +208,12 @@ if mix.exists():
     ax.legend(fontsize=7); fig.tight_layout(); fig.savefig(DR / "figures" / "f0_variance_nodes.png"); plt.close(fig)
     num["mixed_nodes_max_ratio"] = float(m[m.nodes == "half P + half mart (N)"].groupby("sharpe").truth_target_ratio.median().max())
     num["p_nodes_ratio_sharpe25"] = float(m[(m.nodes == "P (N)") & (m.sharpe == 2.5)].truth_target_ratio.median())
+    num["p_nodes_price_err_sharpe25"] = float(m[(m.nodes == "P (N)") & (m.sharpe == 2.5)].price_err.median())
+lv = NB / "scratch_local_variance_oos.csv"
+if lv.exists():
+    l = pd.read_csv(lv)
+    sel = l[(l.model == "later | hinge16 P-nodes") & (l.sharpe == 2.5)]
+    num["p_nodes_moment_t"] = {"mean": float(sel.t_mean.median()), "orth": float(sel.t_orth.median())}
 
 # ---------------------------------------------------------------- disclosure
 log = (NB / "LOG.md").read_text().splitlines()

@@ -1,0 +1,198 @@
+# Desk variance, risk shortfall: one hedge between them — exploratory draft
+
+**Status: exploratory working draft, 24 October 2026. Not pre-registered. Nothing here is a
+result of the paper.** Every number is read from the CSV files produced by the scripts named in
+each section (`notebooks/`); none is typed by hand. Repository `amacias-afma/anchored-hedging-hmc`,
+commit `{{n:disclosure.git_commit|s}}`. Authors: Álvaro F. Macías Araya and Jorge P. Zubelli (AFMA
+Ingeniería SpA).
+
+## Resumen para la revisión (español)
+
+**Qué se hizo esta noche.** (1) Se fijó el modelo de varianza (caso 1) tras calibrarlo contra la
+LRM discreta exacta. (2) Se implementaron el caso 2 (ES condicional por nodo) y el caso 3 (ES
+anclado en L1 a la cobertura de varianza), con la misma recursión. (3) Se corrió la escalera V1
+(GBM semanal), V2 (GBM mensual) y V4 (saltos de Merton, mensual), ambos lados (vendedor y
+comprador), la frontera completa del ancla y 10 semillas, con evaluación fuera de muestra en
+caminos nuevos.
+
+**Decisiones tomadas.** La cobertura de varianza "de la mesa" es la LRM (recomendación aceptada).
+Modelo de varianza: regress-later, base de bisagras de 16 nodos, nodos mixtos (mitad P, mitad
+martingala).
+
+**Hallazgos principales** — ver §6. {{SUMMARY_FINDINGS}}
+
+**Qué revisar primero.** §6.2 (la frontera), §6.3 (el precio por lado), §7 (lo que un backtest bajo
+P puede y no puede validar) y §9 (decisiones abiertas).
+
+## 1. Question and framing
+
+A trading desk hedges an option to minimise the variance of its P&L; the risk function charges
+capital on the expected shortfall of the same position. When the hedging error is elliptical the
+two criteria pick the same hedge. For an option hedged in discrete time, or under jumps, the error
+is skewed — the ½Γ(ΔS)² term — and they do not: the desk hedges with one criterion while risk
+measures it with another.
+
+The falsifiable question (charter §1) is how much of the flattening of the tail-optimal hedge
+reported by Pochart & Bouchaud (2004) is economics and how much is underdetermination of the
+shortfall objective away from the tail. The construction studied is the expected-shortfall hedge
+with an L1 anchor to the minimum-variance hedge, which keeps the problem a linear programme and
+traces a frontier between the two criteria. The price gap between criteria is motivation only
+(charter §1, decided 2026-10-17); no claim is made about prices.
+
+## 2. Setting and sign convention
+
+Dates t_j = jΔt, j = 0..n, rate r, scenarios of S under the physical measure P. The seller of a
+European call holds −C and φ units of S. Local discounted residual and loss at a node S:
+
+- dW = C + φ·ΔS̃ − e^{−rΔt} C′, with ΔS̃ = e^{−rΔt} S′ − S and C′ = C_{t+Δt}(S′);
+- loss L = ε·(−dW), ε = +1 for the seller and −1 for the buyer.
+
+**Price condition.** E[dW | S] = 0 gives C = e^{−rΔt} E[C′|S] − φ E[ΔS̃|S]: the price follows from
+the hedge, and the risk criterion acts on the hedge only. Expected shortfall is translation
+invariant, so without this condition minimising it over the price would have no lower bound.
+
+**Why the side matters.** Variance is symmetric in the sign of the P&L, so the variance hedge and
+price are the same for buyer and seller. Expected shortfall is not: the hedge and the price depend
+on the side, and the two sides' prices bracket the variance price.
+
+## 3. Method
+
+### 3.1 Per-node, regress-later recursion
+
+Backward from C_T = (S_T − K)⁺. At each date:
+
+1. **One-step law**, estimated from the P-paths: α = ln(S′/S)/Δt = m(S) + s(S)Z, with Z the
+   pooled standardised residuals, compressed to M equally weighted quantiles and moment-matched.
+2. **Nodes** where C_t is computed: half P-paths, half *martingale nodes* (paths from the
+   estimated law with the drift replaced by a martingale drift).
+3. **Per-node solve** on the M successors S′_k = S·exp((m + s z_k)Δt), with C′_k from the fitted
+   C_{t+Δt}:
+   - case 1 (variance): φ = Cov(C′, S′)/Var(S′);
+   - case 2 (ES): φ = argmin ES_α of L(φ);
+   - case 3 (anchored ES): φ = argmin ES_α(L(φ)) + c·sd(ΔS̃|S)·|φ − φ_var|.
+4. **Fit** C_t and φ_t on the nodes with a hinge basis {1, S, (S − k_j)⁺} (16 equal-mass knots),
+   so they can be evaluated off the nodes and on fresh paths.
+
+The anchor weight is γ = c·sd(ΔS̃|S) with c dimensionless, so one grid serves all dates, step
+sizes and generators. Loss L is affine in φ, so ES_α(L(φ)) is convex and piecewise linear, the
+anchor is convex, and the per-node problem is a one-dimensional convex programme (solved exactly
+up to 1e-8 by golden section; equivalent to the per-node LP). c = 0 is pure ES; above the
+node-wise threshold c* = dist(0, ∂ES/∂φ at φ_var)/sd(ΔS̃) the L1 penalty is exact and φ = φ_var.
+Node by node and with a common continuation, φ_anchor lies between φ_ES and φ_var (V0 tests).
+
+This scheme is regress-later (Glasserman & Yu; Beutner, Pelsser & Schweizer): an implementation
+choice, not a contribution. The ES here is the *conditional* ES at each node, not the ES of the
+pooled cross-section (theory §8.1).
+
+### 3.2 The variance model, and how it was calibrated
+
+Calibrated on GBM against the exact discrete-time LRM (grid solver), not Black–Scholes: in
+discrete time the minimal martingale measure is not risk-neutral, and with μ ≠ r the LRM price
+differs from Black–Scholes by O(Δt). With μ = r the method recovers Black–Scholes and its
+out-of-sample hedged P&L matches the Black–Scholes-delta hedge, falling like n^{−1/2}.
+
+The decisive design choice was the evaluation nodes. P-nodes leave the region the minimal
+martingale measure weights uncovered; martingale nodes leave the region the hedge is used in. Half
+and half is calibrated at every Sharpe ratio tested (up to 2.5): out-of-sample local variance
+within {{n:mixed_nodes_max_ratio|.4f}} × the exact LRM lower bound, against
+{{n:p_nodes_ratio_sharpe25|.1f}} × with P-nodes at Sharpe 2.5.
+
+{{fig:f0_variance_nodes|Variance model on V1 (GBM, n = 25): out-of-sample local variance relative to the exact LRM, by node design (5 seeds). Source: notebooks/scratch_mixed_nodes.csv.}}
+
+The 2015 draft's formulation (regress-now on the paths, Black–Scholes terms plus 19 weighted
+monomials) was ported to Python and replicated; its basis has condition number about 1e18 and its
+hedge degrades with finer rebalancing (diagnostics in `notebooks/LOG.md`, 2026-10-23).
+
+## 4. Calibration metrics and what a P-backtest can validate
+
+- *Against the truth* (synthetic only): local residuals with the true continuation value; the
+  exact LRM is a lower bound date by date.
+- *Without truth* (any data): the LRM moment conditions E[e|S] = 0 and E[e·ΔS̃|S] = 0, tested out of
+  sample by S-bins.
+- The terminal P&L variance is not a calibration metric for the LRM: when μ ≠ r the global
+  mean–variance hedge has lower terminal variance.
+
+A model fitted on P-nodes at Sharpe 2.5 *passes* the moment tests (RMS t {{n:p_nodes_moment_t.mean|.2f}} and
+{{n:p_nodes_moment_t.orth|.2f}}) while its price is {{n:p_nodes_price_err_sharpe25|.1f}} % off the exact LRM: a
+P-measure backtest cannot see hedge errors where P rarely goes, which is where the minimal
+martingale measure places the price. On historical data the hedge can be validated; the
+minimum-variance price cannot.
+
+## 5. Experiments
+
+{{EXPERIMENT_TABLE}}
+
+All three generators have total volatility near 0.20 and drift μ = 0.10 (r = 0.05). Train: 15,000
+P-paths (law), 4,000 mixed nodes, M = 400 innovation nodes, α = 0.975 (so 10 innovation nodes in
+the per-node tail). Out of sample: 20,000 fresh paths per seed; terminal P&L of each side with its
+own price and hedge. Anchor grid c ∈ {0.25, 0.5, 1, 2, 3}. Seeds: {{n:n_seeds.V2|d}} per generator.
+
+## 6. Results
+
+### 6.1 Variance gate on each generator
+
+{{table:t1_variance_gate}}
+
+{{GATE_TEXT}}
+
+### 6.2 The frontier
+
+{{fig:f1_frontier|Out-of-sample std of the terminal P&L against out-of-sample ES97.5 of the loss, one marker per case along the anchor path (median and IQR over seeds). Left: seller; right: buyer.}}
+
+{{fig:f1b_frontier_paired|The same frontier paired by seed and expressed relative to the variance hedge, which removes the seed-to-seed level noise.}}
+
+{{FRONTIER_TEXT}}
+
+{{table:t2_ladder_V1}}
+{{table:t2_ladder_V2}}
+{{table:t2_ladder_V4}}
+
+### 6.3 Hedge profiles
+
+{{fig:f2_delta_profiles|Hedge ratio at mid-life as a function of S (median over seeds), for the variance hedge, the ES hedge and three anchor weights.}}
+
+{{PROFILE_TEXT}}
+
+### 6.4 Prices by side (motivation only)
+
+{{table:t3_price_bracket}}
+
+{{fig:f3_price_by_side|Price at t = 0 along the anchor path for each side.}}
+
+{{PRICE_TEXT}}
+
+### 6.5 Kill criterion KA and the exact-penalty threshold
+
+{{table:t4_ka_cstar}}
+
+{{KA_TEXT}}
+
+## 7. Reading the results
+
+{{READING_TEXT}}
+
+## 8. Caveats
+
+- Exploratory: no hypothesis is registered; the γ path is reported in full and no operating point
+  is selected. Tonight's specifications are logged; the design of the evaluation nodes and the
+  basis were chosen on V1 and are frozen for V2–V4.
+- Estimated law in S only. Valid for V1, V2 and V4 (i.i.d. log-returns); V3 (Heston) needs the
+  variance state and is **not run**.
+- The per-node ES uses 10 innovation nodes in the tail at α = 0.975; its noise is part of what
+  the anchor is meant to control.
+- Local criterion, terminal evaluation: hedges are chosen date by date and evaluated on the
+  terminal P&L (desk and risk view); the sum of local ES is not the ES of the terminal P&L.
+- Student-t log-returns are excluded on purpose: exp(cT) has no finite mean, so neither the
+  minimum-variance hedge nor the ES of a stock-hedged P&L exists. The 2015 Example 4.1 uses them.
+- Pochart & Bouchaud's own configuration (fixed threshold Δ₀, 20-function adaptive basis) is not
+  yet replicated; nothing here is attributed to the anchor against their method.
+
+## 9. Open decisions for the Lead
+
+{{OPEN_TEXT}}
+
+## 10. Disclosure
+
+Specification rows in the exploration log at the time of writing: {{n:disclosure.log_rows|d}}
+(each row may cover several configurations). Test-set evaluations: {{n:disclosure.test_set_evaluations|d}}
+— no held-out test set has been defined; all evaluations are on fresh simulated paths.
