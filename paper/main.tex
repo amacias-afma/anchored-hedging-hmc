@@ -1,0 +1,64 @@
+% Article draft skeleton. Pre-G0: no result exists. Each section file holds the argument as
+% bullet notes plus placeholders. Never type a number: figures come from results/figures/<name>.pdf,
+% tables from results/tables/<name>.tex (see writing/HANDOFF.md).
+\documentclass[11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,booktabs,xcolor,graphicx,enumitem,hyperref}
+\usepackage[authoryear,round]{natbib}
+\usepackage[margin=2.5cm]{geometry}
+
+% ---- placeholder / flag machinery -------------------------------------------
+\newcommand{\todo}[1]{{\color{red!60!black}[TODO: #1]}}
+\newcommand{\unverified}[1]{{\color{red!60!black}[UNVERIFIED: #1]}}
+\newcommand{\placeholder}[1]{\textbf{[\texttt{\detokenize{#1}}]}}
+\newcommand{\resfig}[3][width=0.8\linewidth]{%
+  \begin{figure}[ht]\centering
+  \IfFileExists{figures/#2.pdf}{\includegraphics[#1]{figures/#2}}%
+  {\fbox{\parbox{0.8\linewidth}{\centering\small PLACEHOLDER: figure \texttt{\detokenize{#2}}\\ to be filled from \texttt{results/}}}}
+  \caption{#3}\label{fig:#2}\end{figure}}
+\newcommand{\restab}[2]{%
+  \begin{table}[ht]\centering
+  \caption{#2}\label{tab:#1}
+  \IfFileExists{tables/#1.tex}{\input{tables/#1.tex}}%
+  {\fbox{\parbox{0.8\linewidth}{\centering\small PLACEHOLDER: table \texttt{\detokenize{#1}}\\ to be filled from \texttt{results/}}}}
+  \end{table}}
+% Citation of a source that is NOT yet verified: prints a visible flag. Replace by \citep once VERIFIED.
+\newcommand{\citeunv}[1]{\citep{#1}\textsuperscript{\color{red!60!black}[unv.]}}
+
+\newcommand{\CVaR}{\mathrm{CVaR}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\phivar}{\varphi_{\mathrm{var}}}
+
+\title{\todo{title: to be supplied by the author}}
+\author{\'Alvaro F.\ Mac\'ias Araya \and Jorge P.\ Zubelli}
+\date{Draft, pre-G0 --- no results}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\todo{abstract: to be supplied by the author. Not drafted here. Constraint for when it is written:
+the headline estimate carries its dispersion; nulls are stated in the same voice as positives.}
+\end{abstract}
+
+\input{sections/introduction}
+\input{sections/setup}
+\input{sections/method}
+\input{sections/experiments}
+\input{sections/results}
+\input{sections/discussion}
+
+\section*{Disclosure}
+\begin{itemize}[nosep]
+  \item Code availability: \texttt{amacias-afma/anchored-hedging-hmc}, commit \todo{hash}, \texttt{python run\_all.py}.
+  \item Specifications evaluated (including abandoned): \placeholder{disclosure-counts:specs}.
+  \item Test-set evaluations: \placeholder{disclosure-counts:test-evals}.
+  \item Compute: \todo{hardware and total runtime, from the run log}.
+  \item Conflicts: the anchor is the authors' own construction (2015 draft; \citealp{macias2025static}), applied to the authors' own earlier HMC method; the paper tests a published interpretation by \citet{pochart2004shortfall}. See Section~\ref{sec:discussion}.
+  \item Research, not investment advice.
+\end{itemize}
+
+\bibliographystyle{plainnat}
+\bibliography{refs}
+\end{document}

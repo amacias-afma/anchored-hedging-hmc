@@ -1,0 +1,13 @@
+\section{Method}\label{sec:method}
+\begin{itemize}
+  \item \textbf{HMC recap.} Variance HMC as the first rung \todo{cite Potters--Bouchaud--\v{S}estovi\'c: named in the charter, not in the literature file; verify before citing}.
+  \item \textbf{CVaR as an LP.} Rockafellar--Uryasev representation \citeunv{rockafellar2000cvar}; each local step is an LP.
+  \item \textbf{Price identification.} CVaR is translation-equivariant and does not pin $C_t$. Stage~2 chooses $\varphi_t$ only; $C_t$ pinned by orthogonality of $\varepsilon$ to the value basis. This is the construction of \citet{pochart2004shortfall}: cited, not claimed. \todo{decide: projection (one condition per value-basis function) vs. single mean condition as in the 2015 solver (charter \S7 item 7).}
+  \item \textbf{The L1 anchor.} $\min_\varphi\ \CVaR_\alpha(\varepsilon_\varphi)+\gamma\sum_k|\varphi(S_t^k)-\phivar(S_t^k)|$. Anchor in function space over scenarios, hence basis-invariant. \todo{decide anchor space vs. 2015 solver (charter \S7 item 8).}
+  \item \textbf{Exact penalty.} Finite $\gamma^*$ with $\varphi=\phivar$ for $\gamma\ge\gamma^*$; $\gamma\to0$ recovers pure CVaR. State as a property to be verified by the V0 tests, with proof or reference \todo{source for exact-penalty property}.
+  \item \textbf{Sign bound.} If kept, coefficient sign constraints can flatten $\varphi$ by themselves: a third explanation. Either remove, or add the relaxation ablation \todo{charter \S7 item 9}.
+  \item \textbf{$\gamma$ as declared preference.} Selected once on a validation block, frozen; full path reported.
+  \item \textbf{Plurality of prices.} One payoff gives a family of (price, delta) pairs indexed by $(\gamma,\alpha)$; only the variance end has the F\"ollmer--Schweizer interpretation \citeunv{schweizer1995variance}. Away from it the price is indifference-like (sign- and size-dependent, bid $\neq$ ask, non-additive); non-additivity of extreme-value hedges is already noted by \citet{pochart2004shortfall}. Concede this; no price result claimed.
+  \item \textbf{American exercise.} Analytical note only: what continuation value an intrinsic value is compared with when it comes from a tail criterion \todo{charter \S7 item 4; may be dropped from this paper}.
+  \item \textbf{Limitations of the method.} Tail sample size; time consistency (iterated local CVaR $\ne$ global CVaR); the anchor is shrinkage toward a prior.
+\end{itemize}

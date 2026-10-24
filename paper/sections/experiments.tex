@@ -1,0 +1,10 @@
+\section{Experiments}\label{sec:experiments}
+\begin{itemize}
+  \item \textbf{Benchmark ladder} (every rung in every results table, in this order):
+    (1) variance HMC; (2) local shortfall as \citet{pochart2004shortfall} specify it, fixed $\Delta_0$ and 20-function adaptive-breakpoint basis, replicated first; (3) CVaR proper minimised over $v$; (4) ablation: anchored at $\gamma=0$; (5) deep hedging with a CVaR objective, equal tuning budget logged \citeunv{buehler2019deep}. Delta--vega is an extra mandatory rung if a market application is chosen.
+  \item \textbf{Validation ladder, never reordered.} V0 unit tests; V1 GBM fine rebalancing; V2 GBM coarse rebalancing; V3 Heston with vol-of-vol swept; V4 Merton jump-diffusion. One sentence per rung on the known truth and the correct behaviour (table \placeholder{validation-ladder} is descriptive, no numbers).
+  \item \textbf{Gate.} Any separation between methods on V1 is a harness bug; work stops until found. Reported as a check, never buried.
+  \item \textbf{Protocol.} Optimise on one path set, evaluate on fresh paths; at least 10 seeds, median and IQR; if the IQR exceeds the gap, write ``no detectable difference''. $\gamma,\alpha$ declared in advance and frozen.
+  \item \textbf{Pre-registered outcomes.} Hypotheses and kill criteria (nothing to separate / anchor changes nothing / deep hedging dominates) are cited from \texttt{research/hypotheses.md} once registered. \todo{pre-G0: not registered; do not write this subsection until it is.}
+  \item \textbf{Disclosed integers.} Specifications evaluated; test-set evaluations.
+\end{itemize}

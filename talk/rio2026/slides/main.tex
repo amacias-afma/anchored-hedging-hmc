@@ -1,0 +1,264 @@
+% Research in Options 2026 -- slides.  Pre-G0: NO result exists yet.
+% Every number, table and figure is a placeholder until produced by run_all.py into results/.
+% Never type a number here. Figures: results/figures/<name>.pdf ; tables: results/tables/<name>.tex
+\documentclass[aspectratio=169,10pt]{beamer}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,booktabs,xcolor,graphicx}
+
+\usetheme{default}
+\usecolortheme{seahorse}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}{\hfill\insertframenumber\hspace{2mm}\vspace{2mm}}
+\setbeamertemplate{itemize items}[circle]
+
+% ---- placeholder machinery -------------------------------------------------
+\newcommand{\placeholderbox}[2]{%
+  \fbox{\parbox[c][#1][c]{0.92\linewidth}{\centering\small\color{black!70}
+  \textbf{PLACEHOLDER}\\[2pt]#2\\[2pt] to be filled from \texttt{results/} (not yet produced)}}}
+\newcommand{\resfig}[2][width=\linewidth]{%
+  \IfFileExists{figures/#2.pdf}{\includegraphics[#1]{figures/#2}}%
+  {\placeholderbox{0.52\textheight}{figure \texttt{\detokenize{#2}}}}}
+\newcommand{\restab}[1]{%
+  \IfFileExists{tables/#1.tex}{\input{tables/#1.tex}}%
+  {\placeholderbox{0.36\textheight}{table \texttt{\detokenize{#1}}}}}
+\newcommand{\placeholder}[1]{\textbf{[\texttt{\detokenize{#1}}]}}
+\newcommand{\unverified}[1]{{\color{red!60!black}[UNVERIFIED: #1]}}
+\newcommand{\todo}[1]{{\color{red!60!black}[TODO: #1]}}
+
+% ---- shorthand --------------------------------------------------------------
+\newcommand{\CVaR}{\mathrm{CVaR}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\phivar}{\varphi_{\mathrm{var}}}
+
+\title{How much of the tail-optimal hedge is economics?}
+\subtitle{An L1 anchor to the minimum-variance hedge, and the variance--CVaR frontier it traces}
+\author{\'Alvaro F.\ Mac\'ias Araya \and Jorge P.\ Zubelli}
+\institute{Research in Options 2026, Rio de Janeiro\\[2pt]
+  {\footnotesize Status: pre-G0 design. No experiment has been run; all results are placeholders.}}
+\date{December 2026}
+% TODO(author): final title and affiliations.
+
+\begin{document}
+
+\begin{frame}[plain]\titlepage\end{frame}
+
+% =============================================================================
+\begin{frame}{Outline}
+\begin{enumerate}
+  \item Motivation: dispersion on the desk, tail in the capital charge
+  \item The question
+  \item Method: HMC, CVaR as an LP, the L1 anchor
+  \item Benchmark ladder and controls
+  \item Result: the $\gamma$-path frontier \hfill\textit{placeholder}
+  \item Result: the European-call control \hfill\textit{placeholder}
+  \item What this talk commits to producing; limitations; take-aways
+\end{enumerate}
+\vfill\footnotesize Scope: hedging under incompleteness. Pricing is not a result of this work.
+\end{frame}
+
+% =============================================================================
+\section{Motivation}
+\begin{frame}{Motivation: two criteria, one book}
+\begin{itemize}
+  \item The desk hedges on a \textbf{dispersion} criterion: variance of the replication error.
+  \item Risk and capital are charged on a \textbf{tail} criterion.
+  \item The gap between the two is not routinely measured.
+\end{itemize}
+\vspace{4pt}
+\begin{block}{Factual premises of this framing}
+\unverified{Basel trading-book revision to expected shortfall (primary source BCBS d457, to be read).}\\
+\unverified{CCP margin models as tail-based (primary source to be identified).}\\
+\small These motivate the question; they are not the claim under test, and no result is stated about them.
+\end{block}
+\end{frame}
+
+\begin{frame}{Each criterion leaves an exposure the other never reports}
+\begin{itemize}
+  \item Variance measures the dispersion of the replication error; CVaR measures the expected loss in the worst $\alpha$ of outcomes.
+  \item Under elliptical errors they coincide, so choosing one costs nothing in the other.
+  \item They separate where options live:
+  \begin{itemize}
+    \item discrete rebalancing: the asymmetric $\tfrac12\Gamma(\Delta S)^2$ term in the error,
+    \item heavy tails,
+    \item jumps.
+  \end{itemize}
+  \item Optimising one criterion leaves a residual in the other that the optimised objective never shows.
+\end{itemize}
+\end{frame}
+
+% =============================================================================
+\section{Question}
+\begin{frame}{The question}
+\begin{block}{}
+In incomplete markets, how much of the flattening of the tail-optimal hedge is the economics of hedging extreme losses, and how much is underdetermination of the shortfall objective away from the tail?
+\end{block}
+\begin{itemize}
+  \item Pochart \& Bouchaud (2004) minimise local expected shortfall inside HMC. Larger $|\Delta_0|$ gives a flatter $\varphi(x)$, i.e.\ a lower Gamma, which they read as the economics of hedging extreme losses.
+  \item Competing reading: away from the tail the objective sees few or no scenarios, and the LP settles on an arbitrary vertex.
+  \item Both outcomes are informative: what survives anchoring is economics; what disappears was degeneracy.
+\end{itemize}
+\vfill\footnotesize Pochart \& Bouchaud (2004), \textit{Quantitative Finance} 4(5), 607--618. Read in full by the authors.
+\end{frame}
+
+% =============================================================================
+\section{Method}
+\begin{frame}{Method (1/3): Hedged Monte Carlo}
+\begin{itemize}
+  \item Backward induction over simulated paths. At each step, two blocks: value $C_t$ and hedge $\varphi_t$, each on a function basis of $S_t$.
+  \item Local replication error
+  \[ \varepsilon = C_{t+1}e^{-r\Delta t} - C_t - \varphi_t\,\Delta S. \]
+  \item Variance HMC: $\varphi_t$ and $C_t$ by least squares, one $L^2$ projection per step.
+  \item Tail HMC: replace the quadratic loss by a shortfall criterion; $\varphi_t$ no longer has a closed form.
+\end{itemize}
+\vfill\footnotesize Variance HMC: Potters--Bouchaud--\v{S}estovi\'c. \todo{add to reading queue and verify; named in the charter, not yet in the literature file.}
+\end{frame}
+
+\begin{frame}{Method (2/3): CVaR as a linear program}
+\begin{itemize}
+  \item With Rockafellar--Uryasev, $\CVaR_\alpha(\varepsilon)=\min_v\{v+\tfrac1\alpha\E[(-\varepsilon-v)_+]\}$ is linear in auxiliary variables: each local step is an LP. \unverified{Rockafellar \& Uryasev (2000), to be read}
+  \item CVaR is translation-equivariant, so it does not identify the price.
+  \item Stage 2 therefore chooses $\varphi_t$ only; $C_t$ is pinned by orthogonality of $\varepsilon$ to the value basis. This is Pochart \& Bouchaud's own construction: cited, not claimed.
+  \item Not the same objective as theirs: they fix the threshold $\Delta_0$ (a lower partial moment); CVaR proper also minimises over $v$.
+\end{itemize}
+\vfill\footnotesize \todo{open decision (charter \S7 item 7): projection onto the value basis vs.\ a single mean condition.}
+\end{frame}
+
+\begin{frame}{Method (3/3): the L1 anchor}
+\begin{enumerate}
+  \item Stage 1: minimum-variance hedge $\phivar$.
+  \item Stage 2: choose $\varphi$ to minimise
+  \[ \CVaR_\alpha(\varepsilon_\varphi) \;+\; \gamma\sum_{k}\bigl|\varphi(S_t^k)-\phivar(S_t^k)\bigr| . \]
+\end{enumerate}
+\begin{itemize}
+  \item Still an LP. The anchor is in function space over the scenarios, so the result does not depend on how the basis is parameterised.
+  \item $\gamma=0$: unanchored CVaR. L1 is an exact penalty, so for $\gamma$ large enough $\varphi=\phivar$; the content lies in between. \textit{(To be checked in the V0 tests.)}
+  \item $\gamma$ is a declared preference, not a fitted parameter: chosen once on a validation block, then frozen. The full path is reported.
+\end{itemize}
+\vfill\footnotesize \todo{open decisions (charter \S7 items 8, 9): anchor space; sign bound on coefficients, a third possible source of flattening.}
+\end{frame}
+
+% =============================================================================
+\section{Design}
+\begin{frame}{Benchmark ladder}
+\begin{enumerate}
+  \item Variance HMC.
+  \item Local shortfall as Pochart \& Bouchaud specify it: fixed $\Delta_0$, 20-function adaptive-breakpoint basis. \textbf{Replicated first.}
+  \item CVaR proper, minimised over $v$.
+  \item Ablation: anchored hedge at $\gamma=0$.
+  \item Deep hedging with a CVaR objective, equal tuning budget logged.
+\end{enumerate}
+\begin{itemize}
+  \item If a market-options application is chosen: delta--vega is a mandatory extra rung.
+  \item The full ladder appears in every results table, including rows that beat the proposed method.
+\end{itemize}
+\vfill\footnotesize \unverified{deep hedging: Buehler, Gonon, Teichmann \& Wood (2019), to be read}
+\end{frame}
+
+\begin{frame}{Validation ladder and the gate}
+\footnotesize
+\begin{tabular}{@{}lll@{}}
+\toprule
+Rung & Generator & Correct behaviour\\
+\midrule
+V0 & unit tests & algebraic identities; $\gamma$ large $\Rightarrow\varphi=\phivar$; $\gamma=0$ equals pure-CVaR LP\\
+V1 & GBM, fine rebalancing & all hedges converge to the BS delta; \textbf{no method separates}\\
+V2 & GBM, coarse rebalancing & matches exact quadratic hedge; first rung where CVaR may differ\\
+V3 & Heston, vol-of-vol swept & gain, if any, grows with vol-of-vol\\
+V4 & Merton jump-diffusion & heavy tails: the regime CVaR exists for\\
+\bottomrule
+\end{tabular}
+\vspace{6pt}
+\begin{block}{Gate, not a finding}
+Any separation between methods on V1 is a harness bug. Work stops until it is found.
+\end{block}
+\end{frame}
+
+\begin{frame}{Evaluation protocol}
+\begin{itemize}
+  \item Optimise on one set of paths; evaluate on fresh paths (the field standard since Pochart \& Bouchaud).
+  \item At least 10 seeds; report median and IQR. If the IQR exceeds the gap, we write ``no detectable difference''.
+  \item For every $\gamma$: delta, and both the variance and the CVaR of the residual, out of sample. Never a single operating point.
+  \item $\gamma$ and $\alpha$ declared in advance, selected once on a validation block, frozen.
+  \item Disclosed integers: specifications evaluated (including abandoned); test-set evaluations. \placeholder{disclosure-counts}
+\end{itemize}
+\end{frame}
+
+% =============================================================================
+\section{Results (placeholders)}
+\begin{frame}{The $\gamma$-path: out-of-sample variance--CVaR frontier}
+\centering
+\resfig[height=0.62\textheight]{frontier}
+\vfill\footnotesize\raggedright Planned: residual variance (x) vs.\ residual CVaR (y), out of sample, one marker per $\gamma$ with the ladder rungs marked; median and IQR over seeds. Reading is written only after the figure exists.
+\end{frame}
+
+\begin{frame}{Where the flattening goes: delta profile across moneyness}
+\centering
+\resfig[height=0.62\textheight]{delta-profile}
+\vfill\footnotesize\raggedright Planned: $\varphi(x)$ for variance HMC, $\gamma=0$, and intermediate $\gamma$. The identification question: does the departure from $\phivar$ far from the money survive anchoring?
+\end{frame}
+
+\begin{frame}{Control: European call, near-elliptical errors}
+\centering
+\restab{control-call}
+\vfill\footnotesize\raggedright Planned: full ladder on V1. The correct outcome is no separation between methods; anything else is a harness bug and is reported as such.
+\end{frame}
+
+\begin{frame}{Replication of Pochart \& Bouchaud's configuration}
+\centering
+\restab{pb-replication}
+\vfill\footnotesize\raggedright Planned: fixed $\Delta_0$, 20-function adaptive-breakpoint basis. No difference is attributed to the anchor before this replication is shown to reproduce their setup.
+\end{frame}
+
+\begin{frame}{How each outcome would be read}
+\begin{itemize}
+  \item \textbf{Nothing to separate} (low skewness of the local error on V2--V4): the tail and variance hedges coincide up to noise; there is no flattening to attribute.
+  \item \textbf{The anchor changes nothing}: flattening survives anchoring out of sample; underdetermination is not material and the economic reading stands. A publishable null.
+  \item \textbf{Flattening shrinks with $\gamma$}: part of it was degeneracy; the frontier shows the cost of removing it.
+  \item \textbf{Deep hedging dominates}: the question becomes when an LP suffices.
+\end{itemize}
+\vfill\footnotesize Kill criteria are fixed before any run, in \texttt{research/hypotheses.md} (not yet registered).
+\end{frame}
+
+% =============================================================================
+\section{Commitments and limits}
+\begin{frame}{What this talk commits to producing}
+\begin{enumerate}
+  \item The out-of-sample harness: residual P\&L on fresh simulated paths, at least 10 seeds, median and IQR.
+  \item The $\gamma$ path: the out-of-sample variance--CVaR frontier traced by the anchor weight.
+  \item The European-call control: the elliptical / Black--Scholes rung where methods must not separate.
+  \item A replication of Pochart \& Bouchaud's configuration (fixed $\Delta_0$, 20-function adaptive-breakpoint basis) before attributing any difference to the anchor.
+\end{enumerate}
+\vfill\footnotesize Status at the time of this draft: none of the four exists.
+\end{frame}
+
+\begin{frame}{Limitations}
+\begin{itemize}
+  \item \textbf{Pre-G0.} Charter unsigned, nothing pre-registered, no experiment run.
+  \item Hedging, not pricing. Away from the variance end the price is indifference-like (sign- and size-dependent, not additive); no price result is claimed.
+  \item Tail sample size: with small $\alpha$ each local fit sees few observations.
+  \item Iterated local CVaR is not global CVaR (time consistency).
+  \item The anchor is shrinkage toward a prior; the $\gamma=0$ ablation exists to test whether it merely stabilises.
+  \item Synthetic generators only in the core design; a market application is undecided.
+  \item American exercise is not covered.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Declared conflicts}
+\begin{itemize}
+  \item The anchor is the authors' own construction (2015 draft; ADIA Lab chapter, 2025), applied to the authors' own earlier HMC work. Priority is not claimed: the 2015 draft is unpublished.
+  \item The talk tests a published interpretation by Pochart \& Bouchaud (2004).
+  \item Research, not investment advice.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Take-aways}
+\begin{itemize}
+  \item The question is how much of the tail hedge's flattening is economics and how much is underdetermination; the L1 anchor is the instrument that separates them.
+  \item The deliverable is a frontier indexed by $\gamma$, out of sample, with both risk axes, not one operating point.
+  \item Controls come first: on the near-elliptical rung, no separation is the correct answer.
+  \item Either direction of the answer is informative. \todo{state the answer here once results/ exists.}
+\end{itemize}
+\end{frame}
+
+\end{document}
