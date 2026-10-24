@@ -110,12 +110,19 @@ two-factor transition and the estimated mode needs $v_t$ (or a proxy) as a state
 ### 3.2 Variance model fixed for the next steps (Lead, 2026-10-23)
 
 **Decision.** Case 1 is computed with the regress-later recursion (§3.1), hinge basis with 16
-equal-mass knots, on martingale nodes. Chosen on V1 (GBM, known truth) after comparing it with the
+equal-mass knots, on **mixed nodes**: half P-paths, half martingale nodes, same total count
+(`returns.mixed_nodes`; amended 2026-10-23 from martingale-only, see below). Chosen on V1 (GBM, known truth) after comparing it with the
 2015 / Potters–Bouchaud regress-now form and five bases (`notebooks/LOG.md`, 2026-10-23): it is the
 only configuration within 0.06 % of the exact discrete LRM price, with hedge error ≤ 0.0003 at
 t = 0, at every Sharpe ratio up to 2.5. The 2015 basis (Black–Scholes terms + weighted monomials)
 is ill-conditioned (condition number ~1e18) and degrades with finer rebalancing. To be re-checked,
 not re-chosen, on V3/V4.
+
+*Amendment (2026-10-23).* Martingale-only nodes leave few nodes where P sends the paths; at
+Sharpe 2.5 the out-of-sample moment tests rose to 1.67 / 1.35. Half P + half martingale, same node
+count, is best on every metric (V1, 5 seeds): price error ≤ 0.02 %, hedge error at t = 0 ≤ 0.0005,
+truth-target local-variance ratio 1.0004–1.0014, moment tests 0.92–1.08 — at every Sharpe up to
+2.5. Doubling the nodes (union) adds nothing.
 
 **Calibration metrics for case 1** (`src/anchored_hedging/evaluation.py`). Local residual on fresh
 paths $e_j = C_j(S_j) + \phi_j(S_j)\,\Delta\tilde S_j - e^{-r\Delta t}C^{\rm next}_{j+1}(S_{j+1})$.

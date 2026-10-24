@@ -64,3 +64,11 @@ def test_parity_exact_with_hinge_basis():
     c = VarianceHMC(payoff=call, **kw).fit(paths).price
     p = VarianceHMC(payoff=put, **kw).fit(paths).price
     assert c - p == pytest.approx(S0 - K * np.exp(-R * T), abs=1e-8)
+
+
+def test_mixed_nodes_shape_and_start():
+    from anchored_hedging import mixed_nodes
+    paths = simulate_gbm(S0, 0.3, SIGMA, T, 5, 1000, seed=13)
+    nodes = mixed_nodes(paths, R, T / 5, 800, seed=1)
+    assert nodes.shape == (6, 800)
+    np.testing.assert_allclose(nodes[0], S0)

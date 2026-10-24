@@ -176,3 +176,17 @@ def martingale_nodes(
             m_tilde = r * dt - np.log(np.concatenate([innov.mgf(c) for c in np.array_split(u, max(1, u.size // 500))]))
         out[j + 1] = out[j] * np.exp(m_tilde + u * z)
     return out
+
+
+def mixed_nodes(paths: np.ndarray, r: float, dt: float, n_nodes: int, seed: int, **kw) -> np.ndarray:
+    """Half P-paths, half martingale nodes (same total count).
+
+    P-nodes cover where the hedge is used (and where a P-measure backtest looks); martingale nodes
+    cover where the minimal martingale measure weights the price. Chosen on V1 (LOG 2026-10-23).
+    """
+    paths = np.asarray(paths, dtype=float)
+    half = n_nodes // 2
+    rng = np.random.default_rng(seed)
+    pick = rng.choice(paths.shape[1], size=half, replace=paths.shape[1] < half)
+    mart = martingale_nodes(paths, r, dt, n_nodes - half, seed=seed + 1, **kw)
+    return np.concatenate([paths[:, pick], mart], axis=1)
