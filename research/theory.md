@@ -1,6 +1,6 @@
 # Theory — working notes
 
-**Status: working notes, 2026-10-17. Not pre-registered. Nothing here is a result.**
+**Status: working notes, 2026-10-18. Not pre-registered. Nothing here is a result.**
 This file collects the mathematics as it is agreed, so that notebooks, charter and paper read from
 one place. Open choices are marked **OPEN** and cross-referenced to `charter/00-charter.md` §7.
 
@@ -54,6 +54,91 @@ condition 1 becomes one of:
 
 **OPEN** (charter §7 item 7): which of the two. The conditional statement in item 1 supports
 projection.
+
+### 3.1 Implemented scheme for case 1 (per-node, regress-later)
+
+**Status: implemented (`src/anchored_hedging/`), exploratory evidence only (`notebooks/01`, `02`,
+`scratch_law_oos.py`; `notebooks/LOG.md`). Not registered.**
+
+**Algorithm.** Backward from $C_T = H$; at each date $t_j$:
+
+1. **One-step law.** From the P-paths, $\alpha = \ln(S_{t+\Delta t}/S_t)/\Delta t = m(S) + s(S)\,Z$:
+   $m$, $s^2$ low-order polynomials in $\ln S$ by least squares; $Z$ the pooled standardised
+   residuals (or $N(0,1)$). Empirical $Z$ compressed to $M$ quantiles **rescaled to the sample
+   mean and variance** (unscaled mid-point quantiles under-disperse: variance 0.97 at $M=50$, a
+   −0.3 % price bias).
+2. **Nodes.** States $S^\ell_t$ where $C_t$ is computed. Default: the P-paths. Preferred:
+   *martingale nodes* — paths from the estimated law with drift $\tilde m = r - \ln M_Z(s\Delta t)/\Delta t$.
+3. **Per-node moments.** With $S' = S e^{(m + sZ)\Delta t}$ and $C' = C_{t+\Delta t}(S')$:
+   $\phi = \mathrm{Cov}(C',S'\mid S)/\mathrm{Var}(S'\mid S)$,
+   $C = e^{-r\Delta t}(\mathbb E[C'\mid S] - \phi\,\mathbb E[S'\mid S]) + \phi S$.
+   Monomial basis: closed form through $M_Z$; any other basis, or the last step: quadrature of $Z$.
+4. **Project** $C_t$ on the basis at the nodes, to evaluate it at off-node successors next step.
+
+This is regress-later (Glasserman & Yu; Beutner, Pelsser & Schweizer) — an implementation choice,
+not a contribution.
+
+**Findings so far (GBM, $n = 25$, $N = 15{,}000$, 10 seeds; truth = exact discrete LRM on a grid).**
+
+- Gates: call–put parity to round-off at any drift; $\mu = r$ recovers Black–Scholes (−0.1 %).
+- With $\mu \ne r$ the discrete LRM price is not Black–Scholes (§9); compare against the grid truth.
+- With P-nodes, error grows with the Sharpe ratio (monomial deg 4: −30 % at Sharpe 2.5; hinge 32:
+  −11 %). The basis is fitted where P sends the paths, not where the MMM weights.
+- With martingale nodes, error ≤ 0.06 % (hinge 16, normal $Z$) and the $t=0$ hedge error falls
+  from +0.23 to −0.0005 at Sharpe 2.5; with estimated $Z$ (moment-matched) −0.06 to +0.33 % across
+  seeds, no Sharpe dependence.
+- The estimated law holds out of sample: test exceedances of the training 2.5/97.5 % quantiles
+  4.9–5.5 %. The marginal PIT is weak against a misspecified $s(S)$; a conditional PIT (by $S$
+  bucket, or $z^2$ on $S$) is the right check when $s$ depends on the state.
+
+**Note — known generator.** In the synthetic rungs (V1–V4) we simulate the scenarios ourselves,
+so the generator is known: $\mu$, $\sigma$, the law of $Z$, and for Heston/Merton the full
+transition. The law can then be **plugged in** instead of estimated — exact $m$, $s$, $M_Z$ and
+quadrature — which removes estimation error and isolates the method (basis, nodes, risk
+measure). Use both modes:
+
+| Mode | Law | Use |
+|---|---|---|
+| Oracle | true transition of the simulator | method gates; separates basis/node error from estimation error |
+| Estimated | $m(S), s(S), Z$ from the P-paths | the realistic setting, and the only one for historical data (Nivel 2) |
+
+Report oracle and estimated side by side on each rung; the gap between them is the cost of
+estimating the law. Do not spend more effort on the estimator than that comparison requires.
+For Heston the one-step law also depends on the variance state, so the oracle uses the true
+two-factor transition and the estimated mode needs $v_t$ (or a proxy) as a state; decided at V3.
+
+### 3.2 Variance model fixed for the next steps (Lead, 2026-10-23)
+
+**Decision.** Case 1 is computed with the regress-later recursion (§3.1), hinge basis with 16
+equal-mass knots, on martingale nodes. Chosen on V1 (GBM, known truth) after comparing it with the
+2015 / Potters–Bouchaud regress-now form and five bases (`notebooks/LOG.md`, 2026-10-23): it is the
+only configuration within 0.06 % of the exact discrete LRM price, with hedge error ≤ 0.0003 at
+t = 0, at every Sharpe ratio up to 2.5. The 2015 basis (Black–Scholes terms + weighted monomials)
+is ill-conditioned (condition number ~1e18) and degrades with finer rebalancing. To be re-checked,
+not re-chosen, on V3/V4.
+
+**Calibration metrics for case 1** (`src/anchored_hedging/evaluation.py`). Local residual on fresh
+paths $e_j = C_j(S_j) + \phi_j(S_j)\,\Delta\tilde S_j - e^{-r\Delta t}C^{\rm next}_{j+1}(S_{j+1})$.
+
+1. *Against the truth* (synthetic rungs): $C^{\rm next}$ = exact LRM value. Date by date the exact
+   LRM pair minimises $\mathrm{Var}(e_j) = \mathbb E[\mathrm{Var}(e_j\mid S_j)] + \mathrm{Var}(\mathbb E[e_j\mid S_j])$,
+   so the ratio $\sum_j e^{-2rt_j}\mathrm{Var}(e_j)$ / (same for the exact LRM) is ≥ 1, = 1 iff
+   calibrated.
+2. *Without truth* (any data): the LRM moment conditions $\mathbb E[e_j\mid S_j]=0$ and
+   $\mathbb E[e_j\,\Delta\tilde S_j\mid S_j]=0$ with $C^{\rm next}$ = the model's own value, tested
+   out of sample within quantile bins of $S_j$; RMS of the bin t-statistics ≈ ≤ 1 if calibrated.
+
+*Correction (2026-10-23).* A first version used the self-consistent sum of local variances (each
+model against its own $C_{j+1}$) and called the exact LRM a lower bound for it. That is false: a
+model with a flatter continuation value can have smaller self-consistent residuals, and biased
+fits did (ratio 0.40 at Sharpe 2.5). Nor is the terminal P&L variance a calibration metric: when
+μ ≠ r the global mean–variance hedge (Schweizer) has lower terminal variance than LRM.
+
+**OPEN (Lead): which variance hedge is "the desk".** LRM (local, what HMC and the 2015 draft
+compute, and the natural partner of a *local* ES) or the global mean–variance hedge (what a desk
+minimising the variance of the terminal P&L would use). Recommendation: LRM for the method and the
+anchor, with the mean–variance hedge named in the discussion as the terminal-variance benchmark.
+They coincide when μ = r.
 
 ## 4. The three cases
 
@@ -160,6 +245,10 @@ is biased even under GBM, where the true price is Black–Scholes for any drift 
 not yet registered; `projects/h0-finding-martingale-defect.md` in the lab notes). The anchor target
 $\phi^{\mathrm{var}}$ inherits that bias. Kept outside this paper (charter §6), but every experiment
 records $\mu - r$, and the control $\mu = r$ is always run.
+
+**Exploratory correction (2026-10-17, not registered; `notebooks/LOG.md`).** In *discrete* time the minimal martingale measure is not risk-neutral, so with μ ≠ r the exact discrete-time minimum-variance price under GBM is **not** Black–Scholes; the gap is O(Δt) (grid solver `reference.py`: −10.1 %, −2.4 %, −0.6 % at Sharpe 2.5 for n = 25, 100, 400). Part of what was read as a method defect is this discretisation gap; the rest is basis error, which grows with the Sharpe ratio and falls with the basis degree. The truth for the gates at finite n is the discrete LRM price from the grid solver; Black–Scholes only in the limit.
+
+**Exploratory (2026-10-17, not registered; `notebooks/02_bases_and_nodes`).** The recursion is regress-later (Glasserman & Yu; Beutner, Pelsser & Schweizer): P-paths only estimate the one-step law, and the states where $C_t$ is computed and fitted are free. The basis error at high Sharpe comes from fitting $C_t$ where P sends the paths, while the minimum-variance price is an expectation under the minimal martingale measure, which weights the region below. *Martingale nodes* — generated from the estimated law with a martingale drift — remove most of the error (price and hedge) on GBM. **OPEN:** (i) dedicated literature search on the node design before any novelty claim; (ii) behaviour under V3/V4, where the martingale drift is not the MMM; (iii) node design for expected shortfall, which weights the P-tail at each node; (iv) basis and node design frozen before V3/V4.
 
 ## 10. Evaluation (summary; design in the charter and the talk notes)
 
