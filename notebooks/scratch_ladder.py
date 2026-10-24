@@ -50,8 +50,19 @@ truth_price, truth_h0 = lrm_iid_grid(S0, call, *ret_nodes, R, T, n)
 S_PROFILE = np.linspace(70, 150, 81)
 j_mid = n // 2
 rows, prof, diag = [], [], []
+done_seeds = set()
+if (OUT / f"{GEN}_runs.csv").exists():  # resume: keep finished seeds
+    prev = pd.read_csv(OUT / f"{GEN}_runs.csv")
+    counts = prev.groupby("seed").size()
+    done_seeds = set(counts[counts == counts.max()].index) if len(counts) else set()
+    rows = prev[prev.seed.isin(done_seeds)].to_dict("records")
+    prof = pd.read_csv(OUT / f"{GEN}_delta_profile.csv").query("seed in @done_seeds").to_dict("records")
+    diag = pd.read_csv(OUT / f"{GEN}_diag.csv").query("seed in @done_seeds").to_dict("records")
+    print(f"{GEN} resuming; finished seeds {sorted(done_seeds)}", flush=True)
 t0 = time.time()
 for seed in SEEDS:
+    if seed in done_seeds:
+        continue
     tr = sim(N_TRAIN, seed)
     te = sim(N_OOS, seed + 5000)
     nodes = mixed_nodes(tr, R, dt, N_NODES, seed=seed + 1000)

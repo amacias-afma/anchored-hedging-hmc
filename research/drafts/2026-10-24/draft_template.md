@@ -53,7 +53,19 @@ invariant, so without this condition minimising it over the price would have no 
 
 **Why the side matters.** Variance is symmetric in the sign of the P&L, so the variance hedge and
 price are the same for buyer and seller. Expected shortfall is not: the hedge and the price depend
-on the side, and the two sides' prices bracket the variance price.
+on the side.
+
+**How a criterion moves the price.** Subtracting the price conditions of two criteria at the same
+node gives the exact identity
+
+C_t − C_t^var = e^{−rΔt} E[C′ − C′^var | S] − (φ − φ_var)·E[ΔS̃ | S].
+
+The criterion reaches the price only through the hedge gap times the expected discounted gain of
+the stock, which is of order (μ − r)Δt. With μ = r the price is the same under every criterion and
+every side (up to estimation noise in the drift); with μ > r a criterion that hedges less than the
+variance hedge charges more. Whether the seller's and buyer's ES prices bracket the variance price
+is therefore not a property of ES: it depends on which way each side's ES hedge deviates, which
+depends on the shape of the tail of ΔS (§6.4).
 
 ## 3. Method
 
@@ -120,7 +132,11 @@ minimum-variance price cannot.
 
 ## 5. Experiments
 
-{{EXPERIMENT_TABLE}}
+| Generator | Law of log-returns | Rebalancing dates n | Role |
+|---|---|---|---|
+| V1 | GBM, σ = {{n:meta.V1.sigma|.2f}} | {{n:meta.V1.n_steps|d}} | gate: small discrete-hedging error, criteria should barely separate |
+| V2 | GBM, σ = {{n:meta.V2.sigma|.2f}} | {{n:meta.V2.n_steps|d}} | discrete-hedging skew only (½Γ(ΔS)²) |
+| V4 | Merton: σ = {{n:meta.V4.sigma|.2f}}, λ = {{n:meta.V4.lam|.1f}}, μ_J = {{n:meta.V4.mu_j|.2f}}, σ_J = {{n:meta.V4.sigma_j|.2f}} | {{n:meta.V4.n_steps|d}} | down-jumps: heavy left tail of ΔS |
 
 All three generators have total volatility near 0.20 and drift μ = 0.10 (r = 0.05). Train: 15,000
 P-paths (law), 4,000 mixed nodes, M = 400 innovation nodes, α = 0.975 (so 10 innovation nodes in

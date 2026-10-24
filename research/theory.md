@@ -211,7 +211,8 @@ $$J_t \approx \varepsilon\Big[\tfrac12\Gamma_t(\Delta S_t)^2 - \Theta_t\,\Delta 
 
 Text for the paper: *Variance is symmetric in the sign of the P&L, so the minimum-variance price and
 hedge do not depend on the side. Expected shortfall is not: the hedge and the price depend on the
-side, and the buyer's and seller's prices bracket the forward as a bid/ask pair.*
+side.* (The earlier claim that the two prices always form a bid/ask bracket is withdrawn — see §7
+amendment.)
 
 **To verify:** which side Potters–Bouchaud–Šestović (2001) and Pochart–Bouchaud (2004) take.
 
@@ -228,6 +229,17 @@ No result about the price is claimed (charter §1). For the motivation:
   $C^{\mathrm{ask}} - P^{\mathrm{bid}} \ge F \ge C^{\mathrm{bid}} - P^{\mathrm{ask}}$.
 - Parity does **not** detect the martingale defect (§9): the bias is identical for the call and the
   put and cancels in the difference.
+
+**Amendment (2026-10-24, from the exploratory ladder).** Under the price condition, two criteria at
+the same node satisfy exactly
+$$C_t - C_t^{\mathrm{var}} = e^{-r\Delta t}\,\mathbb{E}[C' - C'^{\mathrm{var}}\mid S]
+ - (\phi - \phi_{\mathrm{var}})\,\mathbb{E}[\Delta\tilde S\mid S].$$
+The criterion moves the price only through hedge gap × expected discounted stock gain, $O((\mu-r)\Delta t)$.
+With $\mu = r$ every criterion and side gives the same price. The "bid/ask bracket" in §6 is
+therefore **not** a property of ES: it holds iff the seller's ES hedge sits below the variance hedge
+and the buyer's above. Observed: Merton with down-jumps brackets (seller's tail = crash, hedges
+less); GBM with monthly rebalancing does not (lognormal right skew, the seller's tail is the up-move,
+hedges more, prices lower). The §6 paper sentence must be made conditional.
 
 ## 8. Consistency issues to state, not hide
 
