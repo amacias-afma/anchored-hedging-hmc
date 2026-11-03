@@ -89,7 +89,7 @@ $a$, $b$ demeaned": demeaning is projection on the constant; here it is projecti
 |---|---|---|---|
 | 1 Variance | $\frac1N\sum_k J_k^2$ | least squares of $M_K y$ on $M_K X$ | PBS (2001) joint least squares — identical, by Frisch–Waugh–Lovell |
 | 2 ES | $\mathrm{ES}_\alpha(L)$, Rockafellar–Uryasev | LP in $(\psi, v, u)$ | P&B (2004) two-stage construction, with CVaR in place of their fixed-threshold shortfall |
-| 3 Anchored ES | $\mathrm{ES}_\alpha(L) + c\,\sigma_t\,\frac1N\sum_k \lvert (B\psi - \phi^{\mathrm{var}})_k\rvert$ | LP in $(\psi, v, u, w)$ | ours (2015 lineage; prior-art-2015.md) |
+| 3 Anchored ES | $\mathrm{ES}_\alpha(L) + \gamma\,\lVert W^\top(q - q^\star)\rVert_1$ | LP in $(q, v, u, \eta)$ | ours (2015 VESM lineage; prior-art-2015.md) |
 
 **Case 1 needs no new choice.** Minimising $\|J\|^2$ jointly in $(\theta,\psi)$ — PBS, and
 `regress_now.RegressNowVariance` / `legacy2015.option_variance` — has normal equations
@@ -113,15 +113,42 @@ analogue of $\mathbb E[J\,\Delta\tilde S\mid\mathcal F_t]=0$. Variance is side-s
   projection (not the objective) fixes the price, and the risk criterion acts on the hedge only —
   the same division of labour as in §3.
 
-**Case 3.** The anchor is in function space on the paths, so it does not depend on how $B$ is
-parameterised (the 2015 VESM anchors coefficients through an SVD weighting, which does). The
-weight is $\gamma_t = c\,\sigma_t$, $\sigma_t = \operatorname{sd}_k(\Delta\tilde S_k)$, so $c$ is
-dimensionless and one grid serves all dates and step sizes; ES has the units of money, the hedge
-gap times $\sigma_t$ too. Exact-penalty threshold: for $c$ above
-$c^\star = \operatorname{dist}\big(0, \partial_\psi \mathrm{ES}(\psi^{\mathrm{var}})\big)/\sigma_t$
-(in the norm dual to the anchor) the solution is $\phi^{\mathrm{var}}$; $c = 0$ is case 2.
-**OPEN:** date-level $\sigma_t$ (as written) or path-level $|\Delta\tilde S_k|$ inside the sum (which
-penalises the P&L gap $|(\phi-\phi^{\mathrm{var}})\Delta\tilde S|$ path by path).
+**Case 3 (Lead, 2026-11-03).** Same bases in all three cases; $q = (\theta,\psi)$ the stacked
+coefficients and $h_k = [K(S_k),\ B(S_k)\Delta\tilde S_k]$, so $J_k = \varepsilon(y_k - h_k q)$.
+
+1. *Variance first.* $q^\star = \arg\min_q \operatorname{Var}_N(hq - y)$ subject to the price
+   condition.
+2. *Spectral form of the variance.* $\Sigma = \operatorname{Cov}_N(h) = V\Lambda V^\top$,
+   $W = V\Lambda^{1/2}$ (equivalently $W = V S/\sqrt N$ from the SVD of the centred $h$). For every
+   $q$ that satisfies **the same** price condition as $q^\star$,
+   $$\operatorname{Var}_N(hq - y) = \operatorname{Var}_N(hq^\star - y) + \lVert W^\top (q - q^\star)\rVert_2^2 ,$$
+   because the linear term vanishes at the constrained optimum. The excess variance of any feasible
+   strategy over the optimum is a squared norm of $W^\top(q-q^\star)$ — the cross-sectional variance
+   of the local-P&L gap between the two strategies.
+3. *Anchor.* Replace the L2 norm by L1, which keeps the problem linear:
+   $$\min_{q,v,u,\eta}\; v + \frac{1}{(1-\alpha)N}\sum_k u_k + \gamma\sum_i \eta_i
+   \quad\text{s.t.}\quad u_k \ge L_k - v,\; u_k \ge 0,\; -\eta \le W^\top(q - q^\star) \le \eta,
+   \;\text{price condition}.$$
+   $\gamma = 0$ is case 2; above a finite $\gamma^\star$ the L1 penalty is exact and $q = q^\star$.
+   Since $W^\top q$ is in units of money, $\gamma$ is dimensionless (ES is in money too).
+
+**Consistency rule (Lead, 2026-11-03).** The three problems use the same bases and the **same price
+condition**. The identity in step 2 is exact only under that rule; the anchor measures distance to
+the variance optimum within the same feasible set.
+
+**This is the 2015 VESM** (`legacy2015.option_vares`, $W = VS$ from the SVD of $h$). Differences to
+settle when porting: the 2015 code uses the uncentred SVD of $h$ and the convex weighting
+`gama·ES + (1−gama)·anchor` with a $\lVert U\rVert_1/N$ factor (§5).
+
+**Notes for later (not blocking).** (i) The L2 norm is invariant to reparameterising the basis; the
+L1 norm of $W^\top(q-q^\star)$ depends on the principal axes, hence on the basis. (ii)
+$\lVert\cdot\rVert_1 \le \sqrt{p}\,\lVert\cdot\rVert_2$, so the scale of $\gamma^\star$ grows with the
+number of basis functions $p$; compare grids across bases with care.
+
+**OPEN — which price condition, used in all three:** the single mean $\frac1N\sum_k J_k = 0$ (2015)
+or the projection $K^\top J = 0$ (P&B, and the normal equations of the variance problem). Under the
+single mean, pure ES ($\gamma = 0$) also chooses the *shape* of $C_t(S)$; the anchor on the full $q$
+penalises that too.
 
 **What "ES" means here.** $\mathrm{ES}_\alpha$ of the **cross-section** of local losses at date $t$,
 pooled over all $S_t$ — not the conditional ES at each $S_t$. Only paths beyond the cross-sectional
