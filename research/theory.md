@@ -52,7 +52,7 @@ condition 1 becomes one of:
   (orthogonality of the local error to the value basis — the conditional statement projected).
 - **Single mean:** $\frac1N\sum_k J_t^k = 0$ (one condition; what the 2015 code imposes).
 
-**PROPOSED 2026-11-03 (§3.0), Lead to confirm:** projection. (OPEN, charter §7 item 7.)
+**DECIDED (Lead, 2026-11-03, §3.0):** projection, in all three cases. (Was OPEN, charter §7 item 7.)
 
 ### 3.0 Path-wise formulation — the primary method (Lead, 2026-11-03)
 
@@ -73,7 +73,7 @@ evaluated at $S^k_t$; $X = \operatorname{diag}(\Delta\tilde S)\,B$. Then $C_t = 
 $\phi_t = B\psi$ on the paths, and
 $$J(\theta,\psi) = \varepsilon\,\big[\,y - K\theta - X\psi\,\big],\qquad L = -J .$$
 
-**Price condition by projection (PROPOSED — Lead to confirm; OPEN item 7 of §3).** Impose $K^\top J = 0$: the local error
+**Price condition by projection (DECIDED, Lead, 2026-11-03).** Impose $K^\top J = 0$: the local error
 is orthogonal to every value-basis function, the sample analogue of $\mathbb E[J\mid\mathcal F_t]=0$
 (§3, item 1). It gives the value coefficients as a function of the hedge,
 $$\theta(\psi) = (K^\top K)^{-1}K^\top (y - X\psi),$$
@@ -118,13 +118,14 @@ coefficients and $h_k = [K(S_k),\ B(S_k)\Delta\tilde S_k]$, so $J_k = \varepsilo
 
 1. *Variance first.* $q^\star = \arg\min_q \operatorname{Var}_N(hq - y)$ subject to the price
    condition.
-2. *Spectral form of the variance.* $\Sigma = \operatorname{Cov}_N(h) = V\Lambda V^\top$,
-   $W = V\Lambda^{1/2}$ (equivalently $W = V S/\sqrt N$ from the SVD of the centred $h$). For every
-   $q$ that satisfies **the same** price condition as $q^\star$,
-   $$\operatorname{Var}_N(hq - y) = \operatorname{Var}_N(hq^\star - y) + \lVert W^\top (q - q^\star)\rVert_2^2 ,$$
-   because the linear term vanishes at the constrained optimum. The excess variance of any feasible
-   strategy over the optimum is a squared norm of $W^\top(q-q^\star)$ — the cross-sectional variance
-   of the local-P&L gap between the two strategies.
+2. *Spectral form of the variance.* $\Sigma = \frac1N h^\top h = V\Lambda V^\top$,
+   $W = V\Lambda^{1/2}$ (equivalently $W = V S/\sqrt N$ from the SVD $h = U S V^\top$; uncentred, as in
+   the 2015 code). Because $q^\star$ solves the least-squares normal equations, $h^\top J(q^\star) = 0$,
+   and for **every** $q$
+   $$\tfrac1N\lVert hq - y\rVert^2 = \tfrac1N\lVert hq^\star - y\rVert^2 + \lVert W^\top (q - q^\star)\rVert_2^2 .$$
+   For $q$ satisfying the price condition the local error has mean zero, so the left side is its
+   variance. The excess variance of any strategy over the optimum is a squared norm of
+   $W^\top(q-q^\star)$ — the mean square of the local-P&L gap between the two strategies.
 3. *Anchor.* Replace the L2 norm by L1, which keeps the problem linear:
    $$\min_{q,v,u,\eta}\; v + \frac{1}{(1-\alpha)N}\sum_k u_k + \gamma\sum_i \eta_i
    \quad\text{s.t.}\quad u_k \ge L_k - v,\; u_k \ge 0,\; -\eta \le W^\top(q - q^\star) \le \eta,
@@ -137,7 +138,7 @@ condition**. The identity in step 2 is exact only under that rule; the anchor me
 the variance optimum within the same feasible set.
 
 **This is the 2015 VESM** (`legacy2015.option_vares`, $W = VS$ from the SVD of $h$). Differences to
-settle when porting: the 2015 code uses the uncentred SVD of $h$ and the convex weighting
+settle when porting: the 2015 code uses the same uncentred SVD of $h$, and the convex weighting
 `gama·ES + (1−gama)·anchor` with a $\lVert U\rVert_1/N$ factor (§5).
 
 **Notes for later (not blocking).** (i) The L2 norm is invariant to reparameterising the basis; the
@@ -145,10 +146,10 @@ L1 norm of $W^\top(q-q^\star)$ depends on the principal axes, hence on the basis
 $\lVert\cdot\rVert_1 \le \sqrt{p}\,\lVert\cdot\rVert_2$, so the scale of $\gamma^\star$ grows with the
 number of basis functions $p$; compare grids across bases with care.
 
-**OPEN — which price condition, used in all three:** the single mean $\frac1N\sum_k J_k = 0$ (2015)
-or the projection $K^\top J = 0$ (P&B, and the normal equations of the variance problem). Under the
-single mean, pure ES ($\gamma = 0$) also chooses the *shape* of $C_t(S)$; the anchor on the full $q$
-penalises that too.
+**DECIDED (Lead, 2026-11-03): projection $K^\top J = 0$ in all three cases** (rejected: the 2015
+single mean, under which pure ES also chooses the shape of $C_t(S)$). With projection,
+$\theta = \theta(\psi)$ is linear in $\psi$, so $q = (\theta(\psi), \psi)$ and the anchor
+$W^\top(q - q^\star)$ are linear in $\psi$ and the LP is in $(\psi, v, u, \eta)$.
 
 **What "ES" means here.** $\mathrm{ES}_\alpha$ of the **cross-section** of local losses at date $t$,
 pooled over all $S_t$ — not the conditional ES at each $S_t$. Only paths beyond the cross-sectional
