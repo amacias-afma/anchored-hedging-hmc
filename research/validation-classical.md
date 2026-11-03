@@ -55,4 +55,8 @@ case 3.
 
 ## Amendments
 
-(none)
+**2026-11-03 (same day, before any case-2 run).** B6 wording: the 2015 replication (LOG 2026-10-23)
+reproduces the draft's *ordering* of the three models under normal returns, with levels about 18 %
+below the draft's single run; under t(5) the ordering is not robust. B6 is therefore "ordering
+reproduced, levels not", not a pass on levels. It is not re-run here (2015 uses the single-mean
+price condition and its own basis, not the setting above).
