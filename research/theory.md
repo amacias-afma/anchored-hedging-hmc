@@ -52,10 +52,92 @@ condition 1 becomes one of:
   (orthogonality of the local error to the value basis — the conditional statement projected).
 - **Single mean:** $\frac1N\sum_k J_t^k = 0$ (one condition; what the 2015 code imposes).
 
-**OPEN** (charter §7 item 7): which of the two. The conditional statement in item 1 supports
-projection.
+**PROPOSED 2026-11-03 (§3.0), Lead to confirm:** projection. (OPEN, charter §7 item 7.)
 
-### 3.1 Implemented scheme for case 1 (per-node, regress-later)
+### 3.0 Path-wise formulation — the primary method (Lead, 2026-11-03)
+
+**Decision (Lead, 2026-11-03).** The three cases are computed **path-wise**, in the form of
+Potters, Bouchaud & Šestović (2001) for the variance and of Pochart & Bouchaud (2004) and the 2015
+draft for the expected shortfall: one optimisation per date over basis coefficients, on the same
+$\mathbb P$-paths, backward from the payoff. No one-step law is estimated and no evaluation nodes
+are built. The per-node, regress-later scheme of §3.1–3.2 is **superseded** as the method of the
+paper; it stays in the code as an exploratory alternative, and its 2026-10-24 results do not carry
+over (different ES: conditional per node there, cross-sectional here). The method is fixed here,
+before any path-wise ladder result is seen, on the ground that it is the published standard — not on
+results.
+
+**Data at date $t$.** Paths $k = 1..N$; $y_k = e^{-r\Delta t} C_{t+\Delta t}(S^k_{t+\Delta t})$ with
+$C_{t+\Delta t}$ the function fitted at the previous step (the payoff at $T$); $\Delta\tilde S_k$;
+value basis $K$ ($N\times p$, contains the constant) and hedge basis $B$ ($N\times q$), both
+evaluated at $S^k_t$; $X = \operatorname{diag}(\Delta\tilde S)\,B$. Then $C_t = K\theta$,
+$\phi_t = B\psi$ on the paths, and
+$$J(\theta,\psi) = \varepsilon\,\big[\,y - K\theta - X\psi\,\big],\qquad L = -J .$$
+
+**Price condition by projection (PROPOSED — Lead to confirm; OPEN item 7 of §3).** Impose $K^\top J = 0$: the local error
+is orthogonal to every value-basis function, the sample analogue of $\mathbb E[J\mid\mathcal F_t]=0$
+(§3, item 1). It gives the value coefficients as a function of the hedge,
+$$\theta(\psi) = (K^\top K)^{-1}K^\top (y - X\psi),$$
+and, with the annihilator $M_K = I - K(K^\top K)^{-1}K^\top$,
+$$J(\psi) = \varepsilon\, M_K\,(y - X\psi) \qquad\text{— affine in } \psi .$$
+The value coefficients are eliminated. **Every case is one problem in $\psi$ alone:**
+$$\psi^\star = \arg\min_\psi\ \mathcal R\big(-\varepsilon\, M_K(y - X\psi)\big) \;[+\ \text{anchor}],\qquad
+\theta^\star = \theta(\psi^\star).$$
+This is the path-wise counterpart of the per-node identity "loss $= \varepsilon(a - \phi b)$ with
+$a$, $b$ demeaned": demeaning is projection on the constant; here it is projection on the value basis.
+
+| Case | $\mathcal R$ | Programme in $\psi$ | Published form it reproduces |
+|---|---|---|---|
+| 1 Variance | $\frac1N\sum_k J_k^2$ | least squares of $M_K y$ on $M_K X$ | PBS (2001) joint least squares — identical, by Frisch–Waugh–Lovell |
+| 2 ES | $\mathrm{ES}_\alpha(L)$, Rockafellar–Uryasev | LP in $(\psi, v, u)$ | P&B (2004) two-stage construction, with CVaR in place of their fixed-threshold shortfall |
+| 3 Anchored ES | $\mathrm{ES}_\alpha(L) + c\,\sigma_t\,\frac1N\sum_k \lvert (B\psi - \phi^{\mathrm{var}})_k\rvert$ | LP in $(\psi, v, u, w)$ | ours (2015 lineage; prior-art-2015.md) |
+
+**Case 1 needs no new choice.** Minimising $\|J\|^2$ jointly in $(\theta,\psi)$ — PBS, and
+`regress_now.RegressNowVariance` / `legacy2015.option_variance` — has normal equations
+$K^\top J = 0$ and $X^\top J = 0$; the first is exactly the projection condition. So the projected
+problem and the joint least squares are the same estimator, and $X^\top J = 0$ is the sample
+analogue of $\mathbb E[J\,\Delta\tilde S\mid\mathcal F_t]=0$. Variance is side-symmetric ($\varepsilon^2=1$).
+
+**Case 2, and how it differs from the two published variants.**
+
+- *Pochart & Bouchaud (2004).* Objective: the lower partial moment $\frac1N\sum_k(\Delta_0 - J_k)^+$
+  with the threshold $\Delta_0$ **fixed**; hedge coefficients first, then the value coefficients by
+  ordinary least squares from the zero-mean wealth balance (working-notes §16.1–16.2). Same
+  projection idea; different objective. **To verify in the paper:** which value function enters $J$
+  during their hedge stage (the projected one, as here, or another).
+- *Macías & Zubelli (2015), ESM (`legacy2015.option_exsh`).* CVaR proper (threshold $v$ optimised),
+  but the price condition is a **single mean** $\frac1N\sum_k J_k = 0$ and $\theta$ sits inside the
+  LP. Then the shape of $C_t(S)$ is chosen by the shortfall: the value basis acts as extra hedging
+  instruments across the cross-section, and only its level is pinned. With $K = \{1\}$ it coincides
+  with case 2 here. The 2015 code also bounds coefficients at zero (`lb_zero`).
+- *Here.* CVaR proper as in 2015, projection as in P&B. ES is translation invariant, so the
+  projection (not the objective) fixes the price, and the risk criterion acts on the hedge only —
+  the same division of labour as in §3.
+
+**Case 3.** The anchor is in function space on the paths, so it does not depend on how $B$ is
+parameterised (the 2015 VESM anchors coefficients through an SVD weighting, which does). The
+weight is $\gamma_t = c\,\sigma_t$, $\sigma_t = \operatorname{sd}_k(\Delta\tilde S_k)$, so $c$ is
+dimensionless and one grid serves all dates and step sizes; ES has the units of money, the hedge
+gap times $\sigma_t$ too. Exact-penalty threshold: for $c$ above
+$c^\star = \operatorname{dist}\big(0, \partial_\psi \mathrm{ES}(\psi^{\mathrm{var}})\big)/\sigma_t$
+(in the norm dual to the anchor) the solution is $\phi^{\mathrm{var}}$; $c = 0$ is case 2.
+**OPEN:** date-level $\sigma_t$ (as written) or path-level $|\Delta\tilde S_k|$ inside the sum (which
+penalises the P&L gap $|(\phi-\phi^{\mathrm{var}})\Delta\tilde S|$ path by path).
+
+**What "ES" means here.** $\mathrm{ES}_\alpha$ of the **cross-section** of local losses at date $t$,
+pooled over all $S_t$ — not the conditional ES at each $S_t$. Only paths beyond the cross-sectional
+VaR enter the objective; hedge-basis functions supported where no such path lies are unidentified
+by case 2. That is the underdetermination the charter's question is about (§4.2), and the reason the
+anchor matters. The sum over dates of local ES is not the ES of the terminal P&L (§8).
+
+**Side.** As in §2: $\varepsilon = +1$ long, $-1$ short. (The code's `side` argument in
+`tail.TailHMC` uses seller $= +1$ on the seller's P&L; same economics, opposite label — keep the
+mapping explicit when porting.)
+
+**Implementation status.** Case 1: `regress_now.RegressNowVariance` (hinge, 2015 and monomial
+designs). Cases 2–3 path-wise with projection: **to write**. 2015 replication: `legacy2015`.
+P&B replication (fixed $\Delta_0$, their adaptive 20-function basis): to write after the 2015 one.
+
+### 3.1 Implemented scheme for case 1 (per-node, regress-later) — SUPERSEDED 2026-11-03 by §3.0
 
 **Status: implemented (`src/anchored_hedging/`), exploratory evidence only (`notebooks/01`, `02`,
 `scratch_law_oos.py`; `notebooks/LOG.md`). Not registered.**
@@ -107,7 +189,7 @@ estimating the law. Do not spend more effort on the estimator than that comparis
 For Heston the one-step law also depends on the variance state, so the oracle uses the true
 two-factor transition and the estimated mode needs $v_t$ (or a proxy) as a state; decided at V3.
 
-### 3.2 Variance model fixed for the next steps (Lead, 2026-10-23)
+### 3.2 Variance model fixed for the next steps (Lead, 2026-10-23) — SUPERSEDED 2026-11-03 by §3.0
 
 **Decision.** Case 1 is computed with the regress-later recursion (§3.1), hinge basis with 16
 equal-mass knots, on **mixed nodes**: half P-paths, half martingale nodes, same total count
