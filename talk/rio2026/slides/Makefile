@@ -7,9 +7,13 @@
 
 RESULTS := ../../../results
 
-.PHONY: all sync pdf clean distclean
+.PHONY: all assets sync pdf clean distclean
 
-all: sync pdf
+all: assets sync pdf
+
+# Exploratory assets (24 Oct run) from notebooks/; replace by results/ once run_all.py exists.
+assets:
+	python3 build_assets.py
 
 sync:
 	@mkdir -p figures tables
