@@ -159,6 +159,23 @@ in a separate note, against the signed-minimal-martingale-measure explanation (n
 
 ---
 
+## Amendments
+
+### Amendment A1 — 2026-11-03 (Lead)
+What changes: the anchor of case 3 is ‖W'(q − q*)‖₁ on the stacked coefficients q = (θ, ψ), with
+W = VΛ^½ from (1/N) h'h = VΛV' (theory.md §3.0), not the function-space anchor
+Σ_k |φ(S_t^k) − φ_var(S_t^k)| of §3. The price condition is projection (K'J = 0) in all three
+cases; the benchmark ladder is the path-wise one (PBS variance; Rockafellar–Uryasev ES scenario by
+scenario).
+Why: the anchor is the L1 counterpart of the exact identity
+(1/N)‖hq − y‖² = (1/N)‖hq* − y‖² + ‖W'(q − q*)‖², so the penalty measures the excess variance over
+the optimum in its own principal axes (Lead, 2026-11-03).
+Consequence: the invariance to the basis parameterisation claimed in §3 no longer holds; the L1
+norm depends on the principal axes, hence on the basis. Results are stated for hinge16 only
+(research/hypotheses.md, H1).
+What was already observed when this was decided: case-1 and case-2 validation results
+(validation-classical.md); no case-3 result on validation or test paths.
+
 ## Sign-off
 
 | Role | Name | Date | Decision |
