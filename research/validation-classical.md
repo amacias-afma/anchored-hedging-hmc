@@ -60,3 +60,21 @@ reproduces the draft's *ordering* of the three models under normal returns, with
 below the draft's single run; under t(5) the ordering is not robust. B6 is therefore "ordering
 reproduced, levels not", not a pass on levels. It is not re-run here (2015 uses the single-mean
 price condition and its own basis, not the setting above).
+
+## Results (2026-11-03)
+
+Sources: `notebooks/scratch_pathwise_variance.csv`, `notebooks/scratch_pathwise_es_V24.csv`,
+`notebooks/scratch_pathwise_es_V1.csv`; LOG.md rows of 2026-11-03. Exploratory scripts, validation
+paths only; the test set (seed + 9000) has not been touched.
+
+- Case 1: hinge16 and hinge32 pass A1–A6 in all four cells; the 2015 and monomial bases fail.
+  Basis rule selects **hinge16** for cases 1–3.
+- Case 2 (hinge16): B1 pass (unit tests), B2 pass, B3 pass (10/10 in every cell), B4 pass (10/10),
+  B5 pass, B6 as amended (ordering only).
+- Disclosed weaknesses, not criteria: GBM buyer at n = 12 lowers local ES on only half of the dates
+  (mean ratio still < 1 in 10/10 seeds); GBM seller at n = 52 does not lower OOS local ES (ratio
+  ≈ 1.000, 2/10 seeds). Both are the Black–Scholes limit where the ES and variance hedges coincide.
+- Cost of case 2 against case 1: local variance +13 % to +38 %. This is the gap case 3 is meant to
+  close; nothing here is evidence that it does.
+
+**Verdict: the classical baselines (cases 1 and 2) are valid for use as the reference in case 3.**
