@@ -76,3 +76,20 @@ def test_variance_side_symmetric():
     a = PathwiseHMC(0.05, 1 / 6, call, HingeBasis(6), 100.0, case="var", side="seller").fit(p)
     b = PathwiseHMC(0.05, 1 / 6, call, HingeBasis(6), 100.0, case="var", side="buyer").fit(p)
     assert a.price == b.price and a.hedge0 == b.hedge0
+
+
+def test_es_reg_limits():
+    """es_reg: gamma = 0 is pure ES; large gamma zeroes the kink coefficients (linear hedge)."""
+    import numpy as np
+    from anchored_hedging import simulate_gbm
+    from anchored_hedging.pathwise import PathwiseHMC
+    from anchored_hedging.regress_now import HingeBasis
+    call = lambda s: np.maximum(s - 100.0, 0.0)
+    paths = simulate_gbm(100.0, 0.10, 0.20, 1.0, 3, 3000, seed=1)
+    b = HingeBasis(4)
+    es = PathwiseHMC(0.05, 1 / 3, call, b, 100.0, case="es").fit(paths)
+    r0 = PathwiseHMC(0.05, 1 / 3, call, b, 100.0, case="es_reg", gamma=0.0).fit(paths)
+    rbig = PathwiseHMC(0.05, 1 / 3, call, b, 100.0, case="es_reg", gamma=1e3).fit(paths)
+    for j in range(1, 3):
+        assert np.allclose(es.psi[j], r0.psi[j], atol=1e-6)
+        assert np.max(np.abs(rbig.psi[j][2:])) < 1e-8

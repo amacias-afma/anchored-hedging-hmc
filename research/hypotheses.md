@@ -61,4 +61,31 @@ is small; S1 handles that.
 
 ## Amendments
 
-(none)
+### Amendment A1 — 2026-11-04 (Lead): steelman benchmark and H1b
+What changes: one benchmark rung is added — **regularised pure ES**, case `es_reg` in
+`src/anchored_hedging/pathwise.py`: ES_α(L(ψ)) + λ Σ_{j≥2} rms(X_j)|ψ_j| over the hinge (kink)
+coefficients of the hedge, i.e. an L1 total-variation penalty on the hedge's slope that uses no
+variance information. Same LP class, same basis, data, price condition and metrics as case 3.
+Grid Λ = {0, 0.001, 0.003, 0.01, 0.03, 0.1, 0.3, 1} (8 values, the same budget as G), log-spaced to
+span its own range: one in-sample probe on V4 seed 0 training paths showed its ES rising from the
+pure-ES level at λ = 0.01 to far above it at λ = 1. λ̂ per cell is selected ONCE on validation paths
+(offset 5000, seeds 0–2) by the rule used for γ̂ (max median R_ES − R_V, λ > 0), and frozen before
+any test evaluation of this rung. Cells: V2 and V4 only, both sides (V1 is not re-run).
+
+H1b: In each cell, the anchor at γ̂ beats the regularised pure ES at λ̂ on the registered score.
+  Metric:        S = R_ES − R_V per seed on TEST (offset 9000, seeds 0–9), both computed against the
+                 same ES(0), ES(∞), V(0), V(∞) of that seed; D = S_anchor(γ̂) − S_reg(λ̂).
+  Test:          one-sided sign test on D over 10 seeds, α = 0.05 (D > 0 in ≥ 9/10).
+  Falsified if:  D > 0 in fewer than 9/10 seeds, in that cell.
+  Registered:    2026-11-04, before any validation or test evaluation of `es_reg`.
+Interpretation: H1b true → the gain of the anchor is not reproduced by generic regularisation of the
+tail LP; H1b false → at least part of what H1 showed is regularisation, and the paper says so.
+Also reported (not tested): whether `es_reg` at λ̂ itself meets H1's conditions.
+
+Why: steelman the benchmark (project rule). H1 showed the anchored hedge beating pure ES on its own
+objective out of sample on V2 (R_ES > 1), which a regulariser of any kind could also produce.
+What was already observed when this was decided: H1's full test result (research/results-h1.md).
+Nothing about `es_reg` beyond the single in-sample probe above.
+Disclosure after this amendment: specifications evaluated on test = 54 + 2 cells × 2 sides × 7
+values of λ > 0 = 82 (λ = 0 and ∞ coincide with H1's cases and are recomputed, not new);
+test-set evaluations = 2.

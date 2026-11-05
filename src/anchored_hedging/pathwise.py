@@ -10,7 +10,10 @@ At each date, backward from the payoff, on the same P-paths:
 * case "var":    psi = least squares of M_K y on M_K X  (= Potters–Bouchaud–Šestović joint LS);
 * case "es":     psi = argmin ES_alpha(L(psi))  (Rockafellar–Uryasev LP);
 * case "anchor": psi = argmin ES_alpha(L(psi)) + gamma * || W'(q(psi) - q*) ||_1, with
-  q* the variance optimum on the same data and W = V Lambda^{1/2}, (1/N) h'h = V Lambda V'.
+  q* the variance optimum on the same data and W = V Lambda^{1/2}, (1/N) h'h = V Lambda V';
+* case "es_reg": psi = argmin ES_alpha(L(psi)) + gamma * sum_j rms(X_j) |psi_j| over the hinge
+  (kink) coefficients j >= 2 — a total-variation penalty on the hedge's slope that uses no
+  variance information (steelman benchmark, hypotheses.md amendment A1). gamma is dimensionless.
 
 Same bases in all cases (the basis objects of ``regress_now``). The value function at the date is
 C_t = K theta(psi); its fitted values on the paths are the next step's y.
@@ -82,7 +85,7 @@ class PathwiseHMC:
     """Backward recursion for case "var", "es" or "anchor" on P-paths."""
 
     def __init__(self, r, dt, payoff, basis, strike, case="var", side="seller", alpha=0.975, gamma=0.0):
-        if case not in ("var", "es", "anchor"):
+        if case not in ("var", "es", "anchor", "es_reg"):
             raise ValueError(case)
         self.r, self.dt, self.payoff, self.basis, self.strike = r, dt, payoff, basis, strike
         self.case, self.side, self.alpha, self.gamma = case, side, alpha, gamma
@@ -109,6 +112,11 @@ class PathwiseHMC:
                 w = v * np.sqrt(np.clip(lam, 0.0, None))
                 dmat = np.vstack([-np.linalg.lstsq(k_mat, x, rcond=None)[0], np.eye(x.shape[1])])
                 anchor = (self.gamma, w.T @ dmat, psi_var)
+            elif self.case == "es_reg" and self.gamma > 0 and x.shape[1] > 2:
+                kinks = np.arange(2, x.shape[1])
+                g = np.zeros((kinks.size, x.shape[1]))
+                g[np.arange(kinks.size), kinks] = np.sqrt(np.mean(x[:, kinks] ** 2, axis=0))
+                anchor = (self.gamma, g, np.zeros(x.shape[1]))
             psi, fun = es_lp(yt, xt, self.eps, self.alpha, anchor)
             info["lp_objective"] = fun
         theta = np.linalg.lstsq(k_mat, y - x @ psi, rcond=None)[0]
