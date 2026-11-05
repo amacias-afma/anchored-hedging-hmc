@@ -26,3 +26,24 @@ Points a referee will raise (Risk), stated now:
    about equal. The reading of H1 as "underdetermination" must be stated in terms of the variance
    cost removed, not of a flatter delta.
 4. Basis dependence of the W-anchor (charter A1): results hold for hinge16 only.
+
+## H1b — steelman benchmark (test set, 2026-11-05)
+
+Registered as amendment A1 (5a30e88); λ̂ frozen on validation (95402b5); evaluation by
+`notebooks/evaluate_h1b.py`, committed before any es_reg result. Source: results/h1b_evaluation.csv.
+
+**Verdict: H1b holds in 3 of 4 cells, falsified on V2 buyer.** The anchor at γ̂ beats the
+regularised pure ES at λ̂ on S = R_ES − R_V in 10/10 seeds on V2 seller, V4 buyer and V4 seller
+(p = 0.001). On V2 buyer it does not (4/10 seeds): there the regulariser keeps more of the tail gain
+(R_ES 1.55) at a larger variance cost (R_V 0.58), and the two scores are not separable.
+
+What this changes in the reading of H1:
+- Generic regularisation of the tail LP does reproduce the out-of-sample ES improvement over pure
+  ES (es_reg R_ES > 1 on V2 seller, V2 buyer and V4 seller). So R_ES > 1 for the anchor is not
+  evidence for the anchor in particular; it is the tail LP overfitting.
+- What regularisation does not reproduce is the variance reduction: es_reg leaves 58–96 % of
+  pure ES's variance cost and meets H1's conditions in no cell. The anchor's distinctive
+  contribution is removing the variance cost while keeping the tail gain.
+- V2 buyer (GBM, thin tail, smallest separation) is the cell where the two are not distinguishable.
+
+Disclosure after H1b: specifications evaluated on test = 82; test-set evaluations = 2.
