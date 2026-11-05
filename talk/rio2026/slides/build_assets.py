@@ -1,15 +1,16 @@
-"""Build the slide figures, tables and number macros from the exploratory ladder CSVs.
+"""Build the slide figures, tables and number macros from the registered results.
 
-    python3 build_assets.py [ladder_dir]
+    python3 build_assets.py
 
-Reads  notebooks/ladder_2026-10-24/{V1,V2,V4}_{runs,delta_profile,diag}.csv and *_meta.json
+Reads (no number in main.tex is typed by hand):
+  results/h1_evaluation.csv, h1_s2_control.csv, h1_frontier.csv, h1_gamma_hat.csv
+  results/h1b_evaluation.csv, h1b_lambda_hat.csv, h1b_test_*.csv, h1_test_*.csv
+  results/disclosure_counts.csv
+  notebooks/scratch_pathwise_variance.csv, scratch_pathwise_es_V24.csv, scratch_pathwise_es_V1.csv
+    (validation of the classical cases, research/validation-classical.md)
 Writes figures/*.pdf, tables/*.tex (bare tabular fragments) and numbers.tex (\\newcommand macros).
-
-STATUS: the inputs are EXPLORATORY (notebooks/README.md, rule 1). Every figure carries an
-"exploratory" stamp and the deck says so. When run_all.py produces results/, switch the
-paths here to results/ and drop the stamp; no number in main.tex is typed by hand.
 """
-import json
+import glob
 import pathlib
 import sys
 
@@ -21,187 +22,178 @@ import numpy as np
 import pandas as pd
 
 HERE = pathlib.Path(__file__).resolve().parent
-LAD = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else HERE.parents[2] / "notebooks" / "ladder_2026-10-24"
+ROOT = HERE.parents[2]
+RES, NB = ROOT / "results", ROOT / "notebooks"
+sys.path.insert(0, str(NB))
+from select_gamma_hat import ratios  # noqa: E402
+
 FIG, TAB = HERE / "figures", HERE / "tables"
 FIG.mkdir(exist_ok=True)
 TAB.mkdir(exist_ok=True)
 
-GENS = ["V1", "V2", "V4"]
-GEN_LABEL = {"V1": "V1  GBM, weekly", "V2": "V2  GBM, monthly", "V4": "V4  Merton jumps, monthly"}
-SIDES = ["seller", "buyer"]
-CASES = ["var", "anchor c=3.0", "anchor c=2.0", "anchor c=1.0", "anchor c=0.5", "anchor c=0.25", "es"]
-STAMP = "exploratory run, 24 Oct 2026 - not pre-registered"
-
 plt.rcParams.update({"font.size": 9, "axes.spines.top": False, "axes.spines.right": False,
                      "axes.grid": True, "grid.alpha": 0.25, "pdf.fonttype": 42})
-# greyscale-readable: distinct markers + a monotone dark ramp, not colour alone
-MARK = {"var": "s", "anchor c=3.0": "o", "anchor c=2.0": "o", "anchor c=1.0": "^",
-        "anchor c=0.5": "D", "anchor c=0.25": "v", "es": "*"}
-SHORT = {"var": "variance", "anchor c=3.0": "c=3", "anchor c=2.0": "c=2", "anchor c=1.0": "c=1",
-         "anchor c=0.5": "c=0.5", "anchor c=0.25": "c=0.25", "es": "ES (c=0)"}
-
-runs = {g: pd.read_csv(LAD / f"{g}_runs.csv") for g in GENS}
-prof = {g: pd.read_csv(LAD / f"{g}_delta_profile.csv") for g in GENS}
-meta = {g: json.load(open(LAD / f"{g}_meta.json")) for g in GENS}
+CELLS = [("V2", "seller"), ("V2", "buyer"), ("V4", "seller"), ("V4", "buyer")]
+GEN = {"V1": "GBM, weekly", "V2": "GBM, monthly", "V4": "Merton jumps, monthly"}
+ACCENT, GREY, RIVAL = "#1f5fbf", "0.55", "#b5651d"
+macros = {}
 
 
-def paired_rel(g, side, metric):
-    """Per-seed % change of `metric` vs the variance hedge, per case -> DataFrame seeds x cases."""
-    d = runs[g][runs[g].side == side].pivot(index="seed", columns="case", values=metric)
-    return (d.div(d["var"], axis=0) - 1.0) * 100.0
+def mac(name, value):
+    macros[name] = value
 
 
-def med_iqr(x):
-    return float(np.median(x)), float(np.percentile(x, 25)), float(np.percentile(x, 75))
+def f2(x):
+    return f"{x:.2f}"
 
 
-def stamp(fig):
-    fig.text(0.995, 0.005, STAMP, ha="right", va="bottom", fontsize=6.5, color="0.45", style="italic")
+def pct(x, d=1):
+    return f"{x:+.{d}f}"
 
 
-# ---------------------------------------------------------------- frontier figures
-def frontier(side, name):
-    fig, axs = plt.subplots(1, 3, figsize=(10.5, 3.3))
-    for ax, g in zip(axs, GENS):
-        es, sd = paired_rel(g, side, "oos_es"), paired_rel(g, side, "oos_std")
-        pts = []
-        for c in CASES:
-            (mx, lx, hx), (my, ly, hy) = med_iqr(sd[c]), med_iqr(es[c])
-            pts.append((mx, my))
-            ax.errorbar(mx, my, xerr=[[mx - lx], [hx - mx]], yerr=[[my - ly], [hy - my]],
-                        fmt=MARK[c], ms=9 if c == "es" else 6, color="k" if c in ("var", "es") else "0.35",
-                        mfc="w" if c == "var" else None, ecolor="0.6", elinewidth=0.8, capsize=0)
-        ax.plot(*zip(*pts), color="0.5", lw=0.8, zorder=0)
-        for c in ("es", "anchor c=0.5", "var"):
-            (mx, _, _), (my, _, _) = med_iqr(sd[c]), med_iqr(es[c])
-            ax.annotate(SHORT[c], (mx, my), textcoords="offset points", xytext=(6, 5), fontsize=7)
-        ax.axhline(0, color="0.6", lw=0.6)
-        ax.axvline(0, color="0.6", lw=0.6)
-        ax.set_title(GEN_LABEL[g], fontsize=9)
-        ax.set_xlabel("change in P&L std vs variance hedge (%)")
-    axs[0].set_ylabel("change in ES$_{97.5}$ of loss (%)")
-    fig.suptitle(f"{side.capitalize()}: out-of-sample, paired by seed, median and IQR over 10 seeds", fontsize=9, y=1.0)
-    fig.tight_layout()
-    stamp(fig)
-    fig.savefig(FIG / f"{name}.pdf", bbox_inches="tight")
-    plt.close(fig)
+load = lambda pat: pd.concat([pd.read_csv(f) for f in sorted(glob.glob(str(pat)))])
 
+# ------------------------------------------------------------------ validation, case 1
+v1 = pd.read_csv(NB / "scratch_pathwise_variance.csv")
+v1 = v1[v1.basis == "hinge16"].copy()
+v1["std_ratio"] = v1.oos_std / v1.truth_oos_std
+g1 = v1.groupby(["n", "mu"])[["price_err_pct", "hedge0_err", "truth_target_ratio", "t_mean", "std_ratio"]].median()
+lines = [r"\begin{tabular}{lrrrrr}\toprule",
+         r"$n$, $\mu$ & price vs exact (\%) & $\varphi_0$ error & local var / exact & moment RMS $t$ & OOS std / exact \\ \midrule"]
+for (n, mu), r in g1.iterrows():
+    lines.append(f"{n}, {mu:.2f}{' $(=r)$' if abs(mu - 0.05) < 1e-9 else ''} & {r.price_err_pct:+.3f} & "
+                 f"{r.hedge0_err:.4f} & {r.truth_target_ratio:.3f} & {r.t_mean:.2f} & {r.std_ratio:.3f} \\\\")
+lines += [r"\midrule threshold & $\pm0.2$ & $\pm0.002$ & $[0.98,1.05]$ & $\le 2$ & $\pm2\%$ \\", r"\bottomrule\end{tabular}"]
+(TAB / "gate-var.tex").write_text("\n".join(lines) + "\n")
+s12 = v1[v1.n == 12].groupby("seed").oos_std.median()
+s52 = v1[v1.n == 52].groupby("seed").oos_std.median()
+mac("nStdRatioRebal", f2(np.median(s12 / s52)))
+mac("nStdRatioTheory", f2(np.sqrt(52 / 12)))
 
-frontier("seller", "frontier-seller")
-frontier("buyer", "frontier-buyer")
+# ------------------------------------------------------------------ validation, case 2
+e24 = pd.read_csv(NB / "scratch_pathwise_es_V24.csv")
+e1 = pd.read_csv(NB / "scratch_pathwise_es_V1.csv")
+ge = e24.groupby(["generator", "side"])
+lines = [r"\begin{tabular}{llrrrr}\toprule",
+         r"gen. & side & local ES: ES/var & local var: ES/var & price cond.\ RMS $t$ & seeds ES lower \\ \midrule"]
+for gen, side in CELLS:
+    x = e24[(e24.generator == gen) & (e24.side == side)]
+    lines.append(f"{gen} & {side} & {x.local_es_ratio_mean.median():.3f} & {x.local_var_ratio_mean.median():.2f} & "
+                 f"{x.t_mean_es.median():.2f} & {(x.local_es_ratio_mean < 1).sum()}/{len(x)} \\\\")
+lines.append(r"\bottomrule\end{tabular}")
+(TAB / "gate-es.tex").write_text("\n".join(lines) + "\n")
+for side, tag in (("seller", "Seller"), ("buyer", "Buyer")):
+    a = e24[(e24.generator == "V2") & (e24.side == side)].hedge_mid_gap_rms.median()
+    b = e1[e1.side == side].hedge_mid_gap_rms.median()
+    mac(f"nGap{tag}Twelve", f"{a:.3f}")
+    mac(f"nGap{tag}FiftyTwo", f"{b:.3f}")
 
-# ---------------------------------------------------------------- delta profile (seller)
-fig, axs = plt.subplots(1, 2, figsize=(8.6, 3.2), sharey=False)
-for ax, g in zip(axs, ["V2", "V4"]):
-    p = prof[g][prof[g].side == "seller"]
-    scols = [c for c in p.columns if c.startswith("s") and c[1:].isdigit()]
-    S = np.array([int(c[1:]) for c in scols])
-    base = p[p.case == "var"].set_index("seed")[scols]
-    for c, ls in [("es", "-"), ("anchor c=0.25", "--"), ("anchor c=0.5", "-."), ("anchor c=1.0", ":")]:
-        gap = p[p.case == c].set_index("seed")[scols] - base
-        ax.plot(S, gap.median(), ls, color="k", lw=1.2 if c == "es" else 1.0, label=SHORT[c])
-    ax.axvline(100, color="0.6", lw=0.6)
-    ax.axhline(0, color="0.6", lw=0.6)
-    ax.set_title(f"{GEN_LABEL[g]} - seller", fontsize=9)
-    ax.set_xlabel("S (strike 100)")
-axs[0].set_ylabel(r"$\varphi-\varphi_{\mathrm{var}}$  (median over seeds)")
-axs[0].legend(fontsize=7, frameon=False)
-fig.tight_layout()
-stamp(fig)
-fig.savefig(FIG / "delta-profile.pdf", bbox_inches="tight")
+# ------------------------------------------------------------------ H1, H1b
+h1 = pd.read_csv(RES / "h1_evaluation.csv")
+h1b = pd.read_csv(RES / "h1b_evaluation.csv")
+s2 = pd.read_csv(RES / "h1_s2_control.csv")
+dc = pd.read_csv(RES / "disclosure_counts.csv").set_index("scope")
+fr = pd.read_csv(RES / "h1_frontier.csv")
+mac("nSpecsHone", str(int(dc.loc["H1", "specifications_evaluated_on_test"])))
+mac("nSpecsTotal", str(int(dc.loc["H1+H1b", "specifications_evaluated_on_test"])))
+mac("nTestEvals", str(int(dc.loc["H1+H1b", "test_set_evaluations"])))
+mac("nHoneHolds", str(int((h1.verdict == "H1 holds").sum())))
+mac("nHonebHolds", str(int((h1b.verdict == "H1b holds").sum())))
+mac("nResLo", f2(h1.R_ES_median.min()))
+mac("nResHi", f2(h1.R_ES_median.max()))
+mac("nRvLo", f2(h1.R_V_median.min()))
+mac("nRvHi", f2(h1.R_V_median.max()))
+mac("nRegRvLo", f2(h1b.R_V_reg_median.min()))
+mac("nRegRvHi", f2(h1b.R_V_reg_median.max()))
+mac("nSignP", f"{h1.sign_test_p.max():.3f}")
+for side, tag in (("seller", "Seller"), ("buyer", "Buyer")):
+    for gen, gt in (("V1", "One"), ("V2", "Two")):
+        mac(f"nSep{gt}{tag}", f"{100 * s2[(s2.generator == gen) & (s2.side == side)].separation_median.iloc[0]:.2f}")
+
+lines = [r"\begin{tabular}{llrcccl}\toprule",
+         r"gen. & side & $\hat\gamma$ & $R_{ES}$ median [IQR] & $R_V$ median [IQR] & seeds ES$(\hat\gamma)<$ES$(\infty)$ & verdict \\ \midrule"]
+for gen, side in CELLS:
+    r = h1[(h1.generator == gen) & (h1.side == side)].iloc[0]
+    lines.append(f"{gen} & {side} & {r.gamma_hat:g} & {r.R_ES_median:.2f} [{r.R_ES_q25:.2f}, {r.R_ES_q75:.2f}] & "
+                 f"{r.R_V_median:.2f} [{r.R_V_q25:.2f}, {r.R_V_q75:.2f}] & {r.seeds_eshat_below_var}/{r.n_seeds} & "
+                 f"{'holds' if r.verdict == 'H1 holds' else r.verdict} \\\\")
+lines.append(r"\bottomrule\end{tabular}")
+(TAB / "h1.tex").write_text("\n".join(lines) + "\n")
+
+# absolute changes vs the variance hedge at gamma = 0 and gamma_hat
+lines = [r"\begin{tabular}{llrrrr}\toprule",
+         r" & & \multicolumn{2}{c}{local ES vs variance hedge (\%)} & \multicolumn{2}{c}{local variance vs variance hedge (\%)} \\",
+         r"gen. & side & pure ES & anchor at $\hat\gamma$ & pure ES & anchor at $\hat\gamma$ \\ \midrule"]
+for gen, side in CELLS:
+    x = fr[(fr.generator == gen) & (fr.side == side)].set_index("gamma")
+    gh = h1[(h1.generator == gen) & (h1.side == side)].gamma_hat.iloc[0]
+    b = x.loc[np.inf]
+    rel = lambda k, c: 100 * (x.loc[k, c + "_median"] / b[c + "_median"] - 1)
+    lines.append(f"{gen} & {side} & {pct(rel(0.0, 'local_es_mean'))} & {pct(rel(gh, 'local_es_mean'))} & "
+                 f"{pct(rel(0.0, 'local_var_mean'), 0)} & {pct(rel(gh, 'local_var_mean'), 0)} \\\\")
+lines.append(r"\bottomrule\end{tabular}")
+(TAB / "abs-change.tex").write_text("\n".join(lines) + "\n")
+x = fr[(fr.generator == "V4") & (fr.side == "buyer")].set_index("gamma")
+gh = h1[(h1.generator == "V4") & (h1.side == "buyer")].gamma_hat.iloc[0]
+b = x.loc[np.inf]
+mac("nVfourBuyerEsES", f"{-100 * (x.loc[0.0, 'local_es_mean_median'] / b.local_es_mean_median - 1):.0f}")
+mac("nVfourBuyerEsVar", f"{100 * (x.loc[0.0, 'local_var_mean_median'] / b.local_var_mean_median - 1):.0f}")
+mac("nVfourBuyerAnES", f"{-100 * (x.loc[gh, 'local_es_mean_median'] / b.local_es_mean_median - 1):.0f}")
+mac("nVfourBuyerAnVar", f"{100 * (x.loc[gh, 'local_var_mean_median'] / b.local_var_mean_median - 1):.0f}")
+# mid-life slope (flattening): pure ES vs variance, V4
+for side, tag in (("seller", "Seller"), ("buyer", "Buyer")):
+    y = fr[(fr.generator == "V4") & (fr.side == side)].set_index("gamma")
+    mac(f"nSlope{tag}Es", f"{y.loc[0.0, 'mid_slope_median']:.3f}")
+mac("nSlopeVar", f"{fr[(fr.generator == 'V4')].set_index('gamma').loc[np.inf, 'mid_slope_median'].iloc[0]:.3f}")
+
+lines = [r"\begin{tabular}{llrcccl}\toprule",
+         r"gen. & side & $\hat\lambda$ & rival $R_{ES}$ / $R_V$ & score anchor $-$ rival, median [IQR] & seeds anchor ahead & verdict \\ \midrule"]
+for gen, side in CELLS:
+    r = h1b[(h1b.generator == gen) & (h1b.side == side)].iloc[0]
+    lines.append(f"{gen} & {side} & {r.lambda_hat:g} & {r.R_ES_reg_median:.2f} / {r.R_V_reg_median:.2f} & "
+                 f"{r.D_median:+.2f} [{r.D_q25:+.2f}, {r.D_q75:+.2f}] & {r.seeds_D_positive}/{r.n_seeds} & "
+                 f"{'holds' if r.verdict == 'H1b holds' else 'falsified'} \\\\")
+lines.append(r"\bottomrule\end{tabular}")
+(TAB / "h1b.tex").write_text("\n".join(lines) + "\n")
+
+# ------------------------------------------------------------------ frontier figure (test set)
+ta = load(RES / "h1_test_V[24]_s*.csv")
+tb = load(RES / "h1b_test_V*_s*.csv")
+ra = ratios(ta).groupby(["generator", "side", "gamma"])[["R_ES", "R_V"]].median().reset_index()
+rb = ratios(tb).groupby(["generator", "side", "gamma"])[["R_ES", "R_V"]].median().reset_index()
+lh = pd.read_csv(RES / "h1b_lambda_hat.csv")
+fig, axes = plt.subplots(1, 4, figsize=(10.0, 3.4), sharey=True)
+for ax, (gen, side) in zip(axes, CELLS):
+    ax.add_patch(plt.Rectangle((0, 0.5), 0.5, 1.2, color="0.92", zorder=0, lw=0))
+    ax.plot([0, 1], [0, 1], ls="--", lw=0.8, color="0.6", zorder=1)
+    a = ra[(ra.generator == gen) & (ra.side == side) & np.isfinite(ra.gamma)].sort_values("gamma")
+    b = rb[(rb.generator == gen) & (rb.side == side) & np.isfinite(rb.gamma)].sort_values("gamma")
+    ax.plot(b.R_V, b.R_ES, "-", color=RIVAL, lw=1.2, marker="s", ms=2.5, label="regularised ES (TV)", zorder=2)
+    ax.plot(a.R_V, a.R_ES, "-", color=GREY, lw=1.4, marker="o", ms=3, label="anchored ES", zorder=3)
+    gh = h1[(h1.generator == gen) & (h1.side == side)].gamma_hat.iloc[0]
+    p = a[a.gamma == gh].iloc[0]
+    ax.plot(p.R_V, p.R_ES, "o", color=ACCENT, ms=7, zorder=4)
+    ax.annotate(rf"$\hat\gamma$={gh:g}", (p.R_V, p.R_ES), xytext=(0, 9), textcoords="offset points", ha="center",
+                color=ACCENT, fontsize=8)
+    lam = lh[(lh.generator == gen) & (lh.side == side)].gamma_hat.iloc[0]
+    q = b[b.gamma == lam].iloc[0]
+    ax.plot(q.R_V, q.R_ES, "s", color=RIVAL, ms=6, mfc="white", mew=1.5, zorder=4)
+    ax.set_title(f"{gen} {side}", fontsize=9)
+    ax.set_xlim(-0.03, 1.45)
+    ax.set_ylim(-0.45, 1.75)
+    ax.axhline(0, color="0.8", lw=0.6, zorder=0)
+    ax.set_xlabel(r"variance cost $R_V$")
+axes[0].set_ylabel(r"tail gain kept $R_{ES}$")
+axes[0].legend(loc="upper left", fontsize=7, frameon=False)
+fig.text(0.995, 0.005, "test set, 10 seeds, medians; pure ES at (1, 1), variance hedge at (0, 0); "
+         "shaded: region required by H1; open square: rival at its validation-selected λ; "
+         "for larger λ the rival leaves the window (its hedge tends to a straight line)",
+         ha="right", va="bottom", fontsize=6.5, color="0.4")
+fig.tight_layout(rect=(0, 0.04, 1, 1))
+fig.savefig(FIG / "frontier-test.pdf")
 plt.close(fig)
 
-
-# ---------------------------------------------------------------- tables
-def pm(x, d=1):
-    m, l, h = med_iqr(x)
-    return f"${m:+.{d}f}$ [{l:+.{d}f}, {h:+.{d}f}]"
-
-
-rows = []
-for g in GENS:
-    for side in SIDES:
-        es, sd = paired_rel(g, side, "oos_es"), paired_rel(g, side, "oos_std")
-        for c in ("es", "anchor c=0.5"):
-            k = int((es[c] < 0).sum())
-            rows.append(f"{g} & {side} & {SHORT[c]} & {pm(es[c])} & {pm(sd[c])} & {k}/{len(es)} \\\\")
-    rows.append("\\midrule")
-rows = rows[:-1]
-(TAB / "summary-vs-var.tex").write_text(
-    "\\begin{tabular}{@{}lllccc@{}}\n\\toprule\n"
-    "Gen. & Side & Hedge & $\\Delta$ ES$_{97.5}$ (\\%) & $\\Delta$ std (\\%) & seeds ES$\\downarrow$\\\\\n\\midrule\n"
-    + "\n".join(rows) + "\n\\bottomrule\n\\end{tabular}\n")
-
-# variance gate: price error vs exact discrete-time LRM (truth_var_price)
-rows = []
-for g in GENS:
-    r = runs[g][(runs[g].side == "seller") & (runs[g].case == "var")]
-    err = (r.price / r.truth_var_price - 1) * 100
-    h0 = r.hedge0
-    rows.append(f"{GEN_LABEL[g]} & {meta[g]['n_steps']} & {pm(err, 3)} & "
-                f"{h0.median():.4f} & {r.truth_var_h0.median():.4f} \\\\")
-(TAB / "gate.tex").write_text(
-    "\\begin{tabular}{@{}lcccc@{}}\n\\toprule\n"
-    "Generator & $n$ & price error vs exact LRM (\\%) & hedge$_0$ & exact hedge$_0$\\\\\n\\midrule\n"
-    + "\n".join(rows) + "\n\\bottomrule\n\\end{tabular}\n")
-
-# generators / setup
-rows = []
-for g in GENS:
-    m = meta[g]
-    law = (f"GBM, $\\sigma={m['sigma']:.2f}$" if m["model"] == "GBM" else
-           f"Merton: $\\sigma={m['sigma']:.2f}$, $\\lambda={m['lam']:.1f}$, $\\mu_J={m['mu_j']:.2f}$, $\\sigma_J={m['sigma_j']:.2f}$")
-    rows.append(f"{g} & {law} & {m['n_steps']} \\\\")
-(TAB / "setup.tex").write_text(
-    "\\begin{tabular}{@{}llc@{}}\n\\toprule\nRung & Law of log-returns & dates $n$\\\\\n\\midrule\n"
-    + "\n".join(rows) + "\n\\bottomrule\n\\end{tabular}\n")
-
-# prices by side (motivation only)
-rows = []
-for g in GENS:
-    d = runs[g]
-    pv = d[(d.side == "seller") & (d.case == "var")].set_index("seed").price
-    ps = d[(d.side == "seller") & (d.case == "es")].set_index("seed").price
-    pb = d[(d.side == "buyer") & (d.case == "es")].set_index("seed").price
-    inside = int(((pb < pv) & (pv < ps)).sum())
-    rows.append(f"{GEN_LABEL[g]} & {pv.median():.3f} & {ps.median():.3f} & {pb.median():.3f} & {inside}/{len(pv)} \\\\")
-(TAB / "price-by-side.tex").write_text(
-    "\\begin{tabular}{@{}lcccc@{}}\n\\toprule\n"
-    "Generator & variance & ES seller & ES buyer & variance between (seeds)\\\\\n\\midrule\n"
-    + "\n".join(rows) + "\n\\bottomrule\n\\end{tabular}\n")
-
-# KA / skew and c*
-rows = []
-for g in GENS:
-    dg = pd.read_csv(LAD / f"{g}_diag.csv")
-    sk = runs[g].dropna(subset=["local_err_skew"]).local_err_skew
-    ck = {s: dg[(dg.side == s) & (dg.case != "var")].c_star_median.median() for s in SIDES}
-    rows.append(f"{GEN_LABEL[g]} & {sk.median():.2f} & {ck['seller']:.2f} & {ck['buyer']:.2f} \\\\")
-(TAB / "ka-cstar.tex").write_text(
-    "\\begin{tabular}{@{}lccc@{}}\n\\toprule\n"
-    "Generator & skew of local loss & $c^\\ast$ seller & $c^\\ast$ buyer\\\\\n\\midrule\n"
-    + "\n".join(rows) + "\n\\bottomrule\n\\end{tabular}\n")
-
-# ---------------------------------------------------------------- number macros
-num = {"Seeds": len(runs["V2"].seed.unique()), "Alpha": meta["V2"]["alpha"], "Npaths": meta["V2"]["n_oos"],
-       "Ntrain": meta["V2"]["n_train"]}
-spell = {"V1": "Vone", "V2": "Vtwo", "V4": "Vfour"}
-lines = ["% generated by build_assets.py - do not edit"]
-for g in GENS:
-    for side in SIDES:
-        es, sd = paired_rel(g, side, "oos_es"), paired_rel(g, side, "oos_std")
-        for c, tag in (("es", "Es"), ("anchor c=0.5", "Half")):
-            lines.append(f"\\newcommand{{\\n{spell[g]}{side.capitalize()}{tag}ES}}{{{np.median(es[c]):+.1f}}}")
-            lines.append(f"\\newcommand{{\\n{spell[g]}{side.capitalize()}{tag}Std}}{{{np.median(sd[c]):+.1f}}}")
-# buyer: anchored vs *pure ES* (the dominance contrast), % change relative to the ES hedge
-for g in GENS:
-    d = runs[g][runs[g].side == "buyer"]
-    for c, tag in (("anchor c=0.25", "Quarter"), ("anchor c=0.5", "Half")):
-        for met, nm in (("oos_es", "ES"), ("oos_std", "Std")):
-            piv = d.pivot(index="seed", columns="case", values=met)
-            rel = (piv[c] / piv["es"] - 1) * 100
-            lines.append(f"\\newcommand{{\\n{spell[g]}BuyerVsEs{tag}{nm}}}{{{np.median(rel):+.1f}}}")
-for k, v in num.items():
-    lines.append(f"\\newcommand{{\\n{k}}}{{{v}}}")
-(HERE / "numbers.tex").write_text("\n".join(lines) + "\n")
-print("built:", sorted(p.name for p in FIG.iterdir()), sorted(p.name for p in TAB.iterdir()))
+# ------------------------------------------------------------------ number macros
+(HERE / "numbers.tex").write_text("".join(f"\\newcommand{{\\{k}}}{{{v}}}\n" for k, v in macros.items()))
+print(f"wrote {len(macros)} macros, tables {sorted(p.name for p in TAB.glob('*.tex'))}, figures "
+      f"{sorted(p.name for p in FIG.glob('*.pdf'))}")

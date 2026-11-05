@@ -1,13 +1,14 @@
 % Research in Options 2026 -- slides.  20 min talk + 10 min questions.
 %
-% STATUS (3 Nov 2026): figures, tables and numbers come from build_assets.py, which reads the
-% EXPLORATORY ladder run of 24 Oct 2026 (notebooks/ladder_2026-10-24). Nothing is pre-registered.
-% Every such frame carries the \expl stamp. No number is typed in this file: use \n... macros
-% (numbers.tex) or \restab / \resfig.  Time budget per frame is in the comment after \begin{frame}.
+% STATUS (5 Nov 2026): rebuilt on the path-wise method (research/theory.md §3.0) and the registered
+% results H1 and H1b (research/hypotheses.md, research/results-h1.md). The 24 Oct exploratory ladder
+% is superseded and no longer used. No number is typed in this file: \n... macros come from
+% numbers.tex and tables/figures from build_assets.py, which reads results/ and the validation CSVs.
+% Time budget per frame is in the comment after \begin{frame}.
 \documentclass[aspectratio=169,10pt]{beamer}
 \usepackage[utf8]{inputenc}
-\usepackage[T1]{fontenc}
-\usepackage{lmodern,amsmath,amssymb,booktabs,xcolor,graphicx}
+% T1 + lmodern not available in this TeX install; OT1 Computer Modern (Type 1 via amsfonts)
+\usepackage{amsmath,amssymb,booktabs,xcolor,graphicx,adjustbox}
 
 \usetheme{default}
 \usecolortheme{seahorse}
@@ -23,54 +24,36 @@
   \IfFileExists{figures/#2.pdf}{\includegraphics[#1]{figures/#2}}%
   {\placeholderbox{0.52\textheight}{figure \texttt{\detokenize{#2}}}}}
 \newcommand{\restab}[1]{%
-  \IfFileExists{tables/#1.tex}{\input{tables/#1.tex}}%
+  \IfFileExists{tables/#1.tex}{\adjustbox{max width=\linewidth}{\input{tables/#1.tex}}}%
   {\placeholderbox{0.36\textheight}{table \texttt{\detokenize{#1}}}}}
 \newcommand{\unverified}[1]{{\color{red!60!black}[UNVERIFIED: #1]}}
 \newcommand{\todo}[1]{{\color{red!60!black}[TODO: #1]}}
-\newcommand{\expl}{{\footnotesize\color{red!60!black}\textit{Exploratory run, 24 Oct 2026; not pre-registered.}}}
+\newcommand{\src}[1]{{\footnotesize\color{black!55}Source: \texttt{#1}}}
 \IfFileExists{numbers.tex}{\input{numbers.tex}}{}
 
 % ---- shorthand --------------------------------------------------------------
-\newcommand{\CVaR}{\mathrm{CVaR}}
 \newcommand{\ES}{\mathrm{ES}}
 \newcommand{\E}{\mathbb{E}}
-\newcommand{\phivar}{\varphi_{\mathrm{var}}}
 
 \title{Desk variance, risk shortfall}
-\subtitle{One hedge between them: an L1 anchor and the variance--ES frontier}
+\subtitle{Anchoring the tail hedge to the variance hedge in Hedged Monte Carlo}
 \author{\'Alvaro F.\ Mac\'ias Araya \and Jorge P.\ Zubelli}
 \institute{AFMA Ingenier\'ia SpA\\[3pt]Research in Options 2026, Rio de Janeiro}
 \date{December 2026}
-% TODO(author): final title (the abstract on talk/rio2026/abstract.md is also still TODO).
+% TODO(Lead): co-authorship of J. P. Zubelli (charter §7 item 3) and the final title.
 
 \begin{document}
 
 \begin{frame}[plain]\titlepage\end{frame}
 
 % =============================================================================
-\begin{frame}{Roadmap}  % 0.5 min
-\begin{enumerate}
-  \item Two criteria, one book: why the desk and the risk function disagree
-  \item The question, and the instrument: an L1 anchor to the variance hedge
-  \item How the hedge is computed (per-node, one-dimensional convex problem)
-  \item Results: the frontier for the seller, the buyer, and where the hedge moves
-  \item What is and is not established; what comes before the paper
-\end{enumerate}
-\vfill\footnotesize Scope: hedging under incompleteness. Pricing appears only as motivation. All numbers in this talk are \textbf{exploratory}.
-\end{frame}
-
-% =============================================================================
 \section{Motivation}
 \begin{frame}{Two criteria, one book}  % 1.5 min
 \begin{itemize}
-  \item The desk hedges a call to minimise the \textbf{variance} of its P\&L.
-  \item Risk and capital are charged on a \textbf{tail} measure of the same P\&L: expected shortfall (ES).
-  \item If the hedging error were elliptical the two would pick the same hedge. For options they do not:
-  \begin{itemize}
-    \item discrete rebalancing leaves the asymmetric term $\tfrac12\Gamma(\Delta S)^2$,
-    \item heavy tails and jumps make it worse.
-  \end{itemize}
-  \item So the desk optimises one number while risk reads another. \textbf{How large is the gap, and what does it cost to close it?}
+  \item The desk hedges an option to minimise the \textbf{variance} of its P\&L.
+  \item Risk and capital read a \textbf{tail} measure of the same P\&L: expected shortfall (ES).
+  \item With an elliptical hedging error both pick the same hedge. For options they do not: discrete rebalancing leaves the asymmetric $\tfrac12\Gamma(\Delta S)^2$, and jumps make it worse.
+  \item Each criterion leaves an exposure in the other that it never reports.
 \end{itemize}
 \vfill
 {\footnotesize\unverified{Basel trading-book move to ES at 97.5\% (BCBS d457) and tail-based CCP margin models: motivation only, primary sources not yet read.}}
@@ -78,175 +61,169 @@
 
 \begin{frame}{The question}  % 1.5 min
 \begin{block}{}
-In incomplete markets, how much of the flattening of the tail-optimal hedge is the economics of hedging extreme losses, and how much is underdetermination of the shortfall objective away from the tail?
+When a hedge is fitted to the tail (ES) instead of the variance, how much of the extra variance it carries buys tail protection out of sample, and how much is the tail objective fitting noise?
 \end{block}
 \begin{itemize}
-  \item Pochart \& Bouchaud (2004), inside Hedged Monte Carlo: minimising local shortfall gives a flatter $\varphi(x)$, read as the economics of hedging extreme losses.
-  \item Competing reading: away from the tail the objective sees few scenarios, is nearly flat in $\varphi$, and the optimiser returns an arbitrary point of that flat set.
-  \item \textbf{Instrument:} anchor the ES hedge to the variance hedge. What survives anchoring is economics; what disappears was degeneracy. Both are informative.
+  \item Pochart \& Bouchaud (2004) minimise a local shortfall inside Hedged Monte Carlo and read the resulting hedge as the economics of hedging extreme losses.
+  \item Competing reading: at $\alpha = 97.5\%$ only the scenarios beyond the VaR enter the objective, so the hedge is loosely identified away from the tail.
+  \item \textbf{Instrument:} an L1 anchor that pulls the ES hedge towards the variance hedge. Traced over its weight $\gamma$, it gives the variance--ES frontier out of sample.
 \end{itemize}
 \vfill\footnotesize Pochart \& Bouchaud (2004), \textit{Quantitative Finance} 4(5), 607--618.
 \end{frame}
 
 % =============================================================================
 \section{Method}
-\begin{frame}{Method (1/2): the local step}  % 2 min
-Date $t$, node $S$, successors $S'$. Discounted local residual, hedge $\varphi$, side $\epsilon=\pm1$:
-\[ dW = C + \varphi\,\Delta\tilde S - e^{-r\Delta t}C',\qquad L=\epsilon\,(-dW). \]
+\begin{frame}{Path-wise Hedged Monte Carlo: one setup for three criteria}  % 2 min
+Backward in time on the same $N$ simulated paths. At date $t$, path $k$:
+\[ y_k = e^{-r\Delta t}C_{t+1}(S^k_{t+1}),\qquad \Delta\tilde S_k = e^{-r\Delta t}S^k_{t+1}-S^k_t,\qquad
+   \Delta W = K\theta + X\psi - y, \]
+value basis $K(S_t)$, hedge basis $B(S_t)$, $X=\mathrm{diag}(\Delta\tilde S)B$; $C_t = K\theta$, $\varphi_t = B\psi$.
 \begin{itemize}
-  \item \textbf{Price condition} $\E[dW\mid S]=0$: the price follows from the hedge. ES is translation-invariant, so the criterion acts on the hedge only.
-  \item \textbf{Case 1, variance:} $\varphi_{\mathrm{var}}=\mathrm{Cov}(C',S')/\mathrm{Var}(S')$.
-  \item \textbf{Case 2, ES:} $\varphi=\arg\min_\varphi \ES_\alpha\bigl(L(\varphi)\bigr)$.
-  \item $L$ is affine in $\varphi$, so each node is a one-dimensional convex, piecewise-linear problem: the per-node LP of Rockafellar--Uryasev, solved exactly.
-  \item Variance is symmetric in the sign of the P\&L; \textbf{ES is not}: the seller's and the buyer's hedges differ.
+  \item \textbf{Price condition, the same in all three problems:} projection $K^\top\Delta W = 0$, so
+  \[ \theta(\psi) = (K^\top K)^{-1}K^\top(y - X\psi),\qquad L(\psi) = \epsilon\, M_K(y - X\psi),\quad \epsilon=\pm1 . \]
+  \item The criterion chooses $\psi$ only; the local loss is affine in $\psi$.
+  \item Same basis for value and hedge, and for every criterion: 16 hinge functions in $S_t$.
 \end{itemize}
-\vfill\footnotesize Regress-later backward recursion on a 16-knot hinge basis; an implementation choice, not a contribution.
 \end{frame}
 
-\begin{frame}{Method (2/2): the L1 anchor}  % 2 min
-\[ \varphi_c(S)\;=\;\arg\min_\varphi\;\ES_\alpha\bigl(L(\varphi)\bigr)\;+\;c\,\mathrm{sd}(\Delta\tilde S\mid S)\,\bigl|\varphi-\phivar(S)\bigr| \]
+\begin{frame}{Three problems on the same data}  % 2.5 min
 \begin{itemize}
-  \item Still an LP; $c$ is dimensionless, so one grid serves every date, step and generator.
-  \item $c=0$: pure ES. $c\to\infty$: variance hedge.
-  \item L1 is an \textbf{exact penalty}: above a node-wise threshold $c^\ast$ the anchor pins $\varphi=\phivar$. Between $0$ and $c^\ast$ the hedge moves monotonically between the two.
-  \item The result is a \textbf{path}, not a point: for every $c$ we report both axes, out of sample, and select no operating point.
+  \item \textbf{Variance} (Potters--Bouchaud--\v{S}estovi\'c 2001): $\psi^{\mathrm{var}} = \arg\min \tfrac1N\lVert M_K(y - X\psi)\rVert^2$, optimum $q^\star$.
+  \item \textbf{ES} (Rockafellar--Uryasev LP, scenario by scenario): $\min_{\psi,v,u}\ v + \frac{1}{(1-\alpha)N}\sum_k u_k$, \ $u_k \ge L_k(\psi) - v,\ u_k\ge0$.
+  \item \textbf{Anchored ES.} With $\tfrac1N h^\top h = V\Lambda V^\top$, $h=[K,X]$, $W = V\Lambda^{1/2}$, for every $q$
+  \[ \tfrac1N\lVert hq-y\rVert^2 = \tfrac1N\lVert hq^\star-y\rVert^2 + \lVert W^\top(q-q^\star)\rVert_2^2 . \]
+  The excess variance is a norm of $W^\top(q-q^\star)$. Replace L2 by L1 and the problem stays an LP:
+  \[ \min\ \ES_\alpha\bigl(L(\psi)\bigr) + \gamma\,\lVert W^\top(q(\psi)-q^\star)\rVert_1 . \]
+  $\gamma = 0$: pure ES. $\gamma \ge \gamma^\star$ (finite, exact penalty): the variance hedge. $\gamma$ is dimensionless.
 \end{itemize}
-\vspace{4pt}
-\begin{block}{What the anchor lets us read}
-If the ES hedge is nearly flat in $\varphi$ at a node, the anchor chooses the point closest to the variance hedge. If it is steep, the anchor merely trades tail for variance.
-\end{block}
+\end{frame}
+
+% =============================================================================
+\section{Validation}
+\begin{frame}{Gate 1: the variance hedge matches the exact discrete-time hedge}  % 1.5 min
+\centering\small\restab{gate-var}\\[6pt]
+\begin{itemize}\raggedright\small
+  \item GBM, $\sigma=0.20$, $r=0.05$, at-the-money call, $T=1$; truth = exact locally-risk-minimising hedge on a grid. Medians over 10 seeds, fresh validation paths.
+  \item Terminal std falls by \nStdRatioRebal{} from $n=12$ to $n=52$ ($\sqrt{52/12}=\nStdRatioTheory$). Monomial bases (including the 2015 ones) fail the same gate.
+\end{itemize}
+\vfill\raggedright\src{notebooks/scratch\_pathwise\_variance.csv; research/validation-classical.md}
+\end{frame}
+
+\begin{frame}{Gate 2: the ES hedge achieves its own objective out of sample}  % 1 min
+\centering\small\restab{gate-es}\\[6pt]
+\begin{itemize}\raggedright\small
+  \item V2: GBM, monthly. V4: Merton jumps, monthly. Both sides; ES at $\alpha = 97.5\%$ of the cross-section of local losses.
+  \item Black--Scholes limit: the mid-life gap to the variance hedge shrinks from \nGapSellerTwelve{} to \nGapSellerFiftyTwo{} (seller) and from \nGapBuyerTwelve{} to \nGapBuyerFiftyTwo{} (buyer) going from 12 to 52 dates.
+\end{itemize}
+\vfill\raggedright\src{notebooks/scratch\_pathwise\_es\_*.csv}
 \end{frame}
 
 % =============================================================================
 \section{Design}
-\begin{frame}{Design: three generators, fresh-path evaluation}  % 1.5 min
-\centering\restab{setup}\\[6pt]
-\begin{itemize}\raggedright
-  \item European call, $S_0=K=100$, $T=1$, $r=0.05$, $\mu=0.10$; total volatility about $0.20$ on all three.
-  \item Law of the increment estimated from paths; hedge fitted per date; \textbf{evaluation on fresh paths} ($\nNpaths$ per seed), both sides, \nSeeds{} seeds, $\alpha=\nAlpha$.
-  \item Reported as the \textbf{paired} change relative to the variance hedge, median and IQR over seeds.
-\end{itemize}
-\vfill\raggedright\expl
-\end{frame}
-
-\begin{frame}{Gate: the variance hedge is right before it is a baseline}  % 1 min
-\centering\restab{gate}\\[6pt]
-\begin{itemize}\raggedright
-  \item Compared with the exact discrete-time locally-risk-minimising hedge computed on a grid from the true law (not Black--Scholes: in discrete time the two differ by $O(\Delta t)$ when $\mu\ne r$).
-  \item Under GBM the price and the $t=0$ hedge match the exact ones (table). \textbf{Under jumps the gate is weaker}: the bias is larger and V4 numbers need a tighter gate before they leave the notebooks.
-\end{itemize}
-\vfill\raggedright\expl
+\begin{frame}{Design: registered before the test set was touched}  % 1.5 min
+\begin{enumerate}\small
+  \item Acceptance criteria for both classical methods written before their runs.
+  \item Grid $\gamma\in\{0,0.01,0.03,0.1,0.2,0.3,0.5,1,\infty\}$; $\hat\gamma$ chosen \textbf{once} per cell on validation paths (max median of $R_{ES}-R_V$), frozen.
+  \item \textbf{H1}: at $\hat\gamma$, median $R_{ES}\ge 0.5$, median $R_V\le 0.5$, and ES$(\hat\gamma)<$ ES(variance) in $\ge 9/10$ seeds.
+  \[ R_{ES} = \frac{\ES(\infty)-\ES(\gamma)}{\ES(\infty)-\ES(0)} \ \text{(tail gain kept)},\qquad
+     R_V = \frac{V(\gamma)-V(\infty)}{V(0)-V(\infty)} \ \text{(variance cost paid)} \]
+  \item One test run: 15{,}000 training and 20{,}000 fresh test paths per seed, 10 seeds, both sides.
+  \item \textbf{H1b} (added after H1, before any run of the rival): steelman benchmark, below.
+\end{enumerate}
+\vfill\footnotesize\textbf{Disclosure:} \nSpecsTotal{} specifications evaluated on the test set; \nTestEvals{} test-set evaluations.
 \end{frame}
 
 % =============================================================================
 \section{Results}
-\begin{frame}{Result 1: the seller's frontier}  % 2.5 min
-\centering\resfig[width=0.97\linewidth]{frontier-seller}\\[2pt]
+\begin{frame}{The frontier, out of sample}  % 2.5 min
+\centering\resfig[width=\linewidth]{frontier-test}\\[0pt]
 \raggedright\small
 \begin{itemize}
-  \item ES hedge vs variance hedge, out of sample: V2 \nVtwoSellerEsES\% ES / \nVtwoSellerEsStd\% std; V4 \nVfourSellerEsES\% ES / \nVfourSellerEsStd\% std. Seed counts on the next slide.
-  \item The path is monotone and nothing on it is dominated. Most of the tail gain comes early: V4 at $c=0.5$ gives \nVfourSellerHalfES\% ES for \nVfourSellerHalfStd\% std.
+  \item Each grey curve runs from pure ES at $(1,1)$ to the variance hedge at $(0,0)$. It bows above the diagonal: tail gain leaves more slowly than variance cost.
+  \item At $\hat\gamma$ (blue) every cell sits inside the region required by H1.
 \end{itemize}
-\vfill\raggedright\expl
+\vfill\src{results/h1\_test\_*.csv, results/h1b\_test\_*.csv}
 \end{frame}
 
-\begin{frame}{Result 1 in numbers}  % 1 min
-\centering\small\restab{summary-vs-var}\\[4pt]
-\raggedright\footnotesize Change relative to the variance hedge, paired by seed, median [IQR]; last column: seeds in which ES fell. \quad \expl
-\end{frame}
-
-\begin{frame}{Result 2: the buyer, and where the anchor helps}  % 3 min
-\centering\resfig[width=0.97\linewidth]{frontier-buyer}\\[2pt]
+\begin{frame}{H1 holds in all four cells}  % 1.5 min
+\centering\small\restab{h1}\\[8pt]
 \raggedright\small
 \begin{itemize}
-  \item \textbf{V2 (thin tail, coarse rebalancing):} pure ES buys \nVtwoBuyerEsES\% of ES at \nVtwoBuyerEsStd\% std. Anchored hedges are \emph{better on both axes} than pure ES: at $c=0.25$, \nVtwoBuyerVsEsQuarterES\% ES and \nVtwoBuyerVsEsQuarterStd\% std relative to pure ES. Consistent with part of the ES hedge being noise.
-  \item \textbf{V4 (jumps):} the frontier is monotone and pure ES is not dominated ($c=0.25$: \nVfourBuyerVsEsQuarterES\% ES, \nVfourBuyerVsEsQuarterStd\% std vs.\ ES).
+  \item The anchor keeps \nResLo--\nResHi{} of the tail gain of pure ES while paying \nRvLo--\nRvHi{} of its variance cost.
+  \item Sign test against the variance hedge: $p=\nSignP$ in every cell. Control V1 (weekly GBM) separates less than V2, as required: \nSepOneSeller\% vs \nSepTwoSeller\% (seller), \nSepOneBuyer\% vs \nSepTwoBuyer\% (buyer, narrowly).
 \end{itemize}
-\vfill\raggedright\expl\quad\textbf{Found while exploring; conditional, not a general result.}
+\vfill\src{results/h1\_evaluation.csv, results/h1\_s2\_control.csv}
 \end{frame}
 
-\begin{frame}{Where the hedge moves}  % 1.5 min
-\centering\resfig[width=0.86\linewidth]{delta-profile}\\[2pt]
+\begin{frame}{In money terms}  % 1 min
+\centering\small\restab{abs-change}\\[8pt]
 \raggedright\small
 \begin{itemize}
-  \item Under GBM the seller's ES hedge hedges \textbf{less} in the money and \textbf{more} out of the money; the anchor removes the out-of-the-money part first.
-  \item With jumps the gap has one sign (the crash is the seller's tail), so hedge and price move monotonically with $c$.
+  \item Under GBM the tail gain of any ES hedge is small, about 2\%; the anchor removes most of its variance cost.
+  \item Under jumps, buyer side: pure ES cuts local ES by \nVfourBuyerEsES\% for \nVfourBuyerEsVar\% more variance; the anchor cuts it by \nVfourBuyerAnES\% for \nVfourBuyerAnVar\% more variance.
 \end{itemize}
-\vfill\raggedright\expl
+\vfill\src{results/h1\_frontier.csv}
 \end{frame}
 
-\begin{frame}{Price is a by-product, not a result}  % 1 min
-\centering\restab{price-by-side}\\[6pt]
-\begin{itemize}\raggedright
-  \item The criterion reaches the price only through $(\varphi-\phivar)\,\E[\Delta\tilde S]$ (exact identity), of order $(\mu-r)\Delta t$.
-  \item With jumps the buyer's and seller's ES prices \textbf{bracket} the variance price; under GBM they do not. The sign is set by the shape of the tail of $\Delta S$, not by ES itself.
-  \item So we claim no price result; it is motivation only.
+\begin{frame}{Steelman: is it the anchor, or any regularisation?}  % 2 min
+Rival: pure ES $+\ \lambda\sum_j \mathrm{rms}(X_j)\,|\psi_j|$ over the hinge (kink) coefficients, a total-variation penalty on the hedge slope that uses no variance information. Same LP class, same grid size, $\hat\lambda$ chosen on validation.\\[6pt]
+\centering\small\restab{h1b}\\[6pt]
+\raggedright\small
+\begin{itemize}
+  \item \textbf{H1b} (anchor beats the rival on $R_{ES}-R_V$ in $\ge 9/10$ seeds) holds in \nHonebHolds{} of 4 cells; falsified on V2 buyer, where the two cannot be told apart.
 \end{itemize}
-\vfill\raggedright\expl
+\vfill\src{results/h1b\_evaluation.csv}
 \end{frame}
 
-% =============================================================================
-\section{Status}
-\begin{frame}{What is and is not established}  % 2 min
+\begin{frame}{What this does and does not show}  % 2 min
 \begin{columns}[T]
 \column{0.5\textwidth}
-\textbf{Established, in exploration}
+\textbf{Shown}
 \begin{itemize}\small
-  \item The variance/ES disagreement is real and the anchor traces a monotone frontier for the seller, on all three generators.
-  \item The variance hedge matches the exact discrete LRM under GBM.
-  \item Price gaps between criteria have no fixed sign.
+  \item Pure ES overfits its tail: a generic regulariser also beats it on ES out of sample ($R_{ES}>1$ in 3 cells). That part is not the anchor.
+  \item What only the anchor does is remove the variance cost: the rival leaves \nRegRvLo--\nRegRvHi{} of it and meets H1 in no cell.
+  \item So most of the variance carried by the ES hedge buys no tail protection out of sample.
 \end{itemize}
 \column{0.5\textwidth}
-\textbf{Not established}
+\textbf{Not shown}
 \begin{itemize}\small
-  \item Nothing is pre-registered; the buyer-dominance finding is V2-only and was found by looking.
-  \item \textbf{No replication of Pochart--Bouchaud's own configuration yet}, so nothing is attributed to the anchor against their method.
-  \item V3 (stochastic volatility) not run; V4 gate weak.
-  \item V1 (52 dates) still separates the criteria, so it is not a no-separation control.
-  \item Local ES per node with 10 tail nodes is noisy by construction.
+  \item A flatter hedge. Pure ES does not flatten the mid-life delta here: V4 slope \nSlopeBuyerEs{} (buyer), \nSlopeSellerEs{} (seller) vs \nSlopeVar{} (variance).
+  \item Anything about Pochart \& Bouchaud's own setup (fixed threshold $\Delta_0$, adaptive basis): not yet replicated.
+  \item Robustness across bases: the L1 norm of $W^\top(q-q^\star)$ depends on the basis; results are for one basis.
 \end{itemize}
 \end{columns}
-\vfill\raggedright\expl
 \end{frame}
 
 \begin{frame}{Before the paper}  % 1.5 min
-\begin{enumerate}
-  \item Replicate Pochart \& Bouchaud (fixed $\Delta_0$, 20-function adaptive basis) \textbf{before} attributing anything to the anchor.
-  \item Pre-register a \textbf{conditional} hypothesis: anchored ES dominates pure ES out of sample when the per-node loss tail is thin (stated through $c^\ast$), tested on a fresh design (new strike or maturity, new seeds).
-  \item A true no-separation control (fine rebalancing, near-elliptical error) and V3 (Heston).
-  \item Tighten the V4 gate; move the exploratory code into \texttt{src/} so numbers come from \texttt{run\_all.py}.
-  \item Declared: the anchor is the authors' own construction (2015 draft, unpublished), so no priority is claimed; research, not investment advice.
+\begin{enumerate}\small
+  \item Replicate Pochart \& Bouchaud's configuration before comparing with it.
+  \item Stochastic volatility (Heston) and a second payoff and maturity; a second basis.
+  \item Global vs local: the ES is minimised date by date; report the terminal P\&L tail with the same rigour.
+  \item Market data, with the same registration discipline.
 \end{enumerate}
+\vfill\footnotesize The anchor in coefficient form follows an unpublished 2015 draft by the authors; no priority is claimed for it. Research, not investment advice.
 \end{frame}
 
 \begin{frame}{Take-aways}  % 1 min
 \begin{itemize}
-  \item Variance on the desk and ES in the risk function pick different hedges whenever the error is skewed; the gap is measurable, out of sample, with both axes.
-  \item An L1 anchor to the variance hedge turns it into a \textbf{frontier you can walk}: most of the tail reduction for a fraction of the variance cost.
-  \item Part of the ES hedge can be noise, but only in a thin-tail regime; with heavy tails ES is informative and the anchor only trades.
-  \item Next: replicate the published benchmark, then pre-register and re-run from \texttt{src/}.
+  \item Variance on the desk and ES in risk pick different hedges; the gap is measurable out of sample on both axes.
+  \item An L1 anchor to the variance hedge keeps most of the out-of-sample tail gain of pure ES for about a third of its variance cost (\nHoneHolds{}/4 cells, registered).
+  \item Part of what pure ES buys is overfitting; generic regularisation recovers the tail gain but not the variance. The anchor does both (\nHonebHolds{}/4 cells).
+  \item Next: the published benchmark's own setup, stochastic volatility, market data.
 \end{itemize}
 \vfill\centering\Large Thank you --- questions?
 \end{frame}
 
 % =============================================================================
 \appendix
-\begin{frame}{Backup: the exact-penalty threshold and skewness}
-\centering\restab{ka-cstar}\\[6pt]
-\begin{itemize}\raggedright\small
-  \item The median node-wise threshold $c^\ast$ rises with the tail: above roughly these values most nodes are pinned to the variance hedge, which is where each frontier flattens.
-  \item Kill criterion KA (local error close enough to elliptical that variance and ES must coincide) does not trigger on any generator.
-\end{itemize}
-\vfill\raggedright\expl
-\end{frame}
-
-\begin{frame}{Backup: design record and disclosure}
-\begin{itemize}
-  \item Train: 15{,}000 paths for the law, 4{,}000 mixed nodes (half under $P$, half martingale), 400 innovation nodes, 16-knot hinge basis; $\alpha=0.975$, so 10 innovation nodes in the per-node tail.
-  \item Anchor grid $c\in\{0.25,0.5,1,2,3\}$; $c=3$ pins every node to the variance hedge.
-  \item Estimated law in $S$ only: valid for i.i.d.\ log-return generators (V1, V2, V4).
-  \item Student-$t$ returns excluded on purpose: $\exp$ of a $t$ variable has no finite mean, so neither the variance hedge nor ES of a stock-hedged P\&L exists.
-  \item \textbf{Disclosure:} 19 specification rows in the exploration log at the time of the 24 Oct run (each may cover several configurations); 0 test-set evaluations, since no held-out test set is defined.\ \todo{recompute from notebooks/LOG.md at submission.}
+\begin{frame}{Backup: design record}
+\begin{itemize}\small
+  \item European call, $S_0=K=100$, $T=1$, $r=0.05$, $\mu=0.10$. V2: GBM $\sigma=0.20$, 12 dates. V4: Merton, $\sigma=0.15$, $\lambda=1$, $\mu_J=-0.08$, $\sigma_J=0.12$, 12 dates. V1 (control): GBM, 52 dates.
+  \item $\alpha=0.975$: about 375 of 15{,}000 training scenarios enter the ES at each date.
+  \item Seeds: training paths seed $s$; validation $s+5000$ (3 seeds for $\hat\gamma$, $\hat\lambda$); test $s+9000$ (10 seeds).
+  \item Rival grid $\lambda\in\{0,0.001,0.003,0.01,0.03,0.1,0.3,1\}$, log-spaced over its own range.
+  \item Registration, amendments and every specification tried: \texttt{research/hypotheses.md}, \texttt{notebooks/LOG.md}.
+  \item \textbf{Disclosure:} \nSpecsTotal{} specifications evaluated on the test set (\nSpecsHone{} for H1); \nTestEvals{} test-set evaluations.
 \end{itemize}
 \end{frame}
 
