@@ -16,10 +16,10 @@ the classical cases (research/validation-classical.md).
 | 8 | design and registration | 1.5 |
 | 9-11 | frontier (test), H1, money terms | 5 |
 | 12-13 | steelman H1b; what is and is not shown | 4 |
-| 14-15 | before the paper, take-aways | 2.5 |
+| 14-16 | before the paper, take-aways, future work (neural hedge on the anchored objective; no results) | 3.5 |
 | backup | design record, disclosure | questions |
 
-Total 23 min nominal: merge 11 into 10 if the rehearsal runs long.
+Total 24 min nominal: merge 11 into 10 and shorten 14 if the rehearsal runs long.
 
 Open before submission (27 Nov): title and abstract (abstract.md is TODO); co-authorship of
 J. P. Zubelli (charter §7 item 3); verify BCBS d457 and CCP margin premises (frame 2 is stamped

@@ -211,6 +211,17 @@ Rival: pure ES $+\ \lambda\sum_j \mathrm{rms}(X_j)\,|\psi_j|$ over the hinge (ki
   \item Part of what pure ES buys is overfitting; generic regularisation recovers the tail gain but not the variance. The anchor does both (\nHonebHolds{}/4 cells).
   \item Next: the published benchmark's own setup, stochastic volatility, market data.
 \end{itemize}
+\end{frame}
+
+\begin{frame}{Future work: a neural hedge on the same objective}  % 1 min. No results; nothing run for RiO.
+\begin{itemize}
+  \item Replace the basis expansion $\varphi_t = B(S_t)\psi$ by a network $\varphi_t = f_\vartheta(t, S_t, \dots)$, trained on the \textbf{same hybrid objective}: ES of the local loss plus an L1 anchor to the variance-optimal hedge,
+  \[ \min_\vartheta\ \ES_\alpha\bigl(L(\vartheta)\bigr) + \gamma\,\frac1N\sum_k \bigl|\Delta\tilde S_k\,\bigl(f_\vartheta(S_k) - \varphi^{\mathrm{var}}(S_k)\bigr)\bigr| . \]
+  \item Without linear coefficients the spectral form $W^\top(q-q^\star)$ has no direct analogue; the anchor is measured on the hedge P\&L over the scenarios instead.
+  \item What it would add: richer state (volatility, path), transaction costs, no basis to choose.
+  \item Same discipline: registered before the test set, a distribution over $\ge 10$ seeds, the basis-expansion hedge and the regularised ES as benchmarks.
+\end{itemize}
+\vfill\footnotesize In the spirit of deep hedging (Buehler, Gonon, Teichmann \& Wood, 2019, \textit{Quantitative Finance} 19(8)); here the network is trained on the anchored variance--ES objective.
 \vfill\centering\Large Thank you --- questions?
 \end{frame}
 
