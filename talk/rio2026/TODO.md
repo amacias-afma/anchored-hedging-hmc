@@ -39,3 +39,10 @@ Tags: U urgent / NU not urgent; I important / NI not important. Priority: U-I fi
 
 Appendix: H1 table, money terms, both validation tables, design record, before the paper.
 Decided (Lead, 8 Nov): (a) money terms as one line on the frontier frame, table in appendix; (b) design as a box on the frontier frame, record in appendix; (c) illustration agreed. Validation frame to appendix with a note on frame 6.
+
+## 2026-11-08 — Lead review of the frontier frame (7 points)
+V2/V4 never explained; grey area; λ undefined; H1 undefined; what is being solved; grey vs red line; the
+square. DONE: frontier split into (8) "How we measure it" with one annotated cell and plain-language
+axes, worlds, sides and H1; (9) the four settings, anchored only, panels titled in words with the H1
+verdict; (10) steelman with λ defined in words and formula, and dot/square explained. V2/V4 labels
+remain only in appendix tables (defined in the design record). Deck: 12 main frames.

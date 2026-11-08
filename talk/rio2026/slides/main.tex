@@ -118,30 +118,49 @@ The local hedging error (discounted):
 \end{frame}
 
 % =============================================================================
-\begin{frame}{The frontier, out of sample}  % 2.5 min
-\centering\resfig[width=0.97\linewidth]{frontier-test}\\[0pt]
+\begin{frame}{How we measure it: the frontier}  % 2 min
+\begin{columns}[T]
+\column{0.54\textwidth}
+\resfig[width=\linewidth]{frontier-read}
+\column{0.44\textwidth}\small
+\textbf{Test.} Fit each hedge on 15{,}000 simulated paths; measure it on 20{,}000 new ones (10 seeds). Two worlds:
+\begin{itemize}\footnotesize
+  \item \textbf{GBM, monthly}: no jumps, 12 rebalancing dates;
+  \item \textbf{Merton jumps, monthly}: fat left tail.
+\end{itemize}
+Each for the option \textbf{seller} and the \textbf{buyer}.\\[4pt]
+\textbf{Axes}, relative to pure ES and the variance hedge:
+\begin{itemize}\footnotesize
+  \item $R_{ES}$: share of pure ES's tail reduction the hedge keeps (1 = all of it);
+  \item $R_V$: share of pure ES's extra variance the hedge still pays (0 = none).
+\end{itemize}
+Moving $\gamma$ from 0 to $\infty$ walks from $(1,1)$ to $(0,0)$.\\[4pt]
+\textbf{H1} (registered): at $\hat\gamma$ the hedge lands in the shaded target.
+\end{columns}
+\end{frame}
+
+\begin{frame}{The frontier in all four settings}  % 1.5 min
+\centering\resfig[width=\linewidth]{frontier-test}\\[2pt]
 \raggedright\small
 \begin{columns}[T]
 \column{0.64\textwidth}
 \begin{itemize}
-  \item \textbf{H1 holds in \nHoneHolds{}/4 cells:} at $\hat\gamma$ the anchor keeps \nResLo--\nResHi{} of the tail gain of pure ES ($R_{ES}$) for \nRvLo--\nRvHi{} of its variance cost ($R_V$).
+  \item \textbf{H1 holds in \nHoneHolds{}/4:} at $\hat\gamma$ the anchor keeps \nResLo--\nResHi{} of the tail gain of pure ES for \nRvLo--\nRvHi{} of its variance cost.
   \item In money: under GBM pure ES gains only \nGbmGainLo--\nGbmGainHi\% of local ES. Merton, buyer: pure ES cuts local ES by \nVfourBuyerEsES\% for \nVfourBuyerEsVar\% more variance; the anchor by \nVfourBuyerAnES\% for \nVfourBuyerAnVar\%.
 \end{itemize}
 \column{0.34\textwidth}
 \begin{block}{Registered}\footnotesize
-$\hat\gamma$ frozen on validation paths; one test run, 10 seeds. \nSpecsTotal{} specifications evaluated on test, \nTestEvals{} test evaluations.
+$\hat\gamma$ frozen on validation paths before the test; one test run. \nSpecsTotal{} specifications evaluated on test, \nTestEvals{} test evaluations.
 \end{block}
 \end{columns}
 \end{frame}
 
 \begin{frame}{Steelman: is it the anchor, or any regularisation?}  % 2 min
-Rival: pure ES $+\ \lambda\sum_j \mathrm{rms}(X_j)\,|\psi_j|$ over the hinge (kink) coefficients, a total-variation penalty on the hedge slope that uses no variance information. Same LP class, same grid size, $\hat\lambda$ chosen on validation.\\[6pt]
-\centering\small\restab{h1b}\\[6pt]
+\small Pure ES overfits: only about 375 of 15{,}000 scenarios enter it. Any penalty might help. The rival penalises the \textbf{slope changes of the hedge} with weight $\lambda$, and uses no information from the variance hedge:
+\[ \min_\psi\ \ES_\alpha\bigl(L(\psi)\bigr) + \lambda \textstyle\sum_j \mathrm{rms}(X_j)\,|\psi_j| \quad(\text{same LP, same grid size}). \]
+\centering\resfig[width=\linewidth]{frontier-steelman}\\[2pt]
 \raggedright\small
-\begin{itemize}
-  \item \textbf{H1b} (anchor beats the rival on $R_{ES}-R_V$ in $\ge 9/10$ seeds) holds in \nHonebHolds{} of 4 cells; falsified on V2 buyer, where the two cannot be told apart.
-\end{itemize}
-\vfill\src{results/h1b\_evaluation.csv}
+\textbf{H1b} (registered): at their validation choices ($\hat\gamma$ dot, $\hat\lambda$ square) the anchor scores higher ($R_{ES} - R_V$) in $\ge 9/10$ seeds. Holds in \nHonebHolds{}/4; in GBM buyer the two cannot be told apart.
 \end{frame}
 
 \begin{frame}{What this does and does not show}  % 1.5 min
@@ -181,6 +200,11 @@ Rival: pure ES $+\ \lambda\sum_j \mathrm{rms}(X_j)\,|\psi_j|$ over the hinge (ki
 \vfill\src{results/h1\_evaluation.csv, results/h1\_s2\_control.csv}
 \end{frame}
 
+\begin{frame}{Appendix: steelman, cell by cell}
+\centering\small\restab{h1b}
+\vfill\raggedright\src{results/h1b\_evaluation.csv}
+\end{frame}
+
 \begin{frame}{Appendix: in money terms}
 \centering\small\restab{abs-change}
 \vfill\raggedright\src{results/h1\_frontier.csv}
@@ -200,7 +224,7 @@ Rival: pure ES $+\ \lambda\sum_j \mathrm{rms}(X_j)\,|\psi_j|$ over the hinge (ki
 
 \begin{frame}{Appendix: design record}
 \begin{itemize}\small
-  \item European call, $S_0=K=100$, $T=1$, $r=0.05$, $\mu=0.10$. V2: GBM $\sigma=0.20$, 12 dates. V4: Merton, $\sigma=0.15$, $\lambda=1$, $\mu_J=-0.08$, $\sigma_J=0.12$, 12 dates. V1 (control): GBM, 52 dates.
+  \item European call, $S_0=K=100$, $T=1$, $r=0.05$, $\mu=0.10$. In the tables V2 = GBM, monthly; V4 = Merton jumps, monthly. V2: GBM $\sigma=0.20$, 12 dates. V4: Merton, $\sigma=0.15$, $\lambda=1$, $\mu_J=-0.08$, $\sigma_J=0.12$, 12 dates. V1 (control): GBM, 52 dates.
   \item $R_{ES} = [\ES(\infty)-\ES(\gamma)]/[\ES(\infty)-\ES(0)]$ (tail gain kept); $R_V = [V(\gamma)-V(\infty)]/[V(0)-V(\infty)]$ (variance cost paid); local ES and variance averaged over dates, out of sample.
   \item H1: at $\hat\gamma$, median $R_{ES}\ge 0.5$, median $R_V\le 0.5$, ES$(\hat\gamma)<$ ES(variance) in $\ge 9/10$ seeds. Grid $\gamma\in\{0,0.01,0.03,0.1,0.2,0.3,0.5,1,\infty\}$.
   \item $\alpha=0.975$: about 375 of 15{,}000 training scenarios enter the ES at each date. Seeds: training $s$; validation $s+5000$ (3 seeds for $\hat\gamma$, $\hat\lambda$); test $s+9000$ (10 seeds).

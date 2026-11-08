@@ -171,35 +171,99 @@ tb = load(RES / "h1b_test_V*_s*.csv")
 ra = ratios(ta).groupby(["generator", "side", "gamma"])[["R_ES", "R_V"]].median().reset_index()
 rb = ratios(tb).groupby(["generator", "side", "gamma"])[["R_ES", "R_V"]].median().reset_index()
 lh = pd.read_csv(RES / "h1b_lambda_hat.csv")
-fig, axes = plt.subplots(1, 4, figsize=(10.0, 3.4), sharey=True)
-for ax, (gen, side) in zip(axes, CELLS):
-    ax.add_patch(plt.Rectangle((0, 0.5), 0.5, 1.2, color="0.92", zorder=0, lw=0))
+NAME = {"V2": "GBM, monthly", "V4": "Merton jumps, monthly"}
+XL, YL = "variance cost still paid  $R_V$", "tail gain kept  $R_{ES}$"
+
+
+def frame_ax(ax, xmax=1.12, ymin=-0.08, ymax=1.4):
+    ax.add_patch(plt.Rectangle((0, 0.5), 0.5, ymax - 0.5, color="0.92", zorder=0, lw=0))
     ax.plot([0, 1], [0, 1], ls="--", lw=0.8, color="0.6", zorder=1)
-    a = ra[(ra.generator == gen) & (ra.side == side) & np.isfinite(ra.gamma)].sort_values("gamma")
-    b = rb[(rb.generator == gen) & (rb.side == side) & np.isfinite(rb.gamma)].sort_values("gamma")
-    ax.plot(b.R_V, b.R_ES, "-", color=RIVAL, lw=1.2, marker="s", ms=2.5, label="regularised ES (TV)", zorder=2)
-    ax.plot(a.R_V, a.R_ES, "-", color=GREY, lw=1.4, marker="o", ms=3, label="anchored ES", zorder=3)
-    gh = h1[(h1.generator == gen) & (h1.side == side)].gamma_hat.iloc[0]
-    p = a[a.gamma == gh].iloc[0]
-    ax.plot(p.R_V, p.R_ES, "o", color=ACCENT, ms=7, zorder=4)
-    ax.annotate(rf"$\hat\gamma$={gh:g}", (p.R_V, p.R_ES), xytext=(0, 9), textcoords="offset points", ha="center",
-                color=ACCENT, fontsize=8)
-    lam = lh[(lh.generator == gen) & (lh.side == side)].gamma_hat.iloc[0]
-    q = b[b.gamma == lam].iloc[0]
-    ax.plot(q.R_V, q.R_ES, "s", color=RIVAL, ms=6, mfc="white", mew=1.5, zorder=4)
-    ax.set_title(f"{gen} {side}", fontsize=9)
-    ax.set_xlim(-0.03, 1.45)
-    ax.set_ylim(-0.45, 1.75)
     ax.axhline(0, color="0.8", lw=0.6, zorder=0)
-    ax.set_xlabel(r"variance cost $R_V$")
-axes[0].set_ylabel(r"tail gain kept $R_{ES}$")
-axes[0].legend(loc="upper left", fontsize=7, frameon=False)
-fig.text(0.995, 0.005, "test set, 10 seeds, medians; pure ES at (1, 1), variance hedge at (0, 0); "
-         "shaded: region required by H1; open square: rival at its validation-selected λ; "
-         "for larger λ the rival leaves the window (its hedge tends to a straight line)",
+    ax.set_xlim(-0.03, xmax)
+    ax.set_ylim(ymin, ymax)
+
+
+def anchored(gen, side):
+    return ra[(ra.generator == gen) & (ra.side == side) & np.isfinite(ra.gamma)].sort_values("gamma")
+
+
+def rival(gen, side):
+    return rb[(rb.generator == gen) & (rb.side == side) & np.isfinite(rb.gamma)].sort_values("gamma")
+
+
+def ghat(gen, side):
+    return h1[(h1.generator == gen) & (h1.side == side)].gamma_hat.iloc[0]
+
+
+# (a) one cell, annotated: how to read the frontier
+gen, side = "V4", "buyer"
+a = anchored(gen, side)
+fig, ax = plt.subplots(figsize=(5.6, 3.5))
+frame_ax(ax)
+ax.plot(a.R_V, a.R_ES, "-", color=GREY, lw=1.6, marker="o", ms=4, zorder=3)
+for g, x, y in zip(a.gamma, a.R_V, a.R_ES):
+    if g not in (0.0, ghat(gen, side)) and g in (0.03, 0.1, 0.5):
+        ax.annotate(rf"$\gamma$={g:g}", (x, y), xytext=(6, -10), textcoords="offset points", fontsize=7, color="0.35")
+p = a[a.gamma == ghat(gen, side)].iloc[0]
+ax.plot(p.R_V, p.R_ES, "o", color=ACCENT, ms=9, zorder=4)
+ax.annotate(rf"$\hat\gamma$={ghat(gen, side):g} (chosen on validation)", (p.R_V, p.R_ES), xytext=(10, -16),
+            textcoords="offset points", ha="left", color=ACCENT, fontsize=8)
+ax.annotate("pure ES ($\\gamma=0$)", (1, 1), xytext=(1.0, 1.22), ha="center", fontsize=8,
+            arrowprops=dict(arrowstyle="->", color="0.4", lw=0.8))
+ax.annotate("variance hedge ($\\gamma\\to\\infty$)", (0, 0), xytext=(0.18, -0.03), fontsize=8, va="center",
+            arrowprops=dict(arrowstyle="->", color="0.4", lw=0.8))
+ax.text(0.02, 1.33, "target (H1): keep at least half of the tail gain\nfor at most half of the variance cost",
+        fontsize=7.5, va="top", color="0.25")
+ax.text(0.62, 0.42, "diagonal: gain and cost\nshrink in the same proportion", fontsize=7, color="0.5", rotation=0)
+ax.set_xlabel(XL)
+ax.set_ylabel(YL)
+ax.set_title(f"{NAME[gen]}, {side}", fontsize=9)
+fig.tight_layout()
+fig.savefig(FIG / "frontier-read.pdf")
+plt.close(fig)
+
+# (b) four cells, anchored only
+fig, axes = plt.subplots(1, 4, figsize=(10.0, 3.0), sharey=True)
+for ax, (gen, side) in zip(axes, CELLS):
+    frame_ax(ax)
+    a = anchored(gen, side)
+    ax.plot(a.R_V, a.R_ES, "-", color=GREY, lw=1.4, marker="o", ms=3, zorder=3)
+    p = a[a.gamma == ghat(gen, side)].iloc[0]
+    ax.plot(p.R_V, p.R_ES, "o", color=ACCENT, ms=7, zorder=4)
+    ax.annotate(rf"$\hat\gamma$={ghat(gen, side):g}", (p.R_V, p.R_ES), xytext=(0, 9), textcoords="offset points",
+                ha="center", color=ACCENT, fontsize=8)
+    ok = h1[(h1.generator == gen) & (h1.side == side)].verdict.iloc[0] == "H1 holds"
+    ax.set_title(f"{NAME[gen]}\n{side}: H1 {'holds' if ok else 'fails'}", fontsize=8.5)
+    ax.set_xlabel(XL, fontsize=8)
+axes[0].set_ylabel(YL)
+fig.text(0.995, 0.005, "test set, 10 seeds, medians; pure ES at (1, 1), variance hedge at (0, 0); shaded: H1 target",
          ha="right", va="bottom", fontsize=6.5, color="0.4")
 fig.tight_layout(rect=(0, 0.04, 1, 1))
 fig.savefig(FIG / "frontier-test.pdf")
+plt.close(fig)
+
+# (c) steelman: anchored vs regularised ES
+fig, axes = plt.subplots(1, 4, figsize=(10.0, 3.0), sharey=True)
+for ax, (gen, side) in zip(axes, CELLS):
+    frame_ax(ax, xmax=1.45, ymin=-0.45, ymax=1.75)
+    a, b = anchored(gen, side), rival(gen, side)
+    ax.plot(b.R_V, b.R_ES, "-", color=RIVAL, lw=1.2, marker="s", ms=2.5, label="ES + slope penalty ($\\lambda$)", zorder=2)
+    ax.plot(a.R_V, a.R_ES, "-", color=GREY, lw=1.4, marker="o", ms=3, label="ES + anchor ($\\gamma$)", zorder=3)
+    p = a[a.gamma == ghat(gen, side)].iloc[0]
+    ax.plot(p.R_V, p.R_ES, "o", color=ACCENT, ms=7, zorder=4, label="$\\hat\\gamma$ (chosen on validation)")
+    lam = lh[(lh.generator == gen) & (lh.side == side)].gamma_hat.iloc[0]
+    q = b[b.gamma == lam].iloc[0]
+    ax.plot(q.R_V, q.R_ES, "s", color=RIVAL, ms=6, mfc="white", mew=1.5, zorder=4,
+            label="$\\hat\\lambda$ (chosen on validation)")
+    wins = h1b[(h1b.generator == gen) & (h1b.side == side)].verdict.iloc[0] == "H1b holds"
+    ax.set_title(f"{NAME[gen]}\n{side}: anchor {'better' if wins else 'not better'}", fontsize=8.5)
+    ax.set_xlabel(XL, fontsize=8)
+axes[0].set_ylabel(YL)
+axes[0].legend(loc="lower left", fontsize=6.3, frameon=True, framealpha=0.9)
+fig.text(0.995, 0.005, "test set, 10 seeds, medians; for larger λ the rival leaves the window (its hedge tends to a straight line)",
+         ha="right", va="bottom", fontsize=6.5, color="0.4")
+fig.tight_layout(rect=(0, 0.04, 1, 1))
+fig.savefig(FIG / "frontier-steelman.pdf")
 plt.close(fig)
 
 # ------------------------------------------------------------------ number macros
