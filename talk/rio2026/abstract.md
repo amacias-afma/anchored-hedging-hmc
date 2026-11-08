@@ -2,14 +2,14 @@
 
 - **Conference:** Research in Options (RiO) 2026, Rio de Janeiro, 2–6 December 2026.
 - **Submission:** rolling; deadline 27 November 2026; slots may fill earlier.
-- **Presenting author:** Álvaro F. Macías Araya. Not a student presenter.
+- **Presenting author:** Álvaro F. Macías Araya. Not a student presenter. Registered as a USM academic (Lead, 2026-11-08); affiliations AFMA Ingeniería SpA and Universidad Técnica Federico Santa María.
 - **Co-author:** Jorge P. Zubelli — **PENDING the Lead's decision** (`charter/00-charter.md` §7 item 3).
 
 ---
 
 ## Title
 
-**TODO — to be supplied by the author.** Not drafted here.
+**Two Risk Measures, One Linear Program: Anchored Hedging for Monte Carlo Option Pricing** (Lead, 2026-11-08)
 
 ## Abstract
 

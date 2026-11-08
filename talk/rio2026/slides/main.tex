@@ -35,12 +35,13 @@
 \newcommand{\ES}{\mathrm{ES}}
 \newcommand{\E}{\mathbb{E}}
 
-\title{Desk variance, risk shortfall}
-\subtitle{Anchoring the tail hedge to the variance hedge in Hedged Monte Carlo}
+\title{Two Risk Measures, One Linear Program}
+\subtitle{Anchored Hedging for Monte Carlo Option Pricing}
 \author{\'Alvaro F.\ Mac\'ias Araya \and Jorge P.\ Zubelli}
-\institute{AFMA Ingenier\'ia SpA\\[3pt]Research in Options 2026, Rio de Janeiro}
+\institute{AFMA Ingenier\'ia SpA \quad$\cdot$\quad Universidad T\'ecnica Federico Santa Mar\'ia\\[3pt]Research in Options 2026, Rio de Janeiro}
 \date{December 2026}
-% TODO(Lead): co-authorship of J. P. Zubelli (charter §7 item 3) and the final title.
+% Title = abstract title (Lead, 2026-11-08); subtitle provisional (TODO #8). USM affiliation: Lead decision 2026-11-08 (registered as USM academic).
+% TODO(Lead): co-authorship of J. P. Zubelli (charter §7 item 3); exact USM affiliation string as registered.
 
 \begin{document}
 
@@ -56,7 +57,7 @@
   \item Each criterion leaves an exposure in the other that it never reports.
 \end{itemize}
 \vfill
-{\footnotesize\unverified{Basel trading-book move to ES at 97.5\% (BCBS d457) and tail-based CCP margin models: motivation only, primary sources not yet read.}}
+{\footnotesize Basel Framework, MAR33.3: ``a bank must use a 97.5th percentile, one-tailed confidence level'' for ES (base horizon 10 days, MAR33.4). Here $\alpha = 97.5\%$ is applied to the one-period hedging error, not to a 10-day portfolio P\&L.}
 \end{frame}
 
 \begin{frame}{The question}  % 1.5 min
