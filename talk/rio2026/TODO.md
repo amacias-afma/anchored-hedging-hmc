@@ -20,3 +20,22 @@ Tags: U urgent / NU not urgent; I important / NI not important. Priority: U-I fi
 | 13 | Remove "Before the paper" | NU-NI | | Honest limits already on "What this does and does not show" |
 | 14 | Remove backup or move to appendix | NU-NI | | Agreed: appendix after "Thank you"; same for every slide removed in #5 |
 | 15 | Merge conclusions and future work; less on future work | NU-I | | |
+
+## Proposed 20-min structure (under discussion, 2026-11-08)
+
+| # | Slide | min | Note |
+|---|---|---|---|
+| 1 | Title | — | |
+| 2 | Why this work: an explanatory floor before anything more complex | 1.5 | new (#9) |
+| 3 | Two criteria, one book | 1.5 | |
+| 4 | The question + figure of the problem, no instrument | 1.5 | #10 (agreed: illustrative, training paths), #11 |
+| 5 | HMC in one slide: −C_t + φ_t S_t → −C_{t+1} + φ_t S_{t+1}, local error, price condition | 2 | #12 |
+| 6 | Variance and ES on the same data + one-line note that both are validated (details in appendix) | 1.5 | Lead: validation slide to appendix |
+| 7 | The anchor: identity → excess variance → L1 → still an LP | 2.5 | #4 |
+| 8 | Frontier out of sample + H1 verdict | 2.5 | open: money-terms line, design box |
+| 9 | Steelman H1b | 2 | |
+| 10 | What it does and does not show | 1.5 | |
+| 11 | Conclusions + future work (network inherits the interpretable objective) | 1.5 | #15 |
+
+Appendix: H1 table, money terms, both validation tables, design record, before the paper.
+Open: (a) money terms in the body or appendix; (b) design as its own slide or a box on #8.
