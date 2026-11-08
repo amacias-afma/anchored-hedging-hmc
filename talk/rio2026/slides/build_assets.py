@@ -170,6 +170,22 @@ lines.append(r"\bottomrule\end{tabular}")
 for gen, tag in (("V2", "Gbm"), ("V4", "Mer")):
     mac(f"nPremium{tag}", f"{fr[(fr.generator == gen)].set_index('gamma').loc[np.inf, 'price_median'].iloc[0]:.1f}")
 
+# prices: one variance price, ES price per side (test medians); motivation only (charter §1)
+lines = [r"\begin{tabular}{lccc}\toprule",
+         r"world & variance price (both sides) & ES price, seller & ES price, buyer \\ \midrule"]
+for gen in ("V2", "V4"):
+    x = fr[fr.generator == gen]
+    pv = x[x.gamma == np.inf].price_median.iloc[0]
+    ps = x[(x.gamma == 0.0) & (x.side == "seller")].price_median.iloc[0]
+    pb = x[(x.gamma == 0.0) & (x.side == "buyer")].price_median.iloc[0]
+    lines.append(f"{NAMEW[gen]} & {pv:.2f} & {ps:.2f} & {pb:.2f} \\\\")
+    tag = "Gbm" if gen == "V2" else "Mer"
+    mac(f"nPrice{tag}Var", f"{pv:.2f}")
+    mac(f"nPrice{tag}Sel", f"{ps:.2f}")
+    mac(f"nPrice{tag}Buy", f"{pb:.2f}")
+lines.append(r"\bottomrule\end{tabular}")
+(TAB / "prices.tex").write_text("\n".join(lines) + "\n")
+
 # mid-life slope (flattening): pure ES vs variance, V4
 for side, tag in (("seller", "Seller"), ("buyer", "Buyer")):
     y = fr[(fr.generator == "V4") & (fr.side == side)].set_index("gamma")

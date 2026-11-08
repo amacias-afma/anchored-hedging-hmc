@@ -83,6 +83,32 @@ How much of that extra variance buys tail protection out of sample, and how much
 \end{block}
 \end{frame}
 
+\begin{frame}{Desk and risk value the same option differently}  % 1.5 min. Price = illustration, not a finding (charter §1).
+\begin{columns}[T]
+\column{0.5\textwidth}\small
+\textbf{The desk minimises variance}
+\begin{itemize}\footnotesize
+  \item a stable P\&L, rebalancing absorbs day-to-day moves;
+  \item one price for buyer and seller, easy to explain;
+  \item but gains and losses weigh the same: the tail is not looked at.
+\end{itemize}
+\column{0.5\textwidth}\small
+\textbf{Risk minimises ES}
+\begin{itemize}\footnotesize
+  \item capital is charged on ES at 97.5\% (MAR33);
+  \item looks at the worst losses, not at volatility;
+  \item the desk pays: more P\&L variance, another hedge, another price.
+\end{itemize}
+\end{columns}
+\vspace{6pt}
+\centering\small\restab{prices}\\[3pt]
+\raggedright\small
+\begin{itemize}
+  \item \textbf{With jumps, risk loads the tail into the price:} the seller, exposed to the crash, asks more (\nPriceMerSel{} vs \nPriceMerVar); the buyer bids less (\nPriceMerBuy). Under GBM the three prices nearly coincide.
+  \item \textbf{Where the loading comes from} (exact, same price condition): $C^{ES}_t - C^{\mathrm{var}}_t = e^{-r\Delta t}\E[C^{ES}_{t+1} - C^{\mathrm{var}}_{t+1}] - (\varphi^{ES} - \varphi^{\mathrm{var}})\,\E[\Delta\tilde S]$. The price moves only through the hedge gap times the expected stock gain: with drift $= r$ all prices coincide, and the bid/ask band is not a property of ES as such.
+\end{itemize}
+\end{frame}
+
 % =============================================================================
 \begin{frame}{Hedged Monte Carlo in one slide}  % 2 min
 \begin{columns}[T]
