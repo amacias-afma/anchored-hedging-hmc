@@ -46,3 +46,4 @@ square. DONE: frontier split into (8) "How we measure it" with one annotated cel
 axes, worlds, sides and H1; (9) the four settings, anchored only, panels titled in words with the H1
 verdict; (10) steelman with λ defined in words and formula, and dot/square explained. V2/V4 labels
 remain only in appendix tables (defined in the design record). Deck: 12 main frames.
+- 2026-11-08 (Lead): "The question" rebuilt on results: comparison table ES hedge vs variance hedge (initial hedge, local and terminal ES and std, four settings; tables/practice.tex from results/h1_frontier.csv). Illustration moved to the appendix.

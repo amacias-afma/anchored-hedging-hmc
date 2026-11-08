@@ -69,13 +69,18 @@
 {\footnotesize Basel Framework, MAR33.3: ``a bank must use a 97.5th percentile, one-tailed confidence level'' for ES (base horizon 10 days, MAR33.4). Here $\alpha = 97.5\%$ is applied to the one-period hedging error, not to a 10-day portfolio P\&L.}
 \end{frame}
 
-\begin{frame}{The question}  % 1.5 min
-\centering\resfig[width=0.86\linewidth]{illustration-problem}\\[2pt]
-\raggedright\small
-\begin{itemize}
-  \item Fitted to the tail, the hedge trims the loss tail (ES \nIllEsVar{} $\to$ \nIllEsEs) and widens the distribution (std \nIllSdVar{} $\to$ \nIllSdEs).
-  \item \textbf{How much of that extra variance buys tail protection out of sample, and how much is the tail objective fitting noise?} At $\alpha = 97.5\%$ only the scenarios beyond the VaR enter the objective (Pochart \& Bouchaud, 2004, read the ES hedge as the economics of extreme losses).
+\begin{frame}{The question: what each criterion costs the other}  % 2 min
+\small Same at-the-money call, hedged by the risk criterion (ES) instead of the desk criterion (variance): change in each measure, ES hedge vs variance hedge.\\[4pt]
+\centering\restab{practice}\\[2pt]
+{\scriptsize\color{black!55}results/h1\_frontier.csv: test paths, 10 seeds, medians; $\alpha = 97.5\%$}\\[2pt]
+\raggedright
+\begin{itemize}\small
+  \item Risk wins the tail, the desk pays in variance: with jumps, the buyer's terminal ES falls \nPracTermEs\% while its std rises \nPracTermStd\%. Under GBM the local tail gain is only \nGbmGainLo--\nGbmGainHi\% and the variance cost stays.
+  \item With jumps the two criteria even disagree on the initial hedge, in opposite directions for seller and buyer.
 \end{itemize}
+\begin{block}{}\centering\normalsize\bfseries
+How much of that extra variance buys tail protection out of sample, and how much is the tail objective fitting noise?
+\end{block}
 \end{frame}
 
 % =============================================================================
@@ -194,6 +199,11 @@ $\hat\gamma$ frozen on validation paths before the test; one test run. \nSpecsTo
 
 % =============================================================================
 \appendix
+\begin{frame}{Appendix: one hedging date, both distributions}
+\centering\resfig[width=0.9\linewidth]{illustration-problem}\\[4pt]
+\raggedright\small Fitted to the tail, the hedge trims the loss tail (ES \nIllEsVar{} $\to$ \nIllEsEs) and widens the distribution (std \nIllSdVar{} $\to$ \nIllSdEs). Illustration, not a result. At $\alpha = 97.5\%$ only the scenarios beyond the VaR enter the objective; Pochart \& Bouchaud (2004) read the ES hedge as the economics of extreme losses.
+\end{frame}
+
 \begin{frame}{Appendix: H1, cell by cell}
 \centering\small\restab{h1}\\[8pt]
 \raggedright\small Sign test against the variance hedge: $p=\nSignP$ in every cell. Control V1 (weekly GBM) separates less than V2: \nSepOneSeller\% vs \nSepTwoSeller\% (seller), \nSepOneBuyer\% vs \nSepTwoBuyer\% (buyer, narrowly).
