@@ -69,6 +69,7 @@ s12 = v1[v1.n == 12].groupby("seed").oos_std.median()
 s52 = v1[v1.n == 52].groupby("seed").oos_std.median()
 mac("nStdRatioRebal", f2(np.median(s12 / s52)))
 mac("nStdRatioTheory", f2(np.sqrt(52 / 12)))
+mac("nPriceErrMax", f"{g1.price_err_pct.abs().max():.2f}")
 
 # ------------------------------------------------------------------ validation, case 2
 e24 = pd.read_csv(NB / "scratch_pathwise_es_V24.csv")
@@ -82,6 +83,8 @@ for gen, side in CELLS:
                  f"{x.t_mean_es.median():.2f} & {(x.local_es_ratio_mean < 1).sum()}/{len(x)} \\\\")
 lines.append(r"\bottomrule\end{tabular}")
 (TAB / "gate-es.tex").write_text("\n".join(lines) + "\n")
+mac("nEsSeedsMin", str(int(min((e24[(e24.generator == g) & (e24.side == sd)].local_es_ratio_mean < 1).sum()
+                                 for g, sd in CELLS))))
 for side, tag in (("seller", "Seller"), ("buyer", "Buyer")):
     a = e24[(e24.generator == "V2") & (e24.side == side)].hedge_mid_gap_rms.median()
     b = e1[e1.side == side].hedge_mid_gap_rms.median()
@@ -133,6 +136,12 @@ for gen, side in CELLS:
                  f"{pct(rel(0.0, 'local_var_mean'), 0)} & {pct(rel(gh, 'local_var_mean'), 0)} \\\\")
 lines.append(r"\bottomrule\end{tabular}")
 (TAB / "abs-change.tex").write_text("\n".join(lines) + "\n")
+gg = []
+for sd in ("seller", "buyer"):
+    y = fr[(fr.generator == "V2") & (fr.side == sd)].set_index("gamma")
+    gg.append(-100 * (y.loc[0.0, "local_es_mean_median"] / y.loc[np.inf, "local_es_mean_median"] - 1))
+mac("nGbmGainLo", f"{min(gg):.1f}")
+mac("nGbmGainHi", f"{max(gg):.1f}")
 x = fr[(fr.generator == "V4") & (fr.side == "buyer")].set_index("gamma")
 gh = h1[(h1.generator == "V4") & (h1.side == "buyer")].gamma_hat.iloc[0]
 b = x.loc[np.inf]
@@ -197,3 +206,45 @@ plt.close(fig)
 (HERE / "numbers.tex").write_text("".join(f"\\newcommand{{\\{k}}}{{{v}}}\n" for k, v in macros.items()))
 print(f"wrote {len(macros)} macros, tables {sorted(p.name for p in TAB.glob('*.tex'))}, figures "
       f"{sorted(p.name for p in FIG.glob('*.pdf'))}")
+
+# ------------------------------------------------------------------ illustration for "The question"
+ill = HERE / "data" / "illustration_problem.csv"
+if ill.exists():
+    sys.path.insert(0, str(ROOT / "src"))
+    from anchored_hedging.pathwise import es_sorted
+    d = pd.read_csv(ill)
+    fig, (a1, a2) = plt.subplots(1, 2, figsize=(7.4, 2.5), gridspec_kw={"width_ratios": [1.15, 1]})
+    bins = np.linspace(d.min().min(), d.max().max(), 120)
+    for col, lab, colr in (("loss_variance_hedge", "variance hedge", GREY), ("loss_es_hedge", "ES hedge", ACCENT)):
+        x = d[col].values
+        es, sd = es_sorted(x, 0.975), x.std()
+        a1.hist(x, bins=bins, histtype="step", lw=1.3, color=colr, label=f"{lab}: std {sd:.2f}")
+        xs = np.sort(x)
+        exc = 1.0 - np.arange(1, xs.size + 1) / xs.size
+        keep = exc > 0
+        a2.plot(xs[keep], exc[keep], color=colr, lw=1.5, label=f"{lab}: ES {es:.2f}")
+        a2.axvline(es, color=colr, ls="--", lw=0.9)
+    a1.set_yscale("log")
+    a1.set_title("whole distribution: the ES hedge is wider", fontsize=8.5)
+    a1.set_xlabel("one-period hedging loss")
+    a1.set_ylabel("paths (log)")
+    a1.legend(frameon=False, fontsize=7, loc="upper left")
+    a2.set_yscale("log")
+    a2.set_xlim(np.quantile(d.values, 0.9), d.max().max() + 0.05)
+    a2.set_ylim(1.0 / len(d), 0.1)
+    a2.set_title("loss tail: lower ES for the ES hedge", fontsize=8.5)
+    a2.set_xlabel("one-period hedging loss")
+    a2.set_ylabel("P(loss > x)")
+    a2.axhline(0.025, color="0.6", lw=0.7, ls=":")
+    a2.legend(frameon=False, fontsize=7, loc="upper right")
+    fig.text(0.995, 0.005, "illustration (not a result): Merton jumps, buyer, mid-life date; training seed 0, separate "
+             "illustration paths; dashed: ES at 97.5%; dotted: 2.5% exceedance", ha="right", va="bottom",
+             fontsize=6, color="0.45")
+    fig.tight_layout(rect=(0, 0.05, 1, 1))
+    fig.savefig(FIG / "illustration-problem.pdf")
+    plt.close(fig)
+    mac("nIllEsVar", f2(es_sorted(d.loss_variance_hedge.values, 0.975)))
+    mac("nIllEsEs", f2(es_sorted(d.loss_es_hedge.values, 0.975)))
+    mac("nIllSdVar", f2(d.loss_variance_hedge.std()))
+    mac("nIllSdEs", f2(d.loss_es_hedge.std()))
+    (HERE / "numbers.tex").write_text("".join(f"\\newcommand{{\\{k}}}{{{v}}}\n" for k, v in macros.items()))

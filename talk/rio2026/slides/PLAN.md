@@ -8,18 +8,23 @@ results H1 and H1b (research/hypotheses.md, research/results-h1.md). The 24 Oct 
 is superseded and no longer read. Every number comes from results/ or from the validation CSVs of
 the classical cases (research/validation-classical.md).
 
-| Frames | Block | min |
-|---|---|---|
-| 1-3 | title, two criteria, the question | 3 |
-| 4-5 | path-wise HMC, three problems (variance, ES, anchored ES) | 4.5 |
-| 6-7 | gates: variance vs exact LRM; ES achieves its objective | 2.5 |
-| 8 | design and registration | 1.5 |
-| 9-11 | frontier (test), H1, money terms | 5 |
-| 12-13 | steelman H1b; what is and is not shown | 4 |
-| 14-16 | before the paper, take-aways, future work (neural hedge on the anchored objective; no results) | 3.5 |
-| backup | design record, disclosure | questions |
+Structure agreed with the Lead on 8 Nov (TODO.md): 11 frames, about 20 min; removed frames kept in
+the appendix until the Lead decides.
 
-Total 24 min nominal: merge 11 into 10 and shorten 14 if the rehearsal runs long.
+| Frame | Content | min |
+|---|---|---|
+| 1 | title | — |
+| 2 | why revisit this: an explanatory floor (Lead to revise wording) | 1.5 |
+| 3 | two criteria, one book (Basel MAR33.3) | 1.5 |
+| 4 | the question + illustration (make_illustration.py; not a result) | 1.5 |
+| 5 | Hedged Monte Carlo in one slide | 2 |
+| 6 | variance and ES on the same data + validation note | 1.5 |
+| 7 | the anchor | 2.5 |
+| 8 | frontier out of sample, H1, money line, "Registered" box | 2.5 |
+| 9 | steelman H1b | 2 |
+| 10 | what this does and does not show | 1.5 |
+| 11 | conclusions (+ next: neural hedge inheriting the objective) | 1.5 |
+| A1-A6 | H1 table, money terms, two validation tables, design record, before the paper | — |
 
 Open before submission (27 Nov): title and abstract (abstract.md is TODO); co-authorship of
 J. P. Zubelli (charter §7 item 3); verify BCBS d457 and CCP margin premises (frame 2 is stamped
