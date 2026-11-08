@@ -149,24 +149,26 @@ mac("nVfourBuyerEsES", f"{-100 * (x.loc[0.0, 'local_es_mean_median'] / b.local_e
 mac("nVfourBuyerEsVar", f"{100 * (x.loc[0.0, 'local_var_mean_median'] / b.local_var_mean_median - 1):.0f}")
 mac("nVfourBuyerAnES", f"{-100 * (x.loc[gh, 'local_es_mean_median'] / b.local_es_mean_median - 1):.0f}")
 mac("nVfourBuyerAnVar", f"{100 * (x.loc[gh, 'local_var_mean_median'] / b.local_var_mean_median - 1):.0f}")
-# practical impact: ES hedge (gamma = 0) vs variance hedge (gamma = inf), test medians
-NAMEW = {"V2": "GBM, monthly", "V4": "Merton jumps, monthly"}
-lines = [r"\begin{tabular}{llcrrrr}\toprule",
-         r" & & initial hedge $\varphi_0$ & \multicolumn{2}{c}{each rebalancing (local)} & \multicolumn{2}{c}{at maturity (terminal P\&L)} \\",
-         r"\cmidrule(lr){4-5}\cmidrule(lr){6-7}",
-         r"world & side & variance $\to$ ES & ES & std & ES & std \\ \midrule"]
+# practical impact: ES hedge (gamma = 0) vs variance hedge (gamma = inf), test medians, absolute values
+NAMEW = {"V2": "GBM", "V4": "Merton jumps"}
+lines = [r"\begin{tabular}{ll cc cc cc}\toprule",
+         r" & & \multicolumn{2}{c}{initial hedge (shares)} & \multicolumn{2}{c}{P\&L std at maturity} & \multicolumn{2}{c}{P\&L ES 97.5\% at maturity} \\",
+         r"\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}",
+         r"world & side & variance & ES & variance & ES & variance & ES \\ \midrule"]
 for gen, side in [("V2", "seller"), ("V2", "buyer"), ("V4", "seller"), ("V4", "buyer")]:
     x = fr[(fr.generator == gen) & (fr.side == side)].set_index("gamma")
     v, e = x.loc[np.inf], x.loc[0.0]
-    d = lambda c: 100 * (e[c + "_median"] / v[c + "_median"] - 1)
-    dstd = 100 * (np.sqrt(e.local_var_mean_median / v.local_var_mean_median) - 1)
-    lines.append(f"{NAMEW[gen]} & {side} & {v.hedge0_median:.3f} $\\to$ {e.hedge0_median:.3f} & "
-                 f"{pct(d('local_es_mean'), 0)}\\% & {pct(dstd, 0)}\\% & {pct(d('term_es'), 0)}\\% & {pct(d('term_std'), 0)}\\% \\\\")
-    if gen == "V4" and side == "buyer":
-        mac("nPracTermEs", f"{-d('term_es'):.0f}")
-        mac("nPracTermStd", f"{d('term_std'):.0f}")
+    if gen == "V4" and side == "seller":
+        lines.append(r"\addlinespace")
+    lines.append(f"{NAMEW[gen]} & {side} & {v.hedge0_median:.2f} & {e.hedge0_median:.2f} & {v.term_std_median:.2f} & "
+                 f"{e.term_std_median:.2f} & {v.term_es_median:.2f} & {e.term_es_median:.2f} \\\\")
+    tag = ("Gbm" if gen == "V2" else "Mer") + ("Sel" if side == "seller" else "Buy")
+    mac(f"nPrac{tag}EsChg", f"{100 * (e.term_es_median / v.term_es_median - 1):+.0f}".replace("-", "$-$"))
+    mac(f"nPrac{tag}StdChg", f"{100 * (e.term_std_median / v.term_std_median - 1):+.0f}")
 lines.append(r"\bottomrule\end{tabular}")
-(TAB / "practice.tex").write_text("\n".join(lines).replace("& -", "& $-$") + "\n")
+(TAB / "practice.tex").write_text("\n".join(lines) + "\n")
+for gen, tag in (("V2", "Gbm"), ("V4", "Mer")):
+    mac(f"nPremium{tag}", f"{fr[(fr.generator == gen)].set_index('gamma').loc[np.inf, 'price_median'].iloc[0]:.1f}")
 
 # mid-life slope (flattening): pure ES vs variance, V4
 for side, tag in (("seller", "Seller"), ("buyer", "Buyer")):

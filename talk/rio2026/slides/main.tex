@@ -69,17 +69,17 @@
 {\footnotesize Basel Framework, MAR33.3: ``a bank must use a 97.5th percentile, one-tailed confidence level'' for ES (base horizon 10 days, MAR33.4). Here $\alpha = 97.5\%$ is applied to the one-period hedging error, not to a 10-day portfolio P\&L.}
 \end{frame}
 
-\begin{frame}{The question: what each criterion costs the other}  % 2 min
-\small Same at-the-money call, hedged by the risk criterion (ES) instead of the desk criterion (variance): change in each measure, ES hedge vs variance hedge.\\[4pt]
-\centering\restab{practice}\\[2pt]
-{\scriptsize\color{black!55}results/h1\_frontier.csv: test paths, 10 seeds, medians; $\alpha = 97.5\%$}\\[2pt]
+\begin{frame}{An example: one call, two hedges}  % 2 min
+\footnotesize\textbf{The option:} European call, strike 100, stock at 100, 1 year; $r=5\%$, drift $10\%$; hedged monthly. \textbf{GBM}: $\sigma=20\%$ (premium $\approx$ \nPremiumGbm). \textbf{Merton jumps}: $\sigma=15\%$ + one jump a year on average, mean $-8\%$, sd $12\%$ (premium $\approx$ \nPremiumMer). Hedged to minimise the \textbf{variance} (desk) or the \textbf{ES} (risk); P\&L per option at maturity:\\[3pt]
+\centering\restab{practice}\\[1pt]
+{\scriptsize\color{black!55}ES 97.5\% = average loss in the worst 2.5\% of paths. results/h1\_frontier.csv: test paths, 10 seeds, medians.}\\[1pt]
 \raggedright
 \begin{itemize}\small
-  \item Risk wins the tail, the desk pays in variance: with jumps, the buyer's terminal ES falls \nPracTermEs\% while its std rises \nPracTermStd\%. Under GBM the local tail gain is only \nGbmGainLo--\nGbmGainHi\% and the variance cost stays.
-  \item With jumps the two criteria even disagree on the initial hedge, in opposite directions for seller and buyer.
+  \item \textbf{GBM: similar tail risk.} Same initial hedge; ES \nPracGbmSelEsChg\% / \nPracGbmBuyEsChg\% (seller / buyer). The ES hedge only adds variance: std \nPracGbmSelStdChg\% / \nPracGbmBuyStdChg\%.
+  \item \textbf{Merton: different tail risk.} Different hedge from day one, in opposite directions; ES \nPracMerSelEsChg\% / \nPracMerBuyEsChg\%, for std \nPracMerSelStdChg\% / \nPracMerBuyStdChg\%.
 \end{itemize}
 \begin{block}{}\centering\normalsize\bfseries
-How much of that extra variance buys tail protection out of sample, and how much is the tail objective fitting noise?
+How much of that extra variance buys tail protection out of sample, and how much is noise?
 \end{block}
 \end{frame}
 
