@@ -167,6 +167,14 @@ for gen, side in [("V2", "seller"), ("V2", "buyer"), ("V4", "seller"), ("V4", "b
     mac(f"nPrac{tag}StdChg", f"{100 * (e.term_std_median / v.term_std_median - 1):+.0f}")
 lines.append(r"\bottomrule\end{tabular}")
 (TAB / "practice.tex").write_text("\n".join(lines) + "\n")
+# Merton-only version for the main frame (header = first 4 lines, then the two Merton rows)
+mer = [l for l in lines[4:] if l.startswith("Merton")]
+(TAB / "practice-mer.tex").write_text("\n".join(lines[:4] + mer + [r"\bottomrule\end{tabular}"]) + "\n")
+gbm_es = []
+for side in ("seller", "buyer"):
+    x = fr[(fr.generator == "V2") & (fr.side == side)].set_index("gamma")
+    gbm_es.append(abs(100 * (x.loc[0.0, "term_es_median"] / x.loc[np.inf, "term_es_median"] - 1)))
+mac("nGbmTermEsMax", f"{max(gbm_es):.1f}")
 for gen, tag in (("V2", "Gbm"), ("V4", "Mer")):
     mac(f"nPremium{tag}", f"{fr[(fr.generator == gen)].set_index('gamma').loc[np.inf, 'price_median'].iloc[0]:.1f}")
 
@@ -185,6 +193,8 @@ for gen in ("V2", "V4"):
     mac(f"nPrice{tag}Buy", f"{pb:.2f}")
 lines.append(r"\bottomrule\end{tabular}")
 (TAB / "prices.tex").write_text("\n".join(lines) + "\n")
+(TAB / "prices-mer.tex").write_text("\n".join(lines[:2] + [l for l in lines[2:] if l.startswith("Merton")]
+                                               + [r"\bottomrule\end{tabular}"]) + "\n")
 
 # one hedge for both: variance / pure ES / anchor at gamma_hat, terminal P&L, test medians (Merton)
 lines = [r"\begin{tabular}{ll ccc}\toprule",

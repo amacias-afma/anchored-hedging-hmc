@@ -84,13 +84,14 @@
 \end{frame}
 
 \begin{frame}{An example: one call, two hedges}  % 2 min
-\footnotesize\textbf{The option:} European call, strike 100, stock at 100, 1 year; $r=5\%$, drift $10\%$; hedged monthly. \textbf{GBM}: $\sigma=20\%$ (premium $\approx$ \nPremiumGbm). \textbf{Merton (1976) jumps}: $\sigma=15\%$ + one jump a year on average, mean $-8\%$, sd $12\%$ (premium $\approx$ \nPremiumMer). Hedged to minimise the \textbf{variance} (desk) or the \textbf{ES} (risk); P\&L per option at maturity:\\[3pt]
-\centering\restab{practice}\\[1pt]
+\small\textbf{The option:} European call, strike 100, stock at 100, 1 year; $r=5\%$, drift $10\%$; hedged monthly. Stock with \textbf{Merton (1976) jumps}: $\sigma=15\%$ + one jump a year on average, mean $-8\%$, sd $12\%$ (premium $\approx$ \nPremiumMer). Hedged to minimise the \textbf{variance} (desk) or the \textbf{ES} (risk); P\&L per option at maturity:\\[2pt]
+\centering\restab{practice-mer}\\[1pt]
 {\scriptsize\color{black!55}ES 97.5\% = average loss in the worst 2.5\% of paths. results/h1\_frontier.csv: test paths, 10 seeds, medians.}\\[1pt]
 \raggedright
 \begin{itemize}\small
-  \item \textbf{GBM: similar tail risk.} Same initial hedge; ES \nPracGbmSelEsChg\% / \nPracGbmBuyEsChg\% (seller / buyer). The ES hedge only adds variance: std \nPracGbmSelStdChg\% / \nPracGbmBuyStdChg\%.
-  \item \textbf{Merton: different tail risk.} Different hedge from day one, in opposite directions; ES \nPracMerSelEsChg\% / \nPracMerBuyEsChg\%, for std \nPracMerSelStdChg\% / \nPracMerBuyStdChg\%.
+  \item \textbf{Different hedge from day one}, in opposite directions for seller and buyer.
+  \item \textbf{Risk wins the tail, the desk pays in variance:} ES \nPracMerSelEsChg\% / \nPracMerBuyEsChg\% (seller / buyer), for std \nPracMerSelStdChg\% / \nPracMerBuyStdChg\%.
+  \item \textbf{Control:} under GBM (no jumps, $\sigma = 20\%$) both hedges give the same tail risk, ES within \nGbmTermEsMax\% (appendix).
 \end{itemize}
 \begin{block}{}\centering\normalsize\bfseries
 How much of that extra variance buys tail protection out of sample, and how much is noise?
@@ -115,10 +116,10 @@ How much of that extra variance buys tail protection out of sample, and how much
 \end{itemize}
 \end{columns}
 \vspace{2pt}
-\centering\small\restab{prices}\\[3pt]
+\centering\small\restab{prices-mer}\\[3pt]
 \raggedright\small
 \begin{itemize}
-  \item \textbf{With jumps, risk loads the tail into the price:} the seller, exposed to the crash, asks more (\nPriceMerSel{} vs \nPriceMerVar); the buyer bids less (\nPriceMerBuy). Under GBM the three prices nearly coincide.
+  \item \textbf{With jumps, risk loads the tail into the price:} the seller, exposed to the crash, asks more (\nPriceMerSel{} vs \nPriceMerVar); the buyer bids less (\nPriceMerBuy). Under GBM the three prices nearly coincide (\nPriceGbmVar, \nPriceGbmSel, \nPriceGbmBuy).
   \item The loading enters only through the hedge gap times the expected stock gain (exact identity, appendix): with drift $= r$ all prices coincide.
 \end{itemize}
 \begin{block}{}\centering\bfseries
@@ -262,6 +263,14 @@ $\hat\gamma$ frozen on validation paths before the test; one test run. \nSpecsTo
 
 % =============================================================================
 \appendix
+\begin{frame}{Appendix: the example in both worlds}
+\small European call, strike 100, stock at 100, 1 year; $r=5\%$, drift $10\%$; hedged monthly. GBM: $\sigma=20\%$ (premium $\approx$ \nPremiumGbm). Merton: as in the main text (premium $\approx$ \nPremiumMer). P\&L per option at maturity:\\[4pt]
+\centering\restab{practice}\\[6pt]
+\restab{prices}\\[4pt]
+\raggedright\small Under GBM the initial hedge is the same and ES changes \nPracGbmSelEsChg\% / \nPracGbmBuyEsChg\% (seller / buyer); the ES hedge only adds variance (std \nPracGbmSelStdChg\% / \nPracGbmBuyStdChg\%).
+\vfill\src{results/h1\_frontier.csv}
+\end{frame}
+
 \begin{frame}{Appendix: one hedging date, both distributions}
 \centering\resfig[width=0.9\linewidth]{illustration-problem}\\[4pt]
 \raggedright\small Fitted to the tail, the hedge trims the loss tail (ES \nIllEsVar{} $\to$ \nIllEsEs) and widens the distribution (std \nIllSdVar{} $\to$ \nIllSdEs). Illustration, not a result. At $\alpha = 97.5\%$ only the scenarios beyond the VaR enter the objective; Pochart \& Bouchaud (2004) read the ES hedge as the economics of extreme losses.

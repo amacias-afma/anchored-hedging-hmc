@@ -57,3 +57,4 @@ remain only in appendix tables (defined in the design record). Deck: 12 main fra
 - 2026-11-08 (Lead): co-author J. P. Zubelli, Khalifa University; title slide with per-author affiliations and three logos.
 - 2026-11-08 (Lead): affiliation logos (AFMA, USM, KU) in the top-right of every frame after the title, drawn as an overlay (no space taken); logo backgrounds made transparent.
 - 2026-11-08 (Lead): header colour changed: white title band, AFMA navy title text, thin navy rule (overlay), navy structure colour; blocks in light navy.
+- 2026-11-08 (Lead): example and prices frames show Merton only; GBM kept as one control line in each; full two-world tables in a new appendix frame.
