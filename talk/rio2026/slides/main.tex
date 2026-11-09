@@ -217,6 +217,18 @@ $\hat\gamma$ frozen on validation paths before the test; one test run. \nSpecsTo
 \textbf{H1b} (registered): at their validation choices ($\hat\gamma$ dot, $\hat\lambda$ square) the anchor scores higher ($R_{ES} - R_V$) in $\ge 9/10$ seeds. Holds in \nHonebHolds{}/4; in GBM buyer the two cannot be told apart.
 \end{frame}
 
+\begin{frame}{The Greeks of the three hedges}  % 1.5 min. Exploratory, not registered.
+\small Merton jumps; medians over 10 seeds, sensitivities of the fitted hedge and price (training paths, exploratory):\\[4pt]
+\centering\restab{greeks}\\[1pt]
+{\scriptsize\color{black!55}$^{a}$seller: out of the money ($S\in[80,90]$), buyer: in the money ($S\in[110,120]$), mid-life. notebooks/greeks\_summary.csv}\\[3pt]
+\raggedright
+\begin{itemize}\small
+  \item \textbf{ES flattens the seller's hedge} (lower $\Gamma$ out of the money and near maturity, as in Pochart \& Bouchaud) and \textbf{concentrates the buyer's at the strike} (high $\Gamma$ near maturity, almost none in the money).
+  \item \textbf{The anchor keeps the ES delta and vega, and restores the variance $\Gamma$ away from the strike.}
+  \item \textbf{Stability:} pure ES Greeks scatter across seeds (GBM buyer, vega IQR \nGkGbmBuyVegaIqrEs{} vs \nGkGbmBuyVegaIqrVar{} variance); the anchor brings it back (\nGkGbmBuyVegaIqrAn), though not in every cell.
+\end{itemize}
+\end{frame}
+
 \begin{frame}{One hedge per position, both criteria inside}  % 1.5 min
 \begin{columns}[T]
 \column{0.55\textwidth}
@@ -288,7 +300,7 @@ $\hat\gamma$ frozen on validation paths before the test; one test run. \nSpecsTo
 \column{0.5\textwidth}
 \textbf{Not shown}
 \begin{itemize}\small
-  \item A flatter hedge. Pure ES does not flatten the mid-life delta here: V4 slope \nSlopeBuyerEs{} (buyer), \nSlopeSellerEs{} (seller) vs \nSlopeVar{} (variance).
+  \item A single flattening. The averaged mid-life slope barely moves (V4: \nSlopeBuyerEs{} buyer, \nSlopeSellerEs{} seller vs \nSlopeVar{} variance) because the effect is side-specific: ES flattens the seller's hedge and concentrates the buyer's at the strike (Greeks, exploratory).
   \item Pochart \& Bouchaud's own setup (fixed threshold $\Delta_0$, adaptive basis): not yet replicated.
   \item Robustness across bases, payoffs, stochastic volatility, market data.
 \end{itemize}

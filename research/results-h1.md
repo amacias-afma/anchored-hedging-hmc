@@ -21,7 +21,7 @@ Points a referee will raise (Risk), stated now:
    "this anchor". Not evaluated; it would be a new specification.
 2. The absolute V2 gains are small (local ES −1.6 % to −2.3 % vs the variance hedge); the result is
    about the shape of the trade-off, not about large tail savings, except V4 buyer (−26 %).
-3. Charter §1 is framed around the *flattening* of the ES hedge. Descriptively, pure ES here does
+3. **[Corrected 2026-11-09, see below.]** Charter §1 is framed around the *flattening* of the ES hedge. Descriptively, pure ES here does
    not flatten the mid-life delta: buyer slopes are steeper than the variance hedge's, seller slopes
    about equal. The reading of H1 as "underdetermination" must be stated in terms of the variance
    cost removed, not of a flatter delta.
@@ -47,3 +47,12 @@ What this changes in the reading of H1:
 - V2 buyer (GBM, thin tail, smallest separation) is the cell where the two are not distinguishable.
 
 Disclosure after H1b: specifications evaluated on test = 82; test-set evaluations = 2.
+
+## Correction to point 3 (2026-11-09)
+
+The "no flattening" reading rested on one averaged mid-life slope, (φ(110) − φ(90))/20. The exploratory
+Greeks (research/greeks-exploratory.md; training paths only, not registered) show the effect is
+side-specific: pure ES **flattens the seller's hedge** (lower Γ out of the money and near maturity, in both
+worlds — the Pochart–Bouchaud flattening, seen on the seller side) and **concentrates the buyer's hedge at
+the strike** (higher Γ near maturity, almost none in the money). The averaged slope hid both. Point 3 is
+replaced by this side-specific statement; the deck's appendix frame was corrected the same day.

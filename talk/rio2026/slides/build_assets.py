@@ -218,6 +218,32 @@ mac("nGsTermEsAn", f2(x.loc[gh, "term_es_median"]))
 mac("nGsTermStdVar", f2(x.loc[np.inf, "term_std_median"]))
 mac("nGsTermStdAn", f2(x.loc[gh, "term_std_median"]))
 
+# greeks (exploratory, training paths only; notebooks/greeks_summary.csv from summarise_greeks.py)
+gs = pd.read_csv(NB / "greeks_summary.csv")
+rowsdef = [("initial hedge $\\varphi_0$", "delta0", 2), ("$\\Gamma$ away from the strike$^{a}$", None, 3),
+           ("$\\Gamma$ at the strike, 1 month left", "gamma_late", 3), ("vega of the price", "vega", 1),
+           ("vega spread across seeds (IQR)", "vega_iqr", 2)]
+lines = [r"\begin{tabular}{l ccc ccc}\toprule",
+         r" & \multicolumn{3}{c}{seller} & \multicolumn{3}{c}{buyer} \\",
+         r"\cmidrule(lr){2-4}\cmidrule(lr){5-7}",
+         r" & variance & ES & anchor & variance & ES & anchor \\ \midrule"]
+def gv(side, case, key):
+    r = gs[(gs.generator == "V4") & (gs.side == side) & (gs.case == case)].iloc[0]
+    if key is None:  # seller: OTM gamma; buyer: ITM gamma
+        return r["gamma_otm_med"] if side == "seller" else r["gamma_itm_med"]
+    if key == "vega_iqr":
+        return r["vega_q75"] - r["vega_q25"]
+    return r[key + "_med"]
+for lab, key, dec in rowsdef:
+    vals = [gv(sd, c, key) for sd in ("seller", "buyer") for c in ("variance", "ES", "anchor")]
+    lines.append(lab + " & " + " & ".join(f"{v:.{dec}f}" for v in vals) + r" \\")
+lines.append(r"\bottomrule\end{tabular}")
+(TAB / "greeks.tex").write_text("\n".join(lines) + "\n")
+r2 = gs[(gs.generator == "V2") & (gs.side == "buyer")].set_index("case")
+mac("nGkGbmBuyVegaIqrEs", f2(r2.loc["ES", "vega_q75"] - r2.loc["ES", "vega_q25"]))
+mac("nGkGbmBuyVegaIqrVar", f2(r2.loc["variance", "vega_q75"] - r2.loc["variance", "vega_q25"]))
+mac("nGkGbmBuyVegaIqrAn", f2(r2.loc["anchor", "vega_q75"] - r2.loc["anchor", "vega_q25"]))
+
 # mid-life slope (flattening): pure ES vs variance, V4
 for side, tag in (("seller", "Seller"), ("buyer", "Buyer")):
     y = fr[(fr.generator == "V4") & (fr.side == side)].set_index("gamma")
