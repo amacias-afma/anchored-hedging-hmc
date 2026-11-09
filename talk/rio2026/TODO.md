@@ -59,3 +59,4 @@ remain only in appendix tables (defined in the design record). Deck: 12 main fra
 - 2026-11-08 (Lead): header colour changed: white title band, AFMA navy title text, thin navy rule (overlay), navy structure colour; blocks in light navy.
 - 2026-11-08 (Lead): example and prices frames show Merton only; GBM kept as one control line in each; full two-world tables in a new appendix frame.
 - 2026-11-09 (Lead): Greeks frame added before 'One hedge per position' (tables/greeks.tex from notebooks/greeks_summary.csv, exploratory, Merton); appendix 'not shown' bullet corrected: flattening is side-specific (seller flattens, buyer concentrates at the strike). Main body: 14 frames.
+- 2026-11-09 (Lead): speaker notes on the Greeks frame (trader reading; numbers as macros from greeks_summary.csv). Notes PDF: out/rio2026-slides-notes.pdf, built with -jobname=main-notes and \\withnotes.

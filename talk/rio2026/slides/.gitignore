@@ -16,3 +16,4 @@ tables/*
 *.synctex.gz
 main.pdf
 numbers.tex
+main-notes.*

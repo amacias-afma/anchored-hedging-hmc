@@ -243,6 +243,18 @@ r2 = gs[(gs.generator == "V2") & (gs.side == "buyer")].set_index("case")
 mac("nGkGbmBuyVegaIqrEs", f2(r2.loc["ES", "vega_q75"] - r2.loc["ES", "vega_q25"]))
 mac("nGkGbmBuyVegaIqrVar", f2(r2.loc["variance", "vega_q75"] - r2.loc["variance", "vega_q25"]))
 mac("nGkGbmBuyVegaIqrAn", f2(r2.loc["anchor", "vega_q75"] - r2.loc["anchor", "vega_q25"]))
+def g4(side, case, col):
+    return gs[(gs.generator == "V4") & (gs.side == side) & (gs.case == case)].iloc[0][col]
+mac("nGkSelDzVar", f2(g4("seller", "variance", "delta0_med")))
+mac("nGkSelDzEs", f2(g4("seller", "ES", "delta0_med")))
+mac("nGkSelDzAn", f2(g4("seller", "anchor", "delta0_med")))
+mac("nGkBuyDzEs", f2(g4("buyer", "ES", "delta0_med")))
+mac("nGkBuyLateEs", f"{g4('buyer', 'ES', 'gamma_late_med'):.3f}")
+mac("nGkBuyLateAn", f"{g4('buyer', 'anchor', 'gamma_late_med'):.3f}")
+mac("nGkBuyLateVar", f"{g4('buyer', 'variance', 'gamma_late_med'):.3f}")
+mac("nGkBuyVegaPct", f"{100 * (g4('buyer', 'ES', 'vega_med') / g4('buyer', 'variance', 'vega_med') - 1):.0f}")
+mac("nGkSelVegaPct", f"{-100 * (g4('seller', 'ES', 'vega_med') / g4('seller', 'variance', 'vega_med') - 1):.0f}")
+mac("nGkGbmVegaRatio", f"{(r2.loc['ES', 'vega_q75'] - r2.loc['ES', 'vega_q25']) / (r2.loc['variance', 'vega_q75'] - r2.loc['variance', 'vega_q25']):.0f}")
 
 # mid-life slope (flattening): pure ES vs variance, V4
 for side, tag in (("seller", "Seller"), ("buyer", "Buyer")):

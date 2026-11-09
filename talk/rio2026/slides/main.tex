@@ -44,6 +44,8 @@
 \newcommand{\todo}[1]{{\color{red!60!black}[TODO: #1]}}
 \newcommand{\src}[1]{{\footnotesize\color{black!55}Source: \texttt{#1}}}
 \IfFileExists{numbers.tex}{\input{numbers.tex}}{}
+% speaker notes: build with  pdflatex -jobname=main-notes '\def\withnotes{1}\input{main}'
+\ifdefined\withnotes\setbeameroption{show notes}\setbeamerfont{note page}{size=\scriptsize}\fi
 
 % ---- shorthand --------------------------------------------------------------
 \newcommand{\ES}{\mathrm{ES}}
@@ -227,6 +229,17 @@ $\hat\gamma$ frozen on validation paths before the test; one test run. \nSpecsTo
   \item \textbf{The anchor keeps the ES delta and vega, and restores the variance $\Gamma$ away from the strike.}
   \item \textbf{Stability:} pure ES Greeks scatter across seeds (GBM buyer, vega IQR \nGkGbmBuyVegaIqrEs{} vs \nGkGbmBuyVegaIqrVar{} variance); the anchor brings it back (\nGkGbmBuyVegaIqrAn), though not in every cell.
 \end{itemize}
+\note[itemize]{
+\item Gamma here is the hedge's: how many shares the trader buys or sells when the stock moves. The option's own Gamma does not change.
+\item Seller (short call, long stock), ES: fewer shares (\nGkSelDzEs{} vs \nGkSelDzVar) = insurance against a down-jump, paid with short delta if the market rallies. Flatter hedge: trades less out of the money and in the last weeks, lower costs, but a noisier P\&L.
+\item Anchor, seller: keeps the crash protection (\nGkSelDzAn) and the normal rebalancing away from the strike.
+\item Buyer (long call, short stock), ES: more stock short (\nGkBuyDzEs), also protects against the down-jump. Near expiry it rebalances hard around the strike (pin risk, turnover) and stops adjusting in the money: the rally is left unhedged, ES ignores gains.
+\item Anchor, buyer: late Gamma \nGkBuyLateEs{} to \nGkBuyLateAn{} (variance \nGkBuyLateVar), in-the-money cover restored.
+\item Vega: with ES or anchor the buyer's price is \nGkBuyVegaPct\% more sensitive to volatility, the seller's \nGkSelVegaPct\% less: more (or less) model risk in the daily mark. The anchor inherits the ES vega.
+\item Stability: re-estimated each morning, pure ES moves a lot (GBM vega spread \nGkGbmVegaRatio{} times the variance hedge's): phantom trades from estimation noise. The anchor brings most of it back, not in every cell (Merton buyer).
+\item One line for the desk: ES buys crash insurance by moving the delta and pays with a noisier P\&L, odd rebalancing and a hedge that jumps at every recalibration; the anchor keeps the insurance and restores the rebalancing and most of the stability.
+\item If asked: no transaction costs in the model, monthly rebalancing; the trading reading is what the Gamma shape implies, not a measured cost. Greeks are exploratory, not registered.
+}
 \end{frame}
 
 \begin{frame}{One hedge per position, both criteria inside}  % 1.5 min
