@@ -78,3 +78,12 @@ Paired, same seed, against the W anchor (`reg_compare_paired.csv`, seeds where t
 Nothing presented changes: the deck shows the W anchor, the one evaluated on test. If the Lead wants to
 pursue the side split (function-space anchor for buyers), it must be registered as a new hypothesis with
 its grid and rule fixed before any test use, and would add to the disclosure counts.
+
+## Proposal for after RiO (Lead, 2026-11-09)
+
+Lead decision: continue this line **after RiO 2026**, as a proposal, not yet a hypothesis. Next step when
+resumed: register in `research/hypotheses.md` — before any test use — a hypothesis on the side split
+(function-space anchor vs W anchor: buyer vs seller), with the function-space penalty definition, its γ
+grid, the selection rule and a kill criterion fixed in advance; add seeds or a fresh validation offset to
+replace the in-sample γ choice; extend the grids whose optimum sat at an edge. Any test evaluation adds to
+`results/disclosure_counts.csv`. Prepared Q&A answer for the talk: `talk/rio2026/QA.md`.
