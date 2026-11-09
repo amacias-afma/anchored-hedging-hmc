@@ -13,7 +13,7 @@ entries exist.) A source label here is the project's record, not a re-check by t
 | bib key | Reference | Status | Where recorded | Used in |
 |---|---|---|---|---|
 | `pochart2004shortfall` | Pochart & Bouchaud (2004), *Quant. Finance* 4(5), 607–618; arXiv cond-mat/0308570 | **VERIFIED** (read in full, per literature.md and notes §16; not re-read by the writing chat) | literature.md; notes §16 | intro, setup, method, experiments, discussion |
-| `macias2025static` | Macías & Zubelli (2025), *Static Liquidation and Risk Management*, Trans. ADIA Lab, DOI 10.1142/9789819813049_0002 | RECORD CHECKED 2026-11-08 (IDEAS); content beyond p. 1 not re-read | prior-art-2015.md §3 | disclosure/conflicts |
+| `macias2025static` | Macías & Zubelli (2025), *Static Liquidation and Risk Management*, Trans. ADIA Lab, DOI 10.1142/9789819813049_0002 | RECORD CHECKED 2026-11-08 (IDEAS); the Lead (author) confirmed 2026-11-08 that the chapter has an anchored variance–CVaR objective | prior-art-2015.md §3 | disclosure/conflicts |
 | `buehler2019deep` | Buehler, Gonon, Teichmann & Wood (2019), *Deep hedging* | RECORD CHECKED 2026-11-08 | literature.md (to read) | experiments |
 | `godin2016cvar` | Godin (2016), *Minimizing CVaR in global dynamic hedging with transaction costs*, Quant. Finance | UNVERIFIED | literature.md | discussion |
 | `augustyniak2017` | Augustyniak, Godin & Simard (2017), Quant. Finance; title TODO | UNVERIFIED | literature.md | discussion |
