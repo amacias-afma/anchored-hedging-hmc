@@ -60,3 +60,57 @@ Solver: Clarabel 0.11.1 (interior point; `es_qp` in `pathwise.py`). HiGHS QP (hi
 was tried first and abandoned: > 9 min for one fit. Note: in sample and per date, ES + γ·(excess variance)
 traces the exact Pareto frontier of (local ES, local variance); out of sample and through the backward
 recursion it need not.
+
+## Results (2026-11-09, run after the rule above; rule applied unchanged)
+
+Outputs: `notebooks/f1_selected.csv` (selection on A), `notebooks/f1_scores.csv` (per-seed scores on B),
+`notebooks/f1_verdict.csv`, `notebooks/f1_frontier_B.csv`. Raw: `notebooks/scratch_f1_rivals_{V2,V4}_s*.csv`.
+10 seeds per cell, all chunks completed. Numbers below are copied from the printed output of
+`evaluate_f1_rivals.py`; the CSVs are the source.
+
+Selected on A: anchor γ = 0.01 / 0.1 / 0.2 / 0.3 (V2 buyer / V2 seller / V4 buyer / V4 seller), the same as
+H1; mix w = 0.5 in all four cells; anchor_l2 γ = 0.3 / 1 / 1 / 1 (interior of its grid in every cell).
+
+Verdict on B (score S = R_ES − R_V, local; median over seeds; seeds where each wins):
+
+| cell | anchor | mix | anchor vs mix | anchor_l2 | anchor vs anchor_l2 |
+|---|---|---|---|---|---|
+| V2 buyer | 0.914 | 0.699 | **beats** (9–1) | 1.036 | **loses** (0–10) |
+| V2 seller | 0.848 | 0.546 | **beats** (10–0) | 0.728 | **beats** (10–0) |
+| V4 buyer | 0.567 | 0.535 | **beats** (9–1) | 0.741 | **loses** (0–10) |
+| V4 seller | 0.379 | 0.532 | **loses** (0–10) | 0.581 | **loses** (0–10) |
+
+Rule outcomes:
+
+1. Anchor beats mix in **3/4** cells → recommendation fixed in advance: **keep the H1 headline and add the
+   mixture curve to the frontier figure as the rival.** The fourth cell (Merton seller) is a clean loss
+   (0/10) and must be shown, not footnoted.
+2. Anchor beats or ties anchor_l2 in **1/4** cells → recommendation fixed in advance: **the deck says the
+   exact L2 (weighted-sum) penalty does better on this metric in three of four cells; the L1 anchor is kept
+   for its LP structure and exact penalty**, not for a better frontier.
+3. Remove "a quadratic term would turn every date into a large QP" from the anchor frame (fixed in advance;
+   confirmed in practice: ~13 s per fit with Clarabel).
+
+## Descriptive (not part of the rule)
+
+- **Out of sample the blend crosses pure ES.** On B the mixture has median R_ES > 1 for w ≥ 0.6 on V2 buyer and
+  w ≥ 0.8 on V2 seller (`f1_frontier_B.csv`): a blend toward the variance hedge has lower local ES than pure ES
+  on fresh paths. In sample R_ES(w) ≤ 1 by construction, so this is pure ES overfitting the tail — the same
+  mechanism H1 reports, now visible without any penalty.
+- R_V on B tracks w² closely for the mixture (0.248 at w = 0.5 on V2), as the in-sample identity predicts.
+- **Terminal ratios.** On Merton they agree with the local ones (anchor R_ES_term 0.63–0.71, R_V_term
+  0.27–0.39). On GBM the terminal R_ES is ill-conditioned (values −1.1 to 2.6 across cases): terminal ES of
+  the variance hedge and of pure ES are close on GBM, so the denominator is small. Terminal R_ES on GBM
+  should not be quoted.
+- Grid edge: the anchor's γ on V2 buyer is again at the bottom of the H1 grid (0.01), as in H1.
+
+## Reading
+
+The L1 anchor beats the naive linear blend in three of four cells, so the H1 result is not just "half-way
+between the two hedges". It does not beat the exact L2 trade-off (ES + γ·excess variance) except on GBM
+seller. Since L2 traces the in-sample Pareto frontier of (local ES, local variance) per date, losing to it
+on this metric is expected; the honest claim for L1 is structural (single LP, exact penalty — reaches the
+variance hedge at finite γ — capital-charge reading), not frontier dominance.
+
+Nothing in the deck changes without the Lead's decision. No test evaluation was spent; disclosure counts
+unchanged. Any use in the paper requires a registered amendment first (both rivals, grids and this rule).
