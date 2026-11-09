@@ -112,3 +112,27 @@ def test_exploratory_regularisers_limits():
     for case in ("anchor_raw", "anchor_fn"):
         mb = PathwiseHMC(0.05, 1 / 3, call, b, 100.0, case=case, gamma=1e4).fit(paths)
         assert np.allclose(mb.psi[1], var.psi[1], atol=1e-5), case
+
+
+def test_f1_rivals_limits():
+    """mix: w = 0 variance, w = 1 pure ES; anchor_l2: QP at tiny gamma ~ ES objective, large gamma -> variance."""
+    import numpy as np
+    from anchored_hedging import simulate_gbm
+    from anchored_hedging.pathwise import PathwiseHMC, es_lp, es_qp
+    from anchored_hedging.regress_now import HingeBasis
+    call = lambda s: np.maximum(s - 100.0, 0.0)
+    paths = simulate_gbm(100.0, 0.10, 0.20, 1.0, 3, 3000, seed=2)
+    b = HingeBasis(4)
+    es = PathwiseHMC(0.05, 1 / 3, call, b, 100.0, case="es").fit(paths)
+    var = PathwiseHMC(0.05, 1 / 3, call, b, 100.0, case="var").fit(paths)
+    m0 = PathwiseHMC(0.05, 1 / 3, call, b, 100.0, case="mix", gamma=0.0).fit(paths)
+    m1 = PathwiseHMC(0.05, 1 / 3, call, b, 100.0, case="mix", gamma=1.0).fit(paths)
+    assert np.allclose(m0.psi[1], var.psi[1]) and np.allclose(m1.psi[1], es.psi[1], atol=1e-8)
+    mb = PathwiseHMC(0.05, 1 / 3, call, b, 100.0, case="anchor_l2", gamma=1e5).fit(paths)
+    assert np.allclose(mb.psi[1], var.psi[1], atol=1e-3)
+    # QP objective at small gamma matches the LP optimum up to the penalty
+    rng = np.random.default_rng(0)
+    xt = rng.normal(size=(2000, 3)); yt = xt @ np.array([1.0, -0.5, 0.2]) + rng.standard_t(3, 2000)
+    p_lp, f_lp = es_lp(yt, xt, 1.0, 0.975)
+    p_qp, f_qp = es_qp(yt, xt, 1.0, 0.975, 1e-9, np.zeros(3))
+    assert abs(f_lp - f_qp) < 1e-5

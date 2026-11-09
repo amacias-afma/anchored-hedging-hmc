@@ -73,6 +73,37 @@ def es_lp(yt, xt, eps, alpha, anchor=None):
     return x[:q] / d, fun
 
 
+def es_qp(yt, xt, eps, alpha, gamma, psi0):
+    """min_psi ES_alpha(eps (yt - xt psi)) + gamma (1/N) ||xt (psi - psi0)||_2^2 as one QP (Clarabel).
+
+    With xt the projected regressors, (1/N)||xt (psi - psi*)||^2 = ||W'(q(psi) - q*)||_2^2, the exact
+    excess local variance over the variance hedge (anchor frame, step 1). Exploratory rival (F1).
+    Returns (psi, objective value without the constant gamma psi0'Q psi0).
+    """
+    import clarabel
+    n, q = xt.shape
+    d = np.abs(xt).max(axis=0)
+    d[d == 0] = 1.0
+    xs = xt / d
+    w_u = 1.0 / ((1.0 - alpha) * n)
+    qm = xs.T @ xs / n
+    p0 = psi0 * d
+    nv = q + 1 + n
+    c = np.concatenate([-2.0 * gamma * (qm @ p0), [1.0], np.full(n, w_u)])
+    pmat = sparse.block_diag([sparse.csc_matrix(np.triu(2.0 * gamma * qm)), sparse.csc_matrix((1 + n, 1 + n))]).tocsc()
+    a1 = sparse.hstack([sparse.csr_matrix(-eps * xs), -sparse.csr_matrix(np.ones((n, 1))), -sparse.identity(n)])
+    a2 = sparse.hstack([sparse.csr_matrix((n, q + 1)), -sparse.identity(n)])          # -u <= 0
+    amat = sparse.vstack([a1, a2]).tocsc()
+    bvec = np.concatenate([-eps * yt, np.zeros(n)])
+    st = clarabel.DefaultSettings()
+    st.verbose = False
+    sol = clarabel.DefaultSolver(pmat, c, amat, bvec, [clarabel.NonnegativeConeT(2 * n)], st).solve()
+    if str(sol.status) not in ("Solved", "AlmostSolved"):
+        raise RuntimeError(f"QP failed: {sol.status}")
+    x = np.array(sol.x)
+    return x[:q] / d, sol.obj_val
+
+
 def es_sorted(loss, alpha):
     """ES_alpha of an equally weighted sample, with the fractional last atom (exact RU value)."""
     loss = np.sort(np.asarray(loss, float))[::-1]
@@ -87,7 +118,7 @@ class PathwiseHMC:
     """Backward recursion for case "var", "es" or "anchor" on P-paths."""
 
     def __init__(self, r, dt, payoff, basis, strike, case="var", side="seller", alpha=0.975, gamma=0.0):
-        if case not in ("var", "es", "anchor", "es_reg", "anchor_raw", "anchor_fn", "es_wnorm"):
+        if case not in ("var", "es", "anchor", "es_reg", "anchor_raw", "anchor_fn", "es_wnorm", "mix", "anchor_l2"):
             raise ValueError(case)
         self.r, self.dt, self.payoff, self.basis, self.strike = r, dt, payoff, basis, strike
         self.case, self.side, self.alpha, self.gamma = case, side, alpha, gamma
@@ -105,6 +136,15 @@ class PathwiseHMC:
         info = {}
         if self.case == "var":
             psi = psi_var
+        elif self.case == "mix":  # F1 rival: per-date linear blend, gamma = weight w on the ES hedge
+            psi_es, fun = es_lp(yt, xt, self.eps, self.alpha)
+            psi = psi_var + self.gamma * (psi_es - psi_var)
+        elif self.case == "anchor_l2":  # F1 rival: exact L2 anchor (weighted sum ES + gamma * excess var)
+            if self.gamma > 0:
+                psi, fun = es_qp(yt, xt, self.eps, self.alpha, self.gamma, psi_var)
+            else:
+                psi, fun = es_lp(yt, xt, self.eps, self.alpha)
+            info["lp_objective"] = fun
         else:
             anchor = None
             if self.case in ("anchor", "anchor_raw", "es_wnorm") and self.gamma > 0:
