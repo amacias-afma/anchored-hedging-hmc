@@ -14,9 +14,17 @@
 \usetheme{default}
 \usecolortheme{seahorse}
 \setbeamertemplate{navigation symbols}{}
+% colours: white title band with AFMA navy, so the logos sit on white
+\definecolor{afmanavy}{RGB}{27,42,90}
+\setbeamercolor{structure}{fg=afmanavy}
+\setbeamercolor{frametitle}{bg=white, fg=afmanavy}
+\setbeamercolor{title}{bg=white, fg=afmanavy}
+\setbeamercolor{block body}{bg=afmanavy!6}
+\setbeamercolor{block title}{bg=afmanavy!6, fg=afmanavy}
 \setbeamertemplate{footline}{\ifnum\thepage>1\begin{tikzpicture}[remember picture,overlay]
   \node[anchor=north east, inner sep=0pt] at ([xshift=-2.5mm,yshift=-1.6mm]current page.north east)
   {\includegraphics[height=0.5cm]{logos/afma}\hspace{1.2mm}\includegraphics[height=0.5cm]{logos/usm}\hspace{1.2mm}\includegraphics[height=0.46cm]{logos/khalifa}};
+  \draw[afmanavy!55, line width=0.6pt] ([xshift=4mm,yshift=-10.4mm]current page.north west) -- ([xshift=-4mm,yshift=-10.4mm]current page.north east);
 \end{tikzpicture}\fi\hfill\insertframenumber\hspace{2mm}\vspace{2mm}}
 % affiliation logos in the frame-title band (overlay: takes no vertical space)
 
@@ -106,7 +114,7 @@ How much of that extra variance buys tail protection out of sample, and how much
   \item the desk pays: more P\&L variance, another hedge, another price.
 \end{itemize}
 \end{columns}
-\vspace{6pt}
+\vspace{2pt}
 \centering\small\restab{prices}\\[3pt]
 \raggedright\small
 \begin{itemize}
