@@ -57,12 +57,15 @@
 \institute{\inst{1}AFMA Ingenier\'ia SpA \quad \inst{2}Universidad T\'ecnica Federico Santa Mar\'ia \quad \inst{3}Khalifa University\\[3pt]Research in Options 2026, Rio de Janeiro}
 \date{December 2026}
 \titlegraphic{\includegraphics[height=1.4cm]{logos/afma}\hspace{1cm}\includegraphics[height=1.4cm]{logos/usm}\hspace{1cm}\includegraphics[height=1.3cm]{logos/khalifa}}
-% Title = abstract title (Lead, 2026-11-08); subtitle provisional (TODO #8). USM affiliation: Lead decision 2026-11-08 (registered as USM academic).
-% Co-author J. P. Zubelli, Khalifa University (Lead, 2026-11-08). TODO(Lead): exact USM affiliation string as registered.
+% Title = abstract title (Lead, 2026-11-08); subtitle kept (Lead, 2026-11-09). USM affiliation: Lead decision 2026-11-08 (registered as USM academic).
+% Co-author J. P. Zubelli, Khalifa University (Lead, 2026-11-08). USM string confirmed by the Lead 2026-11-09.
 
 \begin{document}
 
 \begin{frame}[plain]\titlepage\end{frame}
+\note{$\bullet$ (20 s) Thank the organisers. Joint work with Jorge Zubelli, Khalifa University.\\[4pt]
+$\bullet$ One sentence: the desk hedges by variance, risk measures the same book by ES; one linear program gives a single hedge both can accept, tested out of sample.\\[4pt]
+$\bullet$ Budget about 22 min (per-frame minutes in brackets). If the slot is shorter: shorten 'The frontier in all four settings' to the H1 line.}
 
 % =============================================================================
 \begin{frame}{Why revisit this}  % 1.5 min. Lead to revise the wording: personal motivation.
@@ -72,6 +75,12 @@
   \item Before going to something more complex, we need an \textbf{explanatory floor}: a hedge whose objective, inputs and trade-offs can be written on one slide and checked out of sample.
   \item This talk builds that floor for the variance--ES conflict, with the classical Hedged Monte Carlo and one linear program.
 \end{itemize}
+\note{\begin{itemize}
+\item (1.5 min) Personal: this started in 2015 and stayed in a drawer; the desk--risk conflict it addresses is still there.
+\item The field moves to learned hedges and deep networks. Not against them: the point is that a desk must still explain its hedge to risk, and a bank to its regulator.
+\item Explanatory floor = objective, inputs and trade-off fit on one slide and are checked out of sample. Avoid ``easy''; say ``explainable''.
+\item Transition: first, what exactly is the conflict.
+\end{itemize}}
 \end{frame}
 
 \begin{frame}{Two criteria, one book}  % 1.5 min
@@ -83,6 +92,12 @@
 \end{itemize}
 \vfill
 {\footnotesize Basel Framework, MAR33.3: ``a bank must use a 97.5th percentile, one-tailed confidence level'' for ES (base horizon 10 days, MAR33.4). Here $\alpha = 97.5\%$ is applied to the one-period hedging error, not to a 10-day portfolio P\&L.}
+\note{\begin{itemize}
+\item (1.5 min) Desk: variance of P\&L, stable book, symmetric view of gains and losses.
+\item Risk and capital: ES at 97.5\%, the Basel level (MAR33.3). Note honestly: ours is one-period hedging error, not a 10-day portfolio ES.
+\item Key idea: symmetric, thin-tailed error, both pick nearly the same hedge; skewed error (jumps) and they part ways.
+\item Each criterion leaves an exposure in the other that it never reports: the desk does not report its tail, risk does not report the variance it adds.
+\end{itemize}}
 \end{frame}
 
 \begin{frame}{An example: one call, two hedges}  % 2 min
@@ -98,6 +113,13 @@
 \begin{block}{}\centering\normalsize\bfseries
 How much of that extra variance buys tail protection out of sample, and how much is noise?
 \end{block}
+\note{\begin{itemize}
+\item (2 min) Read the option once: European call, ATM, one year, monthly rebalancing, Merton jumps (one a year, mean $-8\%$).
+\item Point at the table: the two hedges differ from day one, and in opposite directions for seller and buyer.
+\item Risk wins the tail: ES \nPracMerSelEsChg\% seller, \nPracMerBuyEsChg\% buyer; the desk pays std \nPracMerSelStdChg\% and \nPracMerBuyStdChg\%.
+\item Control: without jumps (GBM) the tail risk is the same within \nGbmTermEsMax\%: the conflict only matters when the error is skewed.
+\item Read the question in the box aloud: it is the question of the whole talk.
+\end{itemize}}
 \end{frame}
 
 \begin{frame}{Desk and risk value the same option differently}  % 1.5 min. Price = illustration, not a finding (charter §1).
@@ -127,6 +149,12 @@ How much of that extra variance buys tail protection out of sample, and how much
 \begin{block}{}\centering\bfseries
 The desk hedges by variance, but its capital is charged on ES. How do you charge the desk for a risk its hedge does not see?
 \end{block}
+\note{\begin{itemize}
+\item (1.5 min) Left: why the desk likes variance (stable P\&L, one price). Right: why risk uses ES (capital is charged on it).
+\item Prices: with jumps the seller asks \nPriceMerSel{} vs \nPriceMerVar{} variance; the buyer bids \nPriceMerBuy. Under GBM they nearly coincide.
+\item Say clearly: price is an illustration, not a finding. Exact identity (appendix): the gap is hedge difference times expected stock gain; with drift = r all prices coincide.
+\item Land on the box: the desk hedges by variance but pays capital on ES. How do you charge it for a risk its hedge does not see? Pause here.
+\end{itemize}}
 \end{frame}
 
 % =============================================================================
@@ -145,6 +173,12 @@ The local hedging error (discounted):
   \item price condition, the same for every criterion: $K^\top\Delta W = 0$ (no mean, nothing the value basis explains), so $\theta = \theta(\psi)$ and the local loss $L(\psi)$ is affine in $\psi$.
 \end{itemize}
 \end{columns}
+\note{\begin{itemize}
+\item (2 min) Keep it quick. Short the option, hold $\varphi_t$ shares; over one period the hedged position moves from $-C_t + \varphi_t S_t$ to $-C_{t+1} + \varphi_t S_{t+1}$.
+\item The local error $\Delta W_t$ is what each criterion makes small.
+\item HMC (Potters, Bouchaud, \v{S}estovi\'c): backward on simulated paths, value and hedge in a basis of 16 hinge functions.
+\item Only one technical message: the price condition is the same for every criterion, so the value follows from the hedge and the loss is affine in $\psi$. That is what makes ES a linear program later.
+\end{itemize}}
 \end{frame}
 
 \begin{frame}{Variance and ES on the same data}  % 1.5 min
@@ -156,6 +190,12 @@ The local hedging error (discounted):
   \item Same paths, same basis, same price condition: only the criterion changes. The ES hedge depends on the side (seller or buyer); the variance hedge does not.
 \end{itemize}
 \vfill\footnotesize Both are validated before use (appendix): the variance hedge matches the exact discrete-time hedge (price within \nPriceErrMax\%), and the ES hedge lowers out-of-sample ES in at least \nEsSeedsMin/10 seeds in every cell.
+\note{\begin{itemize}
+\item (1.5 min) Variance: least squares, the classical HMC; its optimum $q^\star$ is the anchor point later.
+\item ES: Rockafellar--Uryasev, one constraint per scenario, a linear program.
+\item Same paths, same basis, same price condition; only the criterion changes. ES depends on the side, variance does not.
+\item Both validated before use (appendix): variance matches the exact discrete-time hedge, price within \nPriceErrMax\%; ES lowers out-of-sample ES in at least \nEsSeedsMin/10 seeds in every cell. So the comparison is fair.
+\end{itemize}}
 \end{frame}
 
 \begin{frame}{The anchor}  % 2.5 min
@@ -171,6 +211,14 @@ The local hedging error (discounted):
   with $d = \lVert W^\top(q-q^\star)\rVert_1$ in currency, like ES. Free capital: variance hedge; very expensive capital: pure ES.
 \end{enumerate}
 \vfill{\scriptsize A related anchored variance--CVaR objective for static liquidation: Mac\'ias \& Zubelli (2025).}
+\note{\begin{itemize}
+\item (2.5 min) The core slide; go slowly.
+\item Step 1: excess variance over the variance hedge is exactly a norm, $\lVert W^\top(q-q^\star)\rVert_2^2$. W turns coefficient distance into P\&L-variance distance.
+\item Step 2: swap L2 for L1 to keep the LP: 15,000 constraints per date; a quadratic term turns every date into a large QP. L1 is also an exact penalty: beyond a finite $\gamma^\star$ you get the variance hedge.
+\item Step 3: $\gamma=0$ pure ES, $\gamma$ large the variance hedge; in between a single hedge.
+\item Step 4, the business reading: the desk's own problem with a capital cost $k$ per unit of ES is the same program with $\gamma = 1/k$. Free capital: variance hedge; very expensive capital: pure ES. Interpretation, not calibration.
+\item Mention the related static-liquidation objective (Mac\'ias \& Zubelli 2025) in one line.
+\end{itemize}}
 \end{frame}
 
 % =============================================================================
@@ -193,6 +241,12 @@ Each for the option \textbf{seller} and the \textbf{buyer}.\\[4pt]
 Moving $\gamma$ from 0 to $\infty$ walks from $(1,1)$ to $(0,0)$.\\[4pt]
 \textbf{H1} (registered): at $\hat\gamma$ the hedge lands in the shaded target.
 \end{columns}
+\note{\begin{itemize}
+\item (2 min) Design: fit on 15,000 paths, test on 20,000 new ones, 10 seeds; GBM and Merton; seller and buyer.
+\item Axes, both relative: $R_{ES}$ = share of pure ES's tail gain kept (1 = all); $R_V$ = share of pure ES's extra variance still paid (0 = none).
+\item Varying $\gamma$ walks from (1,1), pure ES, to (0,0), variance. A good anchor goes up and left: high $R_{ES}$, low $R_V$.
+\item H1 was registered before the test run: at $\hat\gamma$ the hedge lands in the shaded target.
+\end{itemize}}
 \end{frame}
 
 \begin{frame}{The frontier in all four settings}  % 1.5 min
@@ -209,6 +263,12 @@ Moving $\gamma$ from 0 to $\infty$ walks from $(1,1)$ to $(0,0)$.\\[4pt]
 $\hat\gamma$ frozen on validation paths before the test; one test run. \nSpecsTotal{} specifications evaluated on test, \nTestEvals{} test evaluations.
 \end{block}
 \end{columns}
+\note{\begin{itemize}
+\item (1.5 min) H1 holds in \nHoneHolds/4: keeps \nResLo--\nResHi{} of the tail gain for \nRvLo--\nRvHi{} of the variance cost --- about a third.
+\item Why above 1 (GBM): out of sample pure ES overfits its tail; the anchor generalises better. 1 is the ceiling only in sample.
+\item Money: Merton buyer, pure ES cuts local ES \nVfourBuyerEsES\% for \nVfourBuyerEsVar\% more variance; the anchor \nVfourBuyerAnES\% for \nVfourBuyerAnVar\%.
+\item Process: $\hat\gamma$ frozen on validation, one test run; \nSpecsTotal{} specifications evaluated on test, \nTestEvals{} test evaluations. Say both numbers.
+\end{itemize}}
 \end{frame}
 
 \begin{frame}{Steelman: is it the anchor, or any regularisation?}  % 2 min
@@ -217,6 +277,13 @@ $\hat\gamma$ frozen on validation paths before the test; one test run. \nSpecsTo
 \centering\resfig[width=\linewidth]{frontier-steelman}\\[2pt]
 \raggedright\small
 \textbf{H1b} (registered): at their validation choices ($\hat\gamma$ dot, $\hat\lambda$ square) the anchor scores higher ($R_{ES} - R_V$) in $\ge 9/10$ seeds. Holds in \nHonebHolds{}/4; in GBM buyer the two cannot be told apart.
+\note{\begin{itemize}
+\item (2 min) Anticipate the objection: pure ES uses only about 375 of 15,000 scenarios, so any penalty might help.
+\item Strongest rival we could build: same LP, same grid size, a penalty on the slope changes of the hedge that knows nothing about the variance hedge.
+\item H1b registered: the anchor scores higher in at least 9/10 seeds. Holds in \nHonebHolds/4; in GBM buyer they cannot be told apart. Say the failure plainly.
+\item The rival recovers tail but not variance: regularisation buys stability, the variance target buys the trade-off.
+\item If pushed (``any regulariser?''): prepared answer in QA.md --- exploratory, validation only.
+\end{itemize}}
 \end{frame}
 
 \begin{frame}{The Greeks of the three hedges}  % 1.5 min. Exploratory, not registered.
@@ -229,7 +296,7 @@ $\hat\gamma$ frozen on validation paths before the test; one test run. \nSpecsTo
   \item \textbf{The anchor keeps the ES delta and vega, and restores the variance $\Gamma$ away from the strike.}
   \item \textbf{Stability:} pure ES Greeks scatter across seeds (GBM buyer, vega IQR \nGkGbmBuyVegaIqrEs{} vs \nGkGbmBuyVegaIqrVar{} variance); the anchor brings it back (\nGkGbmBuyVegaIqrAn), though not in every cell.
 \end{itemize}
-\note[itemize]{
+\note{\begin{itemize}
 \item Gamma here is the hedge's: how many shares the trader buys or sells when the stock moves. The option's own Gamma does not change.
 \item Seller (short call, long stock), ES: fewer shares (\nGkSelDzEs{} vs \nGkSelDzVar) = insurance against a down-jump, paid with short delta if the market rallies. Flatter hedge: trades less out of the money and in the last weeks, lower costs, but a noisier P\&L.
 \item Anchor, seller: keeps the crash protection (\nGkSelDzAn) and the normal rebalancing away from the strike.
@@ -239,7 +306,7 @@ $\hat\gamma$ frozen on validation paths before the test; one test run. \nSpecsTo
 \item Stability: re-estimated each morning, pure ES moves a lot (GBM vega spread \nGkGbmVegaRatio{} times the variance hedge's): phantom trades from estimation noise. The anchor brings most of it back, not in every cell (Merton buyer).
 \item One line for the desk: ES buys crash insurance by moving the delta and pays with a noisier P\&L, odd rebalancing and a hedge that jumps at every recalibration; the anchor keeps the insurance and restores the rebalancing and most of the stability.
 \item If asked: no transaction costs in the model, monthly rebalancing; the trading reading is what the Gamma shape implies, not a measured cost. Greeks are exploratory, not registered.
-}
+\end{itemize}}
 \end{frame}
 
 \begin{frame}{One hedge per position, both criteria inside}  % 1.5 min
@@ -257,6 +324,13 @@ $\hat\gamma$ frozen on validation paths before the test; one test run. \nSpecsTo
 \end{itemize}
 \end{columns}
 \vfill\footnotesize Each side gives up a fraction of what it gives up today. $\hat\gamma$ was chosen statistically on validation paths, not from a capital cost; our ES is local and per period, Basel's is a 10-day portfolio ES; how banks allocate capital to desks varies.
+\note{\begin{itemize}
+\item (1.5 min) The practical message: one hedge per position that both desk and risk accept.
+\item Desk: P\&L std close to its own and a hedge close to its delta. Risk: most of the ES reduction kept.
+\item GBM seller: the anchor beats both, ES \nGsTermEsAn{} vs \nGsTermEsEs{} pure ES and \nGsTermEsVar{} variance, std \nGsTermStdAn{} vs \nGsTermStdVar.
+\item $\gamma$ is a policy choice set once: the inverse of what a unit of ES costs the desk.
+\item Caveat in one breath: our $\hat\gamma$ is statistical, not a capital cost; local per-period ES, not Basel's 10-day ES.
+\end{itemize}}
 \end{frame}
 
 \begin{frame}{Conclusions}  % 1.5 min
@@ -269,6 +343,12 @@ $\hat\gamma$ frozen on validation paths before the test; one test run. \nSpecsTo
 \end{itemize}
 \vfill\centering\Large Thank you --- questions?\\[4pt]
 \small\texttt{amacias@afmaing.cl} \quad $\cdot$ \quad \texttt{alvaro.macias@usm.cl}
+\note{\begin{itemize}
+\item (1.5 min) Three findings: the gap is measurable on both axes; one LP keeps most of the tail gain for about a third of the variance cost (\nHoneHolds/4, registered); generic regularisation gets the tail but not the variance (\nHonebHolds/4).
+\item Limits, said once: one basis, one payoff, synthetic data, Pochart--Bouchaud setup not yet replicated.
+\item Next: a neural hedge trained on this objective, so the network inherits an interpretable criterion.
+\item Thank you; both emails on the slide.
+\end{itemize}}
 \end{frame}
 
 \begin{frame}{References}

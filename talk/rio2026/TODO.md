@@ -10,10 +10,10 @@ Tags: U urgent / NU not urgent; I important / NI not important. Priority: U-I fi
 | 3 | α of ES: is it Basel's? | U-I | | Yes, α = 0.975 = MAR33.3. Difference to state: Basel's ES is on a 10-day portfolio P&L; ours on the one-period (monthly/weekly) local hedging error |
 | 4 | Explain the introduction of the anchor better ("Three problems") | U-I (agreed) | | DONE 8 Nov: own frame 7 | Core contribution; one slide of its own: identity → excess variance → L1 → LP |
 | 5 | Reduce the number of slides | U-I (agreed) | | DONE 8 Nov: 11 frames, rest in appendix; 20-min slot, draft 24 min. Discuss first what is shown. Removed slides go to the appendix for now, decided later (Lead) |
-| 6 | Add USM affiliation | NU-I | | DONE on the title slide 2026-11-08. Lead decision: registered at RiO as USM academic, authorised by USM; deliberate exception to PLAN_POSICIONAMIENTO §3 (record it in project 30). Pending: exact affiliation string as registered; Zubelli's own affiliation |
+| 6 | Add USM affiliation | NU-I | | DONE on the title slide 2026-11-08. Lead decision: registered at RiO as USM academic, authorised by USM; deliberate exception to PLAN_POSICIONAMIENTO §3 (record it in project 30). Closed 9 Nov: string confirmed by the Lead, "Universidad Técnica Federico Santa María" (as on the slide); Zubelli: Khalifa University; exception recorded in project 30 |
 | 7 | AFMA and USM logos | NU-I | | DONE 2026-11-08: logos supplied by the Lead, on the title slide (logos/) |
-| 8 | Colloquial subtitle (in the tone of the title) | NU-I | | |
-| 9 | DONE 8 Nov (draft, Lead to revise wording), frame 2: Personal-motivation slide: why this work was dusted off; risk–desk debate; explainable methods for a regulator in a world of black boxes | NU-I | | Resolved (Lead): an explanatory floor before anything more complex (avoid the word "easy"); the network inherits an interpretable objective. Future-work slide to be reframed so |
+| 8 | Colloquial subtitle (in the tone of the title) | NU-I | | CLOSED 9 Nov (Lead): keep the current subtitle |
+| 9 | Reclassified NU-NI 9 Nov (Lead): wording is good, review later. DONE 8 Nov (draft), frame 2: Personal-motivation slide: why this work was dusted off; risk–desk debate; explainable methods for a regulator in a world of black boxes | NU-I | | Resolved (Lead): an explanatory floor before anything more complex (avoid the word "easy"); the network inherits an interpretable objective. Future-work slide to be reframed so |
 | 10 | "The question": a drawing or chart of the problem | NU-I | | DONE 8 Nov (illustration, training + separate paths).  Illustrative only (not test data), e.g. hedging-error distributions of the variance and ES hedges |
 | 11 | "The question": remove the instrument (solution) | NU-NI | | DONE 8 Nov |
 | 12 | Path-wise HMC slide: guide the audience | NU-I | | DONE 8 Nov (frame 5).  Lead: show quickly the classical hedged position, −C_t + φ_t S_t → −C_{t+1} + φ_t S_{t+1}, without much detail |
@@ -64,3 +64,11 @@ remain only in appendix tables (defined in the design record). Deck: 12 main fra
 ## Post-RiO
 - [ ] Regularisers: register the side-split hypothesis (function-space anchor for buyers vs W anchor) before any test use — see research/regularisers-exploratory.md, "Proposal for after RiO".
 - Q&A prep for "why not any regulariser?": talk/rio2026/QA.md.
+
+## 2026-11-09 — status (Lead)
+- Email to the organisers sent 9 Nov (morning): talk length, minicourse programme, abstract-change deadline. Waiting for reply.
+- Abstract re-send: pending the organisers' reply (proposal in abstract.md).
+- Timed rehearsal and cuts: wait for the confirmed slot length.
+- Zubelli has the deck ("Parece muito boa. Vamos marcar amanhã para conversar?"); not possible tomorrow, time to be agreed.
+- Speaker notes on every main frame (title to conclusions), timings in brackets, numbers as macros; out/rio2026-slides-notes.pdf.
+- [ ] When time allows: adversarial review of the deck by other agents (Risk / Editor / Referee roles) for feedback.
