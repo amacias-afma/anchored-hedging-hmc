@@ -54,3 +54,4 @@ remain only in appendix tables (defined in the design record). Deck: 12 main fra
 - 2026-11-08 (Lead question): why R_ES > 1. Explained on frame 10 (1 is the ceiling only in sample; out of sample pure ES overfits); dotted reference line at R_ES = 1 in the frontier figures.
 - 2026-11-08 (Lead): Gamma term removed from frame 3 (never used again); replaced by symmetric vs skewed hedging error, which the example frame then shows (GBM similar, Merton different).
 - 2026-11-08 (Lead): anchor frame states why L1 and not L2: keeps the ES problem an LP (one constraint per scenario, 15,000 per date; a quadratic term makes every date a large QP) and gives an exact penalty.
+- 2026-11-08 (Lead): co-author J. P. Zubelli, Khalifa University; title slide with per-author affiliations and three logos.
