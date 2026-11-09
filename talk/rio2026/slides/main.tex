@@ -142,12 +142,13 @@ The local hedging error (discounted):
 \end{frame}
 
 \begin{frame}{The anchor}  % 2.5 min
+\setlength{\abovedisplayskip}{3pt}\setlength{\belowdisplayskip}{3pt}
 \begin{enumerate}
   \item \textbf{Excess variance is a norm.} With $h = [K, X]$, $\tfrac1N h^\top h = V\Lambda V^\top$ and $W = V\Lambda^{1/2}$, for every $q$:
   \[ \tfrac1N\lVert hq - y\rVert^2 \;=\; \underbrace{\tfrac1N\lVert hq^\star - y\rVert^2}_{\text{minimum variance}} \;+\; \underbrace{\lVert W^\top(q - q^\star)\rVert_2^2}_{\text{excess over the variance hedge}} . \]
-  \item \textbf{Swap L2 for L1.} Penalise the distance to the variance hedge in the same axes:
+  \item \textbf{Swap L2 for L1}, to keep the ES problem linear: it has one constraint per scenario (15{,}000 per date), and a quadratic term would turn every date into a large QP. L1 is also an exact penalty (finite $\gamma^\star$):
   \[ \min_\psi\ \ES_\alpha\bigl(L(\psi)\bigr) + \gamma\,\lVert W^\top(q(\psi) - q^\star)\rVert_1 . \]
-  \item \textbf{Still one linear program}: $\gamma = 0$ is pure ES; $\gamma \ge \gamma^\star$ (finite, exact penalty) returns the variance hedge.
+  \item $\gamma = 0$: pure ES; $\gamma \ge \gamma^\star$: the variance hedge.
   \item \textbf{It is the desk's problem with the capital charge inside.} If the desk minimises its distance to the variance hedge plus a cost $k$ per unit of ES,
   \[ \min_\psi\ d(\psi) + k\,\ES_\alpha(\psi) \iff \min_\psi\ \ES_\alpha(\psi) + \tfrac1k\, d(\psi),\qquad \gamma = 1/k , \]
   with $d = \lVert W^\top(q-q^\star)\rVert_1$ in currency, like ES. Free capital: variance hedge; very expensive capital: pure ES.
