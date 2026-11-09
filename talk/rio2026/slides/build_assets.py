@@ -238,6 +238,8 @@ def frame_ax(ax, xmax=1.12, ymin=-0.08, ymax=1.4):
     ax.add_patch(plt.Rectangle((0, 0.5), 0.5, ymax - 0.5, color="0.92", zorder=0, lw=0))
     ax.plot([0, 1], [0, 1], ls="--", lw=0.8, color="0.6", zorder=1)
     ax.axhline(0, color="0.8", lw=0.6, zorder=0)
+    ax.axhline(1, color="0.6", lw=0.7, ls=":", zorder=1)
+    ax.text(xmax - 0.02, 1.02, "pure ES", ha="right", va="bottom", fontsize=6, color="0.5")
     ax.set_xlim(-0.03, xmax)
     ax.set_ylim(ymin, ymax)
 
@@ -295,7 +297,8 @@ for ax, (gen, side) in zip(axes, CELLS):
     ax.set_title(f"{NAME[gen]}\n{side}: H1 {'holds' if ok else 'fails'}", fontsize=8.5)
     ax.set_xlabel(XL, fontsize=8)
 axes[0].set_ylabel(YL)
-fig.text(0.995, 0.005, "test set, 10 seeds, medians; pure ES at (1, 1), variance hedge at (0, 0); shaded: H1 target",
+fig.text(0.995, 0.005, "test set, 10 seeds, medians; pure ES at (1, 1), variance hedge at (0, 0); shaded: H1 target; "
+         "above the dotted line: lower out-of-sample ES than pure ES itself",
          ha="right", va="bottom", fontsize=6.5, color="0.4")
 fig.tight_layout(rect=(0, 0.04, 1, 1))
 fig.savefig(FIG / "frontier-test.pdf")
