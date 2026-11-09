@@ -55,3 +55,4 @@ remain only in appendix tables (defined in the design record). Deck: 12 main fra
 - 2026-11-08 (Lead): Gamma term removed from frame 3 (never used again); replaced by symmetric vs skewed hedging error, which the example frame then shows (GBM similar, Merton different).
 - 2026-11-08 (Lead): anchor frame states why L1 and not L2: keeps the ES problem an LP (one constraint per scenario, 15,000 per date; a quadratic term makes every date a large QP) and gives an exact penalty.
 - 2026-11-08 (Lead): co-author J. P. Zubelli, Khalifa University; title slide with per-author affiliations and three logos.
+- 2026-11-08 (Lead): affiliation logos (AFMA, USM, KU) in the top-right of every frame after the title, drawn as an overlay (no space taken); logo backgrounds made transparent.

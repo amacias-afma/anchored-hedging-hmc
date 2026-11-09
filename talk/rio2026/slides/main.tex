@@ -9,12 +9,17 @@
 \documentclass[aspectratio=169,10pt]{beamer}
 \usepackage[utf8]{inputenc}
 % T1 + lmodern not available in this TeX install; OT1 Computer Modern (Type 1 via amsfonts)
-\usepackage{amsmath,amssymb,booktabs,xcolor,graphicx,adjustbox}
+\usepackage{amsmath,amssymb,booktabs,xcolor,graphicx,adjustbox,tikz}
 
 \usetheme{default}
 \usecolortheme{seahorse}
 \setbeamertemplate{navigation symbols}{}
-\setbeamertemplate{footline}{\hfill\insertframenumber\hspace{2mm}\vspace{2mm}}
+\setbeamertemplate{footline}{\ifnum\thepage>1\begin{tikzpicture}[remember picture,overlay]
+  \node[anchor=north east, inner sep=0pt] at ([xshift=-2.5mm,yshift=-1.6mm]current page.north east)
+  {\includegraphics[height=0.5cm]{logos/afma}\hspace{1.2mm}\includegraphics[height=0.5cm]{logos/usm}\hspace{1.2mm}\includegraphics[height=0.46cm]{logos/khalifa}};
+\end{tikzpicture}\fi\hfill\insertframenumber\hspace{2mm}\vspace{2mm}}
+% affiliation logos in the frame-title band (overlay: takes no vertical space)
+
 \setbeamertemplate{itemize items}[circle]
 
 % ---- placeholder / result machinery ----------------------------------------
