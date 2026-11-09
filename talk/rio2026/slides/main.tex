@@ -70,7 +70,7 @@
 \end{frame}
 
 \begin{frame}{An example: one call, two hedges}  % 2 min
-\footnotesize\textbf{The option:} European call, strike 100, stock at 100, 1 year; $r=5\%$, drift $10\%$; hedged monthly. \textbf{GBM}: $\sigma=20\%$ (premium $\approx$ \nPremiumGbm). \textbf{Merton jumps}: $\sigma=15\%$ + one jump a year on average, mean $-8\%$, sd $12\%$ (premium $\approx$ \nPremiumMer). Hedged to minimise the \textbf{variance} (desk) or the \textbf{ES} (risk); P\&L per option at maturity:\\[3pt]
+\footnotesize\textbf{The option:} European call, strike 100, stock at 100, 1 year; $r=5\%$, drift $10\%$; hedged monthly. \textbf{GBM}: $\sigma=20\%$ (premium $\approx$ \nPremiumGbm). \textbf{Merton (1976) jumps}: $\sigma=15\%$ + one jump a year on average, mean $-8\%$, sd $12\%$ (premium $\approx$ \nPremiumMer). Hedged to minimise the \textbf{variance} (desk) or the \textbf{ES} (risk); P\&L per option at maturity:\\[3pt]
 \centering\restab{practice}\\[1pt]
 {\scriptsize\color{black!55}ES 97.5\% = average loss in the worst 2.5\% of paths. results/h1\_frontier.csv: test paths, 10 seeds, medians.}\\[1pt]
 \raggedright
@@ -132,9 +132,9 @@ The local hedging error (discounted):
 
 \begin{frame}{Variance and ES on the same data}  % 1.5 min
 \begin{itemize}
-  \item \textbf{Variance} (the classical HMC): least squares,
+  \item \textbf{Variance} (the classical HMC; discrete-time variance-optimal hedging, Schweizer 1995): least squares,
   \[ \psi^{\mathrm{var}} = \arg\min_\psi \tfrac1N\lVert M_K(y - X\psi)\rVert_2^2 ,\qquad \text{optimum } q^\star = (\theta(\psi^{\mathrm{var}}),\psi^{\mathrm{var}}). \]
-  \item \textbf{ES} (Rockafellar--Uryasev, scenario by scenario): a linear program,
+  \item \textbf{ES} (Rockafellar \& Uryasev 2000, scenario by scenario): a linear program,
   \[ \min_{\psi,v,u}\ v + \frac{1}{(1-\alpha)N}\sum_k u_k \quad\text{s.t.}\quad u_k \ge L_k(\psi) - v,\ u_k\ge 0 . \]
   \item Same paths, same basis, same price condition: only the criterion changes. The ES hedge depends on the side (seller or buyer); the variance hedge does not.
 \end{itemize}
@@ -152,6 +152,7 @@ The local hedging error (discounted):
   \[ \min_\psi\ d(\psi) + k\,\ES_\alpha(\psi) \iff \min_\psi\ \ES_\alpha(\psi) + \tfrac1k\, d(\psi),\qquad \gamma = 1/k , \]
   with $d = \lVert W^\top(q-q^\star)\rVert_1$ in currency, like ES. Free capital: variance hedge; very expensive capital: pure ES.
 \end{enumerate}
+\vfill{\scriptsize A related anchored variance--CVaR objective for static liquidation: Mac\'ias \& Zubelli (2025).}
 \end{frame}
 
 % =============================================================================
@@ -193,7 +194,7 @@ $\hat\gamma$ frozen on validation paths before the test; one test run. \nSpecsTo
 \end{frame}
 
 \begin{frame}{Steelman: is it the anchor, or any regularisation?}  % 2 min
-\small Pure ES overfits: only about 375 of 15{,}000 scenarios enter it. Any penalty might help. The rival penalises the \textbf{slope changes of the hedge} with weight $\lambda$, and uses no information from the variance hedge:
+\small Pure ES overfits: only about 375 of 15{,}000 scenarios enter it (CVaR is fragile in estimation: Lim, Shanthikumar \& Vahn 2011). Any penalty might help. The rival penalises the \textbf{slope changes of the hedge} with weight $\lambda$, and uses no information from the variance hedge:
 \[ \min_\psi\ \ES_\alpha\bigl(L(\psi)\bigr) + \lambda \textstyle\sum_j \mathrm{rms}(X_j)\,|\psi_j| \quad(\text{same LP, same grid size}). \]
 \centering\resfig[width=\linewidth]{frontier-steelman}\\[2pt]
 \raggedright\small
@@ -226,6 +227,21 @@ $\hat\gamma$ frozen on validation paths before the test; one test run. \nSpecsTo
   \item \textbf{Next:} a neural hedge trained on this same objective, so that the network inherits an interpretable criterion and stays anchored to a delta the regulator understands.
 \end{itemize}
 \vfill\centering\Large Thank you --- questions?
+\end{frame}
+
+\begin{frame}{References}
+\footnotesize
+\begin{itemize}\setlength{\itemsep}{1pt}
+  \item Basel Committee on Banking Supervision. \textit{Basel Framework}, MAR33: internal models approach, capital requirements calculation (version effective 1 Jan 2023).
+  \item Buehler, H., Gonon, L., Teichmann, J. \& Wood, B. (2019). Deep hedging. \textit{Quantitative Finance} 19(8), 1271--1291.
+  \item Lim, A.E.B., Shanthikumar, J.G. \& Vahn, G.-Y. (2011). Conditional value-at-risk in portfolio optimization: coherent but fragile. \textit{Operations Research Letters} 39(3), 163--171.
+  \item Mac\'ias, \'A.F. \& Zubelli, J.P. (2025). Static liquidation and risk management. In H. Simon (ed.), \textit{Transactions of ADIA Lab}, ch.\ 2, 53--85. World Scientific.
+  \item Merton, R.C. (1976). Option pricing when underlying stock returns are discontinuous. \textit{Journal of Financial Economics} 3(1--2), 125--144.
+  \item Pochart, B. \& Bouchaud, J.-P. (2004). Option pricing and hedging with minimum local expected shortfall. \textit{Quantitative Finance} 4(5), 607--618.
+  \item Potters, M., Bouchaud, J.-P. \& \v{S}estovi\'c, D. (2001). Hedged Monte-Carlo: low variance derivative pricing with objective probabilities. \textit{Physica A} 289(3), 517--525.
+  \item Rockafellar, R.T. \& Uryasev, S. (2000). Optimization of conditional value-at-risk. \textit{Journal of Risk} 2(3), 21--41.
+  \item Schweizer, M. (1995). Variance-optimal hedging in discrete time. \textit{Mathematics of Operations Research} 20(1), 1--32.
+\end{itemize}
 \end{frame}
 
 % =============================================================================

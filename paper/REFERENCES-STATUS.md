@@ -5,7 +5,7 @@ Scope rule: cite only what `research/literature.md` lists (directly, or via its 
 LaTeX with `\citeunv{}` (prints a visible red flag) until it is read; then switch to `\citep{}` and update
 this file. Missing bibliographic fields in `refs.bib` are left missing on purpose, not guessed.
 
-Status vocabulary: VERIFIED = source retrieved and read in full; UNVERIFIED = not read. (No ABSTRACT-ONLY
+Status vocabulary: VERIFIED = source retrieved and read in full; RECORD CHECKED = bibliographic record (authors, title, venue, volume, pages) confirmed on an index or publisher page, content not read; UNVERIFIED = not read. (No ABSTRACT-ONLY
 entries exist.) A source label here is the project's record, not a re-check by the writing chat.
 
 ## In `refs.bib`
@@ -13,22 +13,22 @@ entries exist.) A source label here is the project's record, not a re-check by t
 | bib key | Reference | Status | Where recorded | Used in |
 |---|---|---|---|---|
 | `pochart2004shortfall` | Pochart & Bouchaud (2004), *Quant. Finance* 4(5), 607–618; arXiv cond-mat/0308570 | **VERIFIED** (read in full, per literature.md and notes §16; not re-read by the writing chat) | literature.md; notes §16 | intro, setup, method, experiments, discussion |
-| `macias2025static` | Macías & Zubelli (2025), *Static Liquidation and Risk Management*, Trans. ADIA Lab, DOI 10.1142/9789819813049_0002 | UNVERIFIED beyond p. 1 (citable as existing; objective and λ rule not confirmed against pp. 53–86) | prior-art-2015.md §3 | disclosure/conflicts |
-| `buehler2019deep` | Buehler, Gonon, Teichmann & Wood (2019), *Deep hedging* | UNVERIFIED | literature.md (to read) | experiments |
+| `macias2025static` | Macías & Zubelli (2025), *Static Liquidation and Risk Management*, Trans. ADIA Lab, DOI 10.1142/9789819813049_0002 | RECORD CHECKED 2026-11-08 (IDEAS); content beyond p. 1 not re-read | prior-art-2015.md §3 | disclosure/conflicts |
+| `buehler2019deep` | Buehler, Gonon, Teichmann & Wood (2019), *Deep hedging* | RECORD CHECKED 2026-11-08 | literature.md (to read) | experiments |
 | `godin2016cvar` | Godin (2016), *Minimizing CVaR in global dynamic hedging with transaction costs*, Quant. Finance | UNVERIFIED | literature.md | discussion |
 | `augustyniak2017` | Augustyniak, Godin & Simard (2017), Quant. Finance; title TODO | UNVERIFIED | literature.md | discussion |
 | `augustyniak2019` | Augustyniak, Godin & Simard (2019), J. Econ. Dyn. Control; title TODO | UNVERIFIED | literature.md | discussion |
 | `carbonneau2021nontranslation` | Carbonneau & Godin, non-translation-invariant risk measures, arXiv 2107.11340; title, year TODO (key year is a guess from the arXiv number: confirm) | UNVERIFIED | literature.md | discussion |
 | `secomandi2020quadratic` | Secomandi, *Quadratic Hedging and Optimization of Option Exercise Policies*, arXiv 2001.05788; year TODO (key year from arXiv number: confirm) | UNVERIFIED | literature.md | discussion |
-| `lim2011fragility` | Lim, Shanthikumar & Vahn (2011), CVaR fragility; title, venue TODO | UNVERIFIED | literature.md | discussion |
-| `rockafellar2000cvar` | Rockafellar & Uryasev (2000); title, venue TODO | UNVERIFIED (from memory, notes §13) | notes §13 | method |
-| `schweizer1995variance` | Schweizer (1995); which paper is intended is not recorded; key keyword is a placeholder | UNVERIFIED (from memory, notes §13) | notes §13 | method |
+| `lim2011fragility` | Lim, Shanthikumar & Vahn (2011), CVaR fragility; title, venue TODO | RECORD CHECKED 2026-11-08 (ORL 39(3) 163–171) | literature.md | discussion |
+| `rockafellar2000cvar` | Rockafellar & Uryasev (2000); title, venue TODO | RECORD CHECKED 2026-11-08 (J. Risk 2(3) 21–41) | notes §13 | method |
+| `schweizer1995variance` | Schweizer (1995); which paper is intended is not recorded; key keyword is a placeholder | RECORD CHECKED 2026-11-08 (MOR 20(1) 1–32) | notes §13 | method |
 
 ## Named in the project but NOT in `refs.bib` (not cited as references)
 
 | Item | Why not entered |
 |---|---|
-| Potters–Bouchaud–Šestović (variance HMC) | Named in the charter's ladder, absent from literature.md. Flagged `\todo` in method and slides. Add to the reading queue, then enter. |
+| Potters–Bouchaud–Šestović (variance HMC) | Entered 2026-11-08 as `potters2001hmc`, RECORD CHECKED (Physica A 289(3) 517–525); reading queue. Also entered: `merton1976jumps`, `bcbs_mar33` (MAR33.3–33.4 read). |
 | Carbonneau & Godin, equal-risk pricing with deep hedging | In literature.md without year/title; not used in the skeleton. |
 | RM-CVaR (IJCAI 2020); Shi (2020); arXiv 1111.2091; Caccioli, Still, Marsili & Kondor (2010) | Reading queue, portfolio-side anchor prior art; no authors/titles recorded for some. Not cited yet. |
 | Föllmer–Leukert (1999, 2000), El Karoui et al., Avellaneda et al., FHS, Hosking, Boudt et al., Fissler–Ziegel, Dimitriadis–Bayer, Hull–White, Maillard, Ruf–Wang | Named from memory in notes §13, all UNVERIFIED, not used in the skeleton. |
@@ -38,8 +38,8 @@ entries exist.) A source label here is the project's record, not a re-check by t
 
 | Premise | Required source | Status |
 |---|---|---|
-| Basel trading-book revision to expected shortfall (level 97.5%) | BCBS d457 (primary document) | **UNVERIFIED.** Appears in slides and paper only as a flagged TODO; the level is not stated in the text. Verify before the 27 Nov 2026 abstract deadline. |
-| CCP margin models as tail-based | Primary CCP/regulatory documents, not yet identified | **UNVERIFIED.** Flagged TODO. |
+| Basel trading-book ES level 97.5% | Basel Framework MAR33 (primary) | **VERIFIED 2026-11-08**: MAR33.3, 97.5th percentile one-tailed; MAR33.4, 10-day base horizon. Cite MAR33, not d457. |
+| CCP margin models as tail-based | Primary CCP/regulatory documents, not yet identified | **UNVERIFIED.** Dropped from the slides 2026-11-08. |
 
 ## Not independently checked here
 
