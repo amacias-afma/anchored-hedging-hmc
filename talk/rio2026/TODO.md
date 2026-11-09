@@ -11,7 +11,7 @@ Tags: U urgent / NU not urgent; I important / NI not important. Priority: U-I fi
 | 4 | Explain the introduction of the anchor better ("Three problems") | U-I (agreed) | | DONE 8 Nov: own frame 7 | Core contribution; one slide of its own: identity → excess variance → L1 → LP |
 | 5 | Reduce the number of slides | U-I (agreed) | | DONE 8 Nov: 11 frames, rest in appendix; 20-min slot, draft 24 min. Discuss first what is shown. Removed slides go to the appendix for now, decided later (Lead) |
 | 6 | Add USM affiliation | NU-I | | DONE on the title slide 2026-11-08. Lead decision: registered at RiO as USM academic, authorised by USM; deliberate exception to PLAN_POSICIONAMIENTO §3 (record it in project 30). Pending: exact affiliation string as registered; Zubelli's own affiliation |
-| 7 | AFMA and USM logos | NU-I | | Depends on #6 |
+| 7 | AFMA and USM logos | NU-I | | DONE 2026-11-08: logos supplied by the Lead, on the title slide (logos/) |
 | 8 | Colloquial subtitle (in the tone of the title) | NU-I | | |
 | 9 | DONE 8 Nov (draft, Lead to revise wording), frame 2: Personal-motivation slide: why this work was dusted off; risk–desk debate; explainable methods for a regulator in a world of black boxes | NU-I | | Resolved (Lead): an explanatory floor before anything more complex (avoid the word "easy"); the network inherits an interpretable objective. Future-work slide to be reframed so |
 | 10 | "The question": a drawing or chart of the problem | NU-I | | DONE 8 Nov (illustration, training + separate paths).  Illustrative only (not test data), e.g. hedging-error distributions of the variance and ES hedges |
