@@ -39,7 +39,8 @@ def _lp(c, a_ub, b_ub, bounds):
 def es_lp(yt, xt, eps, alpha, anchor=None):
     """min_psi ES_alpha(eps (yt - xt psi)) [+ gamma ||G (psi - psi0)||_1] as one LP.
 
-    ``anchor`` = (gamma, G, psi0) or None. Columns of ``xt`` are scaled for conditioning (same LP).
+    ``anchor`` = (gamma, G, psi0) or (gamma, G, psi0, c) or None; with c the penalty is
+    gamma ||G psi + c||_1 (psi0 ignored). Columns of ``xt`` are scaled for conditioning (same LP).
     Returns (psi, objective value).
     """
     n, q = xt.shape
@@ -55,7 +56,8 @@ def es_lp(yt, xt, eps, alpha, anchor=None):
     if anchor is None:
         x, fun = _lp(c, a1.tocsr(), b1, bounds)
         return x[:q] / d, fun
-    gamma, g, psi0 = anchor
+    gamma, g, psi0 = anchor[:3]
+    rhs = -anchor[3] if len(anchor) > 3 else g @ psi0  # G psi - eta <= rhs ; -G psi - eta <= -rhs
     gs = g / d  # G psi = gs psi_s
     m = gs.shape[0]
     z = sparse.csr_matrix((m, 1 + n))
@@ -64,7 +66,7 @@ def es_lp(yt, xt, eps, alpha, anchor=None):
     a3 = sparse.hstack([sparse.csr_matrix(-gs), z, -eye])  # -G psi - eta <= -G psi0
     a1e = sparse.hstack([a1, sparse.csr_matrix((n, m))])
     a_ub = sparse.vstack([a1e, a2, a3]).tocsr()
-    b_ub = np.concatenate([b1, g @ psi0, -(g @ psi0)])
+    b_ub = np.concatenate([b1, rhs, -rhs])
     c = np.concatenate([c, np.full(m, gamma)])
     bounds = bounds + [(0.0, None)] * m
     x, fun = _lp(c, a_ub, b_ub, bounds)
@@ -85,14 +87,14 @@ class PathwiseHMC:
     """Backward recursion for case "var", "es" or "anchor" on P-paths."""
 
     def __init__(self, r, dt, payoff, basis, strike, case="var", side="seller", alpha=0.975, gamma=0.0):
-        if case not in ("var", "es", "anchor", "es_reg"):
+        if case not in ("var", "es", "anchor", "es_reg", "anchor_raw", "anchor_fn", "es_wnorm"):
             raise ValueError(case)
         self.r, self.dt, self.payoff, self.basis, self.strike = r, dt, payoff, basis, strike
         self.case, self.side, self.alpha, self.gamma = case, side, alpha, gamma
         self.eps = 1.0 if side == "seller" else -1.0
 
     # ------------------------------------------------------------------ one date
-    def solve_date(self, k_mat, b_mat, dx, y):
+    def solve_date(self, k_mat, b_mat, dx, y, s_now=None):
         """Return theta, psi and diagnostics for one date (exposed for tests)."""
         x = b_mat * dx[:, None]
         u, sv, _ = np.linalg.svd(k_mat, full_matrices=False)  # rank-revealing (2015 basis ~1e18)
@@ -105,13 +107,28 @@ class PathwiseHMC:
             psi = psi_var
         else:
             anchor = None
-            if self.case == "anchor" and self.gamma > 0:
-                # W'(q - q*) = W' D (psi - psi*), D = [-(K'K)^{-1} K' X ; I]
+            if self.case in ("anchor", "anchor_raw", "es_wnorm") and self.gamma > 0:
+                # q(psi) = q0 + D psi, D = [-(K'K)^{-1} K' X ; I], q0 = [(K'K)^{-1} K' y ; 0]
                 h = np.column_stack([k_mat, x])
-                lam, v = np.linalg.eigh(h.T @ h / h.shape[0])
-                w = v * np.sqrt(np.clip(lam, 0.0, None))
                 dmat = np.vstack([-np.linalg.lstsq(k_mat, x, rcond=None)[0], np.eye(x.shape[1])])
-                anchor = (self.gamma, w.T @ dmat, psi_var)
+                if self.case == "anchor_raw":  # ||q - q*||_1, raw coefficients (exploratory)
+                    anchor = (self.gamma, dmat, psi_var)
+                else:
+                    lam, v = np.linalg.eigh(h.T @ h / h.shape[0])
+                    w = v * np.sqrt(np.clip(lam, 0.0, None))
+                    if self.case == "anchor":  # W'(q - q*) = W' D (psi - psi*)
+                        anchor = (self.gamma, w.T @ dmat, psi_var)
+                    else:  # es_wnorm: ||W' q(psi)||_1, no variance optimum (exploratory)
+                        q0 = np.concatenate([np.linalg.lstsq(k_mat, y, rcond=None)[0], np.zeros(x.shape[1])])
+                        anchor = (self.gamma, w.T @ dmat, psi_var, w.T @ q0)
+            elif self.case == "anchor_fn" and self.gamma > 0:
+                # function-space anchor on a quantile grid of S_t (exploratory):
+                # (1/M) sum_m rms(dS~) |phi(s_m) - phi*(s_m)|, s_m = M = 50 quantiles of S_t,
+                # a cheap stand-in for (1/N) sum_k |dS~_k (phi(S_k) - phi*(S_k))|
+                srt = np.argsort(s_now) if s_now is not None else np.arange(x.shape[0])
+                idx = srt[np.linspace(0, srt.size - 1, 50).round().astype(int)]
+                g = np.sqrt(np.mean(dx**2)) * b_mat[idx] / idx.size
+                anchor = (self.gamma, g, psi_var)
             elif self.case == "es_reg" and self.gamma > 0 and x.shape[1] > 2:
                 kinks = np.arange(2, x.shape[1])
                 g = np.zeros((kinks.size, x.shape[1]))
@@ -141,7 +158,7 @@ class PathwiseHMC:
             else:
                 ctx = self.basis.context(s, s1, self.strike, self.r, self.dt)
                 k_mat, b_mat = self.basis.design_c(s, ctx), self.basis.design_phi(s, ctx)
-            theta, psi, psi_var, info = self.solve_date(k_mat, b_mat, dx, y)
+            theta, psi, psi_var, info = self.solve_date(k_mat, b_mat, dx, y, s)
             self.ctx[j], self.theta[j], self.psi[j], self.diag[j] = ctx, theta, psi, info
             y_next = k_mat @ theta
         self.price = float(self.theta[0][0])
