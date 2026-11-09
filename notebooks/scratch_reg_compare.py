@@ -8,7 +8,7 @@ variance hedge and pure ES once, then each regulariser over its own grid:
   anchor_raw  ES + g ||q - q*||_1                (raw coefficients, no W)
   anchor_fn   ES + g mean_m rms(dS)|phi - phi*|  (function space, 50 quantiles of S_t)
   es_wnorm    ES + g ||W' q||_1                  (W-norm of q, no variance optimum)
-Usage: python notebooks/scratch_reg_compare.py <out_csv> <generators> <seeds a:b>
+Usage: python notebooks/scratch_reg_compare.py <out_csv> <generators> <seeds a:b> [case=g1,g2]
 """
 import sys, time, pathlib
 import numpy as np, pandas as pd
@@ -33,6 +33,9 @@ GRIDS = {
     "anchor_fn": [0.03, 0.1, 0.3, 1.0, 3.0],
     "es_wnorm": [0.003, 0.01, 0.03, 0.1, 0.3],
 }
+if len(sys.argv) > 4:  # optional grid override "case=g1,g2" (post-hoc extensions, LOG 2026-11-09)
+    c, gs = sys.argv[4].split("=")
+    GRIDS = {c: [float(v) for v in gs.split(",")]}
 call = lambda s: np.maximum(s - K, 0.0)
 GENS = {
     "V2": (12, lambda m, seed: simulate_gbm(S0, MU, 0.20, T, 12, m, seed=seed)),
