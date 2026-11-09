@@ -186,6 +186,28 @@ for gen in ("V2", "V4"):
 lines.append(r"\bottomrule\end{tabular}")
 (TAB / "prices.tex").write_text("\n".join(lines) + "\n")
 
+# one hedge for both: variance / pure ES / anchor at gamma_hat, terminal P&L, test medians (Merton)
+lines = [r"\begin{tabular}{ll ccc}\toprule",
+         r" & & variance hedge & pure ES hedge & anchored, $\hat\gamma$ \\ \midrule"]
+for side in ("seller", "buyer"):
+    x = fr[(fr.generator == "V4") & (fr.side == side)].set_index("gamma")
+    gh = h1[(h1.generator == "V4") & (h1.side == side)].gamma_hat.iloc[0]
+    cols = [np.inf, 0.0, gh]
+    lines.append(f"{side} & P\\&L std & " + " & ".join(f"{x.loc[c, 'term_std_median']:.2f}" for c in cols) + r" \\")
+    lines.append(f" & P\\&L ES 97.5\\% & " + " & ".join(f"{x.loc[c, 'term_es_median']:.2f}" for c in cols) + r" \\")
+    lines.append(f" & initial hedge & " + " & ".join(f"{x.loc[c, 'hedge0_median']:.2f}" for c in cols) + r" \\")
+    if side == "seller":
+        lines.append(r"\addlinespace")
+lines.append(r"\bottomrule\end{tabular}")
+(TAB / "onehedge.tex").write_text("\n".join(lines) + "\n")
+x = fr[(fr.generator == "V2") & (fr.side == "seller")].set_index("gamma")
+gh = h1[(h1.generator == "V2") & (h1.side == "seller")].gamma_hat.iloc[0]
+mac("nGsTermEsVar", f2(x.loc[np.inf, "term_es_median"]))
+mac("nGsTermEsEs", f2(x.loc[0.0, "term_es_median"]))
+mac("nGsTermEsAn", f2(x.loc[gh, "term_es_median"]))
+mac("nGsTermStdVar", f2(x.loc[np.inf, "term_std_median"]))
+mac("nGsTermStdAn", f2(x.loc[gh, "term_std_median"]))
+
 # mid-life slope (flattening): pure ES vs variance, V4
 for side, tag in (("seller", "Seller"), ("buyer", "Buyer")):
     y = fr[(fr.generator == "V4") & (fr.side == side)].set_index("gamma")

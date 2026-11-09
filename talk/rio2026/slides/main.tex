@@ -105,8 +105,11 @@ How much of that extra variance buys tail protection out of sample, and how much
 \raggedright\small
 \begin{itemize}
   \item \textbf{With jumps, risk loads the tail into the price:} the seller, exposed to the crash, asks more (\nPriceMerSel{} vs \nPriceMerVar); the buyer bids less (\nPriceMerBuy). Under GBM the three prices nearly coincide.
-  \item \textbf{Where the loading comes from} (exact, same price condition): $C^{ES}_t - C^{\mathrm{var}}_t = e^{-r\Delta t}\E[C^{ES}_{t+1} - C^{\mathrm{var}}_{t+1}] - (\varphi^{ES} - \varphi^{\mathrm{var}})\,\E[\Delta\tilde S]$. The price moves only through the hedge gap times the expected stock gain: with drift $= r$ all prices coincide, and the bid/ask band is not a property of ES as such.
+  \item The loading enters only through the hedge gap times the expected stock gain (exact identity, appendix): with drift $= r$ all prices coincide.
 \end{itemize}
+\begin{block}{}\centering\bfseries
+The desk hedges by variance, but its capital is charged on ES. How do you charge the desk for a risk its hedge does not see?
+\end{block}
 \end{frame}
 
 % =============================================================================
@@ -144,7 +147,10 @@ The local hedging error (discounted):
   \[ \tfrac1N\lVert hq - y\rVert^2 \;=\; \underbrace{\tfrac1N\lVert hq^\star - y\rVert^2}_{\text{minimum variance}} \;+\; \underbrace{\lVert W^\top(q - q^\star)\rVert_2^2}_{\text{excess over the variance hedge}} . \]
   \item \textbf{Swap L2 for L1.} Penalise the distance to the variance hedge in the same axes:
   \[ \min_\psi\ \ES_\alpha\bigl(L(\psi)\bigr) + \gamma\,\lVert W^\top(q(\psi) - q^\star)\rVert_1 . \]
-  \item \textbf{Still one linear program}, and $\gamma$ is dimensionless: $\gamma = 0$ is pure ES; $\gamma \ge \gamma^\star$ (finite, exact penalty) returns the variance hedge. Tracing $\gamma$ traces the variance--ES frontier.
+  \item \textbf{Still one linear program}: $\gamma = 0$ is pure ES; $\gamma \ge \gamma^\star$ (finite, exact penalty) returns the variance hedge.
+  \item \textbf{It is the desk's problem with the capital charge inside.} If the desk minimises its distance to the variance hedge plus a cost $k$ per unit of ES,
+  \[ \min_\psi\ d(\psi) + k\,\ES_\alpha(\psi) \iff \min_\psi\ \ES_\alpha(\psi) + \tfrac1k\, d(\psi),\qquad \gamma = 1/k , \]
+  with $d = \lVert W^\top(q-q^\star)\rVert_1$ in currency, like ES. Free capital: variance hedge; very expensive capital: pure ES.
 \end{enumerate}
 \end{frame}
 
@@ -194,7 +200,42 @@ $\hat\gamma$ frozen on validation paths before the test; one test run. \nSpecsTo
 \textbf{H1b} (registered): at their validation choices ($\hat\gamma$ dot, $\hat\lambda$ square) the anchor scores higher ($R_{ES} - R_V$) in $\ge 9/10$ seeds. Holds in \nHonebHolds{}/4; in GBM buyer the two cannot be told apart.
 \end{frame}
 
-\begin{frame}{What this does and does not show}  % 1.5 min
+\begin{frame}{One hedge per position, both criteria inside}  % 1.5 min
+\begin{columns}[T]
+\column{0.55\textwidth}
+\centering\small Merton jumps, P\&L per option at maturity\\[3pt]
+\restab{onehedge}\\[2pt]
+{\scriptsize\color{black!55}results/h1\_frontier.csv: test paths, 10 seeds, medians}
+\column{0.43\textwidth}\small
+\begin{itemize}
+  \item \textbf{Desk:} keeps a P\&L std close to its own and a hedge close to its delta; desk and risk now share one hedge and one price per position.
+  \item \textbf{Risk:} keeps most of the ES reduction.
+  \item \textbf{GBM, seller:} the anchor beats both: ES \nGsTermEsAn{} vs \nGsTermEsEs{} (pure ES) and \nGsTermEsVar{} (variance), with std \nGsTermStdAn{} vs \nGsTermStdVar.
+  \item $\gamma$ is a policy choice, set once: the inverse of what a unit of ES costs the desk.
+\end{itemize}
+\end{columns}
+\vfill\footnotesize Each side gives up a fraction of what it gives up today. $\hat\gamma$ was chosen statistically on validation paths, not from a capital cost; our ES is local and per period, Basel's is a 10-day portfolio ES; how banks allocate capital to desks varies.
+\end{frame}
+
+\begin{frame}{Conclusions}  % 1.5 min
+\begin{itemize}
+  \item Variance on the desk and ES in risk pick different hedges; the gap is measurable out of sample on both axes.
+  \item One linear program anchors the ES hedge to the variance hedge: it keeps most of the out-of-sample tail gain for about a third of the variance cost (\nHoneHolds{}/4 cells, registered).
+  \item Generic regularisation recovers the tail gain but not the variance; the anchor does both (\nHonebHolds{}/4 cells).
+  \item Limits: one basis, one payoff, synthetic data; Pochart \& Bouchaud's own setup not yet replicated (appendix).
+  \item \textbf{Next:} a neural hedge trained on this same objective, so that the network inherits an interpretable criterion and stays anchored to a delta the regulator understands.
+\end{itemize}
+\vfill\centering\Large Thank you --- questions?
+\end{frame}
+
+% =============================================================================
+\appendix
+\begin{frame}{Appendix: one hedging date, both distributions}
+\centering\resfig[width=0.9\linewidth]{illustration-problem}\\[4pt]
+\raggedright\small Fitted to the tail, the hedge trims the loss tail (ES \nIllEsVar{} $\to$ \nIllEsEs) and widens the distribution (std \nIllSdVar{} $\to$ \nIllSdEs). Illustration, not a result. At $\alpha = 97.5\%$ only the scenarios beyond the VaR enter the objective; Pochart \& Bouchaud (2004) read the ES hedge as the economics of extreme losses.
+\end{frame}
+
+\begin{frame}{Appendix: what this does and does not show}
 \begin{columns}[T]
 \column{0.5\textwidth}
 \textbf{Shown}
@@ -213,21 +254,14 @@ $\hat\gamma$ frozen on validation paths before the test; one test run. \nSpecsTo
 \end{columns}
 \end{frame}
 
-\begin{frame}{Conclusions}  % 1.5 min
-\begin{itemize}
-  \item Variance on the desk and ES in risk pick different hedges; the gap is measurable out of sample on both axes.
-  \item One linear program anchors the ES hedge to the variance hedge: it keeps most of the out-of-sample tail gain for about a third of the variance cost (\nHoneHolds{}/4 cells, registered).
-  \item Generic regularisation recovers the tail gain but not the variance; the anchor does both (\nHonebHolds{}/4 cells).
-  \item \textbf{Next:} a neural hedge trained on this same objective, so that the network inherits an interpretable criterion and stays anchored to a delta the regulator understands.
+\begin{frame}{Appendix: where the price difference comes from}
+Under the same price condition, two criteria at the same date satisfy exactly
+\[ C^{ES}_t - C^{\mathrm{var}}_t = e^{-r\Delta t}\,\E\bigl[C^{ES}_{t+1} - C^{\mathrm{var}}_{t+1} \bigm| S_t\bigr] - (\varphi^{ES}_t - \varphi^{\mathrm{var}}_t)\,\E\bigl[\Delta\tilde S_t \bigm| S_t\bigr] . \]
+\begin{itemize}\small
+  \item The criterion moves the price only through the hedge gap times the expected discounted stock gain, $O((\mu - r)\Delta t)$ per date.
+  \item With $\mu = r$ every criterion and side gives the same price.
+  \item The seller-above, buyer-below band holds when the seller's ES hedge sits below the variance hedge and the buyer's above: Merton with down-jumps. Under GBM with monthly rebalancing it is tiny and even inverted. It is not a property of ES as such.
 \end{itemize}
-\vfill\centering\Large Thank you --- questions?
-\end{frame}
-
-% =============================================================================
-\appendix
-\begin{frame}{Appendix: one hedging date, both distributions}
-\centering\resfig[width=0.9\linewidth]{illustration-problem}\\[4pt]
-\raggedright\small Fitted to the tail, the hedge trims the loss tail (ES \nIllEsVar{} $\to$ \nIllEsEs) and widens the distribution (std \nIllSdVar{} $\to$ \nIllSdEs). Illustration, not a result. At $\alpha = 97.5\%$ only the scenarios beyond the VaR enter the objective; Pochart \& Bouchaud (2004) read the ES hedge as the economics of extreme losses.
 \end{frame}
 
 \begin{frame}{Appendix: H1, cell by cell}
