@@ -62,7 +62,7 @@
 \begin{itemize}
   \item The desk hedges an option to minimise the \textbf{variance} of its P\&L.
   \item Risk and capital read a \textbf{tail} measure of the same P\&L: expected shortfall (ES).
-  \item With an elliptical hedging error both pick the same hedge. For options they do not: discrete rebalancing leaves the asymmetric $\tfrac12\Gamma(\Delta S)^2$, and jumps make it worse.
+  \item When the hedging error is symmetric and thin-tailed, both criteria pick nearly the same hedge. When it is skewed, as with jumps, they part ways (example next).
   \item Each criterion leaves an exposure in the other that it never reports.
 \end{itemize}
 \vfill
