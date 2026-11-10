@@ -8,6 +8,9 @@ Reads (no number in main.tex is typed by hand):
   results/disclosure_counts.csv
   notebooks/scratch_pathwise_variance.csv, scratch_pathwise_es_V24.csv, scratch_pathwise_es_V1.csv
     (validation of the classical cases, research/validation-classical.md)
+  notebooks/f1_{selected,verdict,frontier_B}.csv, f1_nig_*.csv, scratch_f1_rivals_VN_*.csv
+    (EXPLORATORY, validation set B: anchor vs linear blend, research/f1-rivals-exploratory.md,
+     research/f1-nig-exploratory.md; never test data)
 Writes figures/*.pdf, tables/*.tex (bare tabular fragments) and numbers.tex (\\newcommand macros).
 """
 import glob
@@ -149,6 +152,21 @@ mac("nVfourBuyerEsES", f"{-100 * (x.loc[0.0, 'local_es_mean_median'] / b.local_e
 mac("nVfourBuyerEsVar", f"{100 * (x.loc[0.0, 'local_var_mean_median'] / b.local_var_mean_median - 1):.0f}")
 mac("nVfourBuyerAnES", f"{-100 * (x.loc[gh, 'local_es_mean_median'] / b.local_es_mean_median - 1):.0f}")
 mac("nVfourBuyerAnVar", f"{100 * (x.loc[gh, 'local_var_mean_median'] / b.local_var_mean_median - 1):.0f}")
+y = fr[(fr.generator == "V4") & (fr.side == "seller")].set_index("gamma")
+mac("nVfourSellerEsES", f"{-100 * (y.loc[0.0, 'local_es_mean_median'] / y.loc[np.inf, 'local_es_mean_median'] - 1):.1f}")
+# terminal-P&L ratios at gamma_hat (Merton; ratios of test medians), review F3
+tres, trv = [], []
+for side in ("seller", "buyer"):
+    z = fr[(fr.generator == "V4") & (fr.side == side)].set_index("gamma")
+    g_ = h1[(h1.generator == "V4") & (h1.side == side)].gamma_hat.iloc[0]
+    ev, e0, eg = (z.loc[k, "term_es_median"] for k in (np.inf, 0.0, g_))
+    sv, s0, sg = (z.loc[k, "term_std_median"] ** 2 for k in (np.inf, 0.0, g_))
+    tres.append((ev - eg) / (ev - e0))
+    trv.append((sg - sv) / (s0 - sv))
+mac("nTermResLo", f2(min(tres)))
+mac("nTermResHi", f2(max(tres)))
+mac("nTermRvLo", f2(min(trv)))
+mac("nTermRvHi", f2(max(trv)))
 # practical impact: ES hedge (gamma = 0) vs variance hedge (gamma = inf), test medians, absolute values
 NAMEW = {"V2": "GBM", "V4": "Merton jumps"}
 lines = [r"\begin{tabular}{ll cc cc cc}\toprule",
@@ -375,6 +393,65 @@ fig.text(0.995, 0.005, "test set, 10 seeds, medians; for larger λ the rival lea
 fig.tight_layout(rect=(0, 0.04, 1, 1))
 fig.savefig(FIG / "frontier-steelman.pdf")
 plt.close(fig)
+
+
+# (d) EXPLORATORY: anchor vs a linear blend of the two hedges, validation set B (never test)
+BLEND = "#8e2c2c"
+bf = pd.concat([pd.read_csv(NB / "f1_frontier_B.csv"), pd.read_csv(NB / "f1_nig_frontier_B.csv")])
+bs = pd.concat([pd.read_csv(NB / "f1_selected.csv"), pd.read_csv(NB / "f1_nig_selected.csv")])
+bv = pd.concat([pd.read_csv(NB / "f1_verdict.csv"), pd.read_csv(NB / "f1_nig_verdict.csv")])
+bv = bv[bv.rival == "mix"]
+NAMEB = {"V2": "GBM", "V4": "Merton jumps", "VN": "NIG (exploratory)"}
+
+
+def blend_panel(ax, gen, side):
+    frame_ax(ax, xmax=1.12, ymin=-0.08, ymax=1.4)
+    for case, col, mk, lab in (("mix", BLEND, "s", "blend $w$"), ("anchor", GREY, "o", "anchor $\\gamma$")):
+        z = bf[(bf.generator == gen) & (bf.side == side) & (bf.case == case)].sort_values("R_V")
+        ax.plot(np.r_[0, z.R_V, 1], np.r_[0, z.R_ES, 1], "-", color=col, lw=1.3, marker=mk, ms=2.8, zorder=3, label=lab)
+        k = bs[(bs.generator == gen) & (bs.side == side) & (bs.case == case)].gamma.iloc[0]
+        p = z[np.isclose(z.gamma, k)].iloc[0]
+        ax.plot(p.R_V, p.R_ES, mk, color=ACCENT if case == "anchor" else BLEND, ms=6.5, zorder=4,
+                mfc=ACCENT if case == "anchor" else "white", mew=1.4)
+    r = bv[(bv.generator == gen) & (bv.side == side)].iloc[0]
+    word = {"beats": "anchor better", "loses": "blend better", "tie": "tie"}[r.verdict]
+    ax.set_title(f"{NAMEB[gen]}, {side}\n{word} ({r.anchor_wins}/{r.n} seeds)", fontsize=8.2)
+    ax.set_xlabel(XL, fontsize=7.5)
+
+
+for tag, cells, shape, size in (("frontier-blend", CELLS, (1, 4), (10.0, 3.0)),
+                                ("frontier-blend-nig", CELLS + [("VN", "seller"), ("VN", "buyer")], (2, 3), (10.0, 5.4))):
+    fig, axes = plt.subplots(*shape, figsize=size, sharey=True)
+    for ax, (gen, side) in zip(axes.flat, cells):
+        blend_panel(ax, gen, side)
+    for ax in (axes.flat[0], axes.flat[3]) if shape == (2, 3) else (axes.flat[0],):
+        ax.set_ylabel(YL)
+    axes.flat[0].legend(loc="lower right", fontsize=6.3, frameon=True, framealpha=0.9)
+    fig.text(0.995, 0.005, "EXPLORATORY: validation set B (not test), 10 seeds, medians; parameter of each method chosen on "
+             "validation set A; blend = variance hedge + w (ES hedge - variance hedge) at every date",
+             ha="right", va="bottom", fontsize=6.3, color="0.4")
+    fig.tight_layout(rect=(0, 0.04, 1, 1))
+    fig.savefig(FIG / f"{tag}.pdf")
+    plt.close(fig)
+
+four = bv[bv.generator.isin(["V2", "V4"])]
+mac("nBlendBeats", str(int((four.verdict == "beats").sum())))
+mac("nBlendCells", str(len(four)))
+cell = lambda g, sd: bv[(bv.generator == g) & (bv.side == sd)].iloc[0]
+mac("nBlendMerSelWins", str(int(cell("V4", "seller").anchor_wins)))
+mac("nBlendMerBuyWins", str(int(cell("V4", "buyer").anchor_wins)))
+mac("nBlendMerBuyDiff", f2(cell("V4", "buyer").median_anchor - cell("V4", "buyer").median_rival))
+mac("nBlendNigBuyWins", str(int(cell("VN", "buyer").anchor_wins)))
+mac("nBlendNigSelWins", str(int(cell("VN", "seller").anchor_wins)))
+mac("nBlendW", f"{bs[bs.case == 'mix'].gamma.median():g}")
+rawn = load(NB / "scratch_f1_rivals_VN_s*.csv")
+rawn = rawn[rawn.eval_offset == 6000]
+ng = []
+for sd in ("seller", "buyer"):
+    m_ = rawn[rawn.side == sd].groupby("case").local_es_mean.median()
+    ng.append(100 * (m_["variance"] - m_["pure_es"]) / m_["variance"])
+mac("nNigGainLo", f"{min(ng):.1f}")
+mac("nNigGainHi", f"{max(ng):.1f}")
 
 # ------------------------------------------------------------------ number macros
 (HERE / "numbers.tex").write_text("".join(f"\\newcommand{{\\{k}}}{{{v}}}\n" for k, v in macros.items()))

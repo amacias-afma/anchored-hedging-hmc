@@ -1,0 +1,17 @@
+% Steelman 2, NIG option B (NIG as one text line). Default.
+\begin{frame}{Steelman 2: a plain blend of the two hedges}  % 1.5 min. EXPLORATORY, validation only (research/f1-*-exploratory.md).
+\footnotesize Any blend $q^\star + w\,(q^{ES} - q^\star)$ lands in the H1 target: in sample $R_V = w^2$ ($q^\star$ minimises variance) and $R_{ES} \ge w$ (ES is convex). H1 alone does not separate the anchor from averaging.
+\\[2pt]\centering\resfig[width=0.94\linewidth]{frontier-blend}\\[1pt]
+\raggedright\footnotesize
+\begin{itemize}\setlength{\itemsep}{0pt}
+  \item \textbf{Exploratory, validation only:} anchor ahead in \nBlendBeats{}/\nBlendCells{} cells --- clearly under GBM, narrowly for the Merton buyer --- behind for the Merton seller (\nBlendMerSelWins/10 seeds). NIG (symmetric fat tails, added after Merton): ahead for the buyer (\nBlendNigBuyWins/10), tie for the seller (\nBlendNigSelWins/10); pure ES gains only \nNigGainLo--\nNigGainHi\% of ES there, like GBM.
+  \item A blend does not look for a compromise: it inherits every move pure ES makes, including those that buy no tail. The anchor solves a joint criterion. In our data this shows where pure ES overfits; with jumps, the blend does as well.
+\end{itemize}
+\note{\begin{itemize}
+\item (1.5 min) Raise the objection ourselves: two lines of algebra put any blend with $w \in [0.5, 0.71]$ in the H1 box. Variance cost is second order at the variance hedge (envelope), ES gain first order.
+\item Exploratory: blend and anchor run on fresh validation paths (selection on one set, scoring on another), never on test. Rule fixed before running: better in $\ge 9/10$ seeds.
+\item Result: anchor ahead under GBM (where pure ES overfits, $R_{ES} > 1$), barely for the Merton buyer (+\nBlendMerBuyDiff{} in score), behind for the Merton seller (\nBlendMerSelWins/10). Say the loss plainly.
+\item Why the anchor can still matter: a blend inherits everything pure ES did, even directions that buy no tail and cost much variance; a joint criterion chooses what to move. Do not claim the anchor always wins, nor that it minimises variance exactly (L1 in $W$ approximates it).
+\item NIG was added after seeing Merton; it is an added cell, not a replacement. If asked about the exact L2 version: it does slightly better on this metric; we keep L1 for the single LP and the exact penalty.
+\end{itemize}}
+\end{frame}

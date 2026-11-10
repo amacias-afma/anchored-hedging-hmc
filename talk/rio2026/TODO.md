@@ -78,3 +78,24 @@ remain only in appendix tables (defined in the design record). Deck: 12 main fra
 - [x] Anchor frame, step 2: "large QP" replaced by the static-liquidation chapter's argument (Macías & Zubelli 2025, §2.7.1/§2.7.4): a quadratic term turns each date into a QP of LP size; L1 adds O(q) variables, cost of the order of pure ES, ~250 dates/year with daily rebalancing; L1 exact penalty. No intractability claim; note says L2 is a fair rival that does slightly better on our metric (research/f1-rivals-exploratory.md). Duplicate footer citation removed (now in step 2).
 - [ ] Pending Lead: frontier figure with mixture and L2 curves (F1), "4/4" wording and terminal ratios (F2/F3), "Registered" box (F4), minors F6–F11.
 - [x] Lead (22:55): L2 not shown in the deck as a result; deviation from pre-committed recommendation 2 logged in research/f1-rivals-exploratory.md. Conditions: no frontier-dominance claim for L1; honest answer in note/QA.md if asked. Mixture curve (F1) still pending.
+
+## 2026-11-10 — deck revision for Lead review (branch `deck-2026-11-10`, not merged)
+
+Applied from the call of 10 Nov (doc "P3 · RiO 2026 – Decisiones y pendientes de la llamada"):
+- New main message on "The frontier in all four settings", "One hedge per position" and Conclusions.
+- New frame "Steelman 2: a plain blend of the two hedges" (exploratory, validation B), with the agreed
+  blend sentence. NIG option A (`frame-blend-A.tex`, panels) vs option B (`frame-blend-B.tex`, one line):
+  review PDFs in `talk/rio2026/out/review-2026-11-10/`. Lead to choose.
+- Review fixes: F2 (size: two controls, one modest, one large), F3 (terminal ratios), F4 (Registered box),
+  F6 (price = illustration on the slide), F8 (no "black boxes"; criterion, not architecture), F9 (GBM seller
+  softened), F10 (appendix title). New appendix "Beyond European options — open questions" (not studied).
+- QA.md: blend, L1 vs L2, option hedge under Merton (F7), BS delta, Heston/Bates/basis, put, Student-t.
+- Put–call parity verified on training paths (`notebooks/put_parity_check.csv`).
+- Exploratory ledger for the paper: `research/exploratory-ledger.md`.
+
+Open for the Lead:
+- [ ] Choose NIG option A or B; merge the branch.
+- [ ] F11 / timing: per-frame budget is now ≈ 24 min (Steelman 2 adds 1.5). Proposal: move "The Greeks of the
+  three hedges" to the appendix, or cut "How we measure it" to 1.5 min. Decide when the slot length arrives.
+- Note: the voice call said hinge16 knots were "mixed, partly near the strike"; the code places 16 knots at
+  equal-mass quantiles of S_t at each date (`regress_now.HingeBasis`). QA.md uses the correct version.

@@ -6,6 +6,8 @@
 % is superseded and no longer used. No number is typed in this file: \n... macros come from
 % numbers.tex and tables/figures from build_assets.py, which reads results/ and the validation CSVs.
 % Time budget per frame is in the comment after \begin{frame}.
+% 10 Nov 2026 (branch deck-2026-11-10, for Lead review): new main message (call of 10 Nov), Steelman 2 (blend,
+% exploratory) and review fixes F2-F4, F6, F8-F10. NIG option A: build with \def\nigpanels{1}; option B: default.
 \documentclass[aspectratio=169,10pt]{beamer}
 \usepackage[utf8]{inputenc}
 % T1 + lmodern not available in this TeX install; OT1 Computer Modern (Type 1 via amsfonts)
@@ -44,6 +46,8 @@
 \newcommand{\todo}[1]{{\color{red!60!black}[TODO: #1]}}
 \newcommand{\src}[1]{{\footnotesize\color{black!55}Source: \texttt{#1}}}
 \IfFileExists{numbers.tex}{\input{numbers.tex}}{}
+% Steelman 2 (blend) frame: NIG option A = \def\nigpanels{1} before \input{main}; option B = default
+\ifdefined\nigpanels\def\blendframe{frame-blend-A}\else\def\blendframe{frame-blend-B}\fi
 % speaker notes: build with  pdflatex -jobname=main-notes '\def\withnotes{1}\input{main}'
 \ifdefined\withnotes\setbeameroption{show notes}\setbeamerfont{note page}{size=\scriptsize}\fi
 
@@ -71,7 +75,7 @@ $\bullet$ Budget about 22 min (per-frame minutes in brackets). If the slot is sh
 \begin{frame}{Why revisit this}  % 1.5 min. Lead to revise the wording: personal motivation.
 \begin{itemize}
   \item This work started in 2015 and stayed in a drawer. The question behind it has not gone away: the desk and risk still read the same book with different criteria.
-  \item Hedging now drifts towards black boxes: learned hedges, deep networks. They can be powerful, but a desk still has to explain its hedge to risk, and a bank to its regulator.
+  \item Hedging now drifts towards learned hedges and deep networks. They can be powerful, but a desk still has to explain its hedge to risk, and a bank to its regulator.
   \item Before going to something more complex, we need an \textbf{explanatory floor}: a hedge whose objective, inputs and trade-offs can be written on one slide and checked out of sample.
   \item This talk builds that floor for the variance--ES conflict, with the classical Hedged Monte Carlo and one linear program.
 \end{itemize}
@@ -139,11 +143,10 @@ How much of that extra variance buys tail protection out of sample, and how much
   \item the desk pays: more P\&L variance, another hedge, another price.
 \end{itemize}
 \end{columns}
-\vspace{2pt}
 \centering\small\restab{prices-mer}\\[3pt]
 \raggedright\small
 \begin{itemize}
-  \item \textbf{With jumps, risk loads the tail into the price:} the seller, exposed to the crash, asks more (\nPriceMerSel{} vs \nPriceMerVar); the buyer bids less (\nPriceMerBuy). Under GBM the three prices nearly coincide (\nPriceGbmVar, \nPriceGbmSel, \nPriceGbmBuy).
+  \item \textbf{Illustration, not a result.} \textbf{With jumps, risk loads the tail into the price:} the seller, exposed to the crash, asks more (\nPriceMerSel{} vs \nPriceMerVar); the buyer bids less (\nPriceMerBuy). Under GBM the three prices nearly coincide (\nPriceGbmVar, \nPriceGbmSel, \nPriceGbmBuy).
   \item The loading enters only through the hedge gap times the expected stock gain (exact identity, appendix): with drift $= r$ all prices coincide.
 \end{itemize}
 \begin{block}{}\centering\bfseries
@@ -250,23 +253,24 @@ Moving $\gamma$ from 0 to $\infty$ walks from $(1,1)$ to $(0,0)$.\\[4pt]
 
 \begin{frame}{The frontier in all four settings}  % 1.5 min
 \centering\resfig[width=\linewidth]{frontier-test}\\[2pt]
-\raggedright\small
+\raggedright\footnotesize
 \begin{columns}[T]
 \column{0.64\textwidth}
 \begin{itemize}
-  \item \textbf{H1 holds in \nHoneHolds{}/4:} at $\hat\gamma$ the anchor keeps \nResLo--\nResHi{} of the tail gain of pure ES for \nRvLo--\nRvHi{} of its variance cost. Above 1 (GBM): out of sample the anchor has \emph{lower} ES than pure ES, which overfits its tail; 1 is the ceiling only in sample.
-  \item In money: under GBM pure ES gains only \nGbmGainLo--\nGbmGainHi\% of local ES. Merton, buyer: pure ES cuts local ES by \nVfourBuyerEsES\% for \nVfourBuyerEsVar\% more variance; the anchor by \nVfourBuyerAnES\% for \nVfourBuyerAnVar\%.
+  \item \textbf{H1 holds in \nHoneHolds{}/4:} at $\hat\gamma$ the anchor keeps \nResLo--\nResHi{} of pure ES's tail gain for \nRvLo--\nRvHi{} of its variance cost (above 1: pure ES overfits its tail). A plain blend also reaches the target (two slides on).
+  \item \textbf{Size: two controls, one modest, one large.} Pure ES gains \nGbmGainLo--\nGbmGainHi\% of local ES under GBM, \nVfourSellerEsES\% for the Merton seller; Merton buyer: $-$\nVfourBuyerEsES\% ES for +\nVfourBuyerEsVar\% variance (anchor: $-$\nVfourBuyerAnES\% for +\nVfourBuyerAnVar\%).
 \end{itemize}
 \column{0.34\textwidth}
 \begin{block}{Registered}\footnotesize
-$\hat\gamma$ frozen on validation paths before the test; one test run. \nSpecsTotal{} specifications evaluated on test, \nTestEvals{} test evaluations.
+$\hat\gamma$ frozen on validation paths before the test. The test set was used \nTestEvals{} times: H1, then H1b after amendment A1. \nSpecsTotal{} specifications evaluated on it in total.
 \end{block}
 \end{columns}
 \note{\begin{itemize}
-\item (1.5 min) H1 holds in \nHoneHolds/4: keeps \nResLo--\nResHi{} of the tail gain for \nRvLo--\nRvHi{} of the variance cost --- about a third.
+\item (1.5 min) H1 holds in \nHoneHolds/4: keeps \nResLo--\nResHi{} of the tail gain for \nRvLo--\nRvHi{} of the variance cost --- about a third. Say at once that a plain blend also reaches the target (two slides on): H1 says moving toward the variance hedge pays, not that the anchor is the only way.
+\item Size, honestly: two controls (GBM, \nGbmGainLo--\nGbmGainHi\%), one modest effect (Merton seller, \nVfourSellerEsES\%), one large (Merton buyer, \nVfourBuyerEsES\%). Do not say ``4/4'' without this.
 \item Why above 1 (GBM): out of sample pure ES overfits its tail; the anchor generalises better. 1 is the ceiling only in sample.
 \item Money: Merton buyer, pure ES cuts local ES \nVfourBuyerEsES\% for \nVfourBuyerEsVar\% more variance; the anchor \nVfourBuyerAnES\% for \nVfourBuyerAnVar\%.
-\item Process: $\hat\gamma$ frozen on validation, one test run; \nSpecsTotal{} specifications evaluated on test, \nTestEvals{} test evaluations. Say both numbers.
+\item Process: $\hat\gamma$ frozen on validation; the test set used \nTestEvals{} times (H1, then H1b after amendment A1); \nSpecsTotal{} specifications evaluated on it. Say both numbers.
 \end{itemize}}
 \end{frame}
 
@@ -284,6 +288,8 @@ $\hat\gamma$ frozen on validation paths before the test; one test run. \nSpecsTo
 \item If pushed (``any regulariser?''): prepared answer in QA.md --- exploratory, validation only.
 \end{itemize}}
 \end{frame}
+
+\input{\blendframe}
 
 \begin{frame}{The Greeks of the three hedges}  % 1.5 min. Exploratory, not registered.
 \small Merton jumps; medians over 10 seeds, sensitivities of the fitted hedge and price (training paths, exploratory):\\[4pt]
@@ -314,19 +320,19 @@ $\hat\gamma$ frozen on validation paths before the test; one test run. \nSpecsTo
 \centering\small Merton jumps, P\&L per option at maturity\\[3pt]
 \restab{onehedge}\\[2pt]
 {\scriptsize\color{black!55}results/h1\_frontier.csv: test paths, 10 seeds, medians}
-\column{0.43\textwidth}\small
+\column{0.43\textwidth}\footnotesize
 \begin{itemize}
   \item \textbf{Desk:} keeps a P\&L std close to its own and a hedge close to its delta; desk and risk now share one hedge and one price per position.
-  \item \textbf{Risk:} keeps most of the ES reduction.
-  \item \textbf{GBM, seller:} the anchor beats both: ES \nGsTermEsAn{} vs \nGsTermEsEs{} (pure ES) and \nGsTermEsVar{} (variance), with std \nGsTermStdAn{} vs \nGsTermStdVar.
+  \item \textbf{Risk:} keeps most of the ES reduction; at maturity \nTermResLo--\nTermResHi{} of pure ES's gain for \nTermRvLo--\nTermRvHi{} of its variance cost, weaker than locally.
+  \item \textbf{GBM, seller:} lowest terminal ES of the three (\nGsTermEsAn{} vs \nGsTermEsEs{} pure ES, \nGsTermEsVar{} variance; a few \% apart), std \nGsTermStdAn{} vs \nGsTermStdVar.
   \item $\gamma$ is a policy choice, set once: the inverse of what a unit of ES costs the desk.
 \end{itemize}
 \end{columns}
-\vfill\footnotesize Each side gives up a fraction of what it gives up today. $\hat\gamma$ was chosen statistically on validation paths, not from a capital cost; our ES is local and per period, Basel's is a 10-day portfolio ES; how banks allocate capital to desks varies.
+\vfill\scriptsize Each side gives up a fraction of what it gives up today. $\hat\gamma$ was chosen statistically on validation paths, not from a capital cost; our ES is local and per period, Basel's is a 10-day portfolio ES; how banks allocate capital to desks varies.
 \note{\begin{itemize}
 \item (1.5 min) The practical message: one hedge per position that both desk and risk accept.
-\item Desk: P\&L std close to its own and a hedge close to its delta. Risk: most of the ES reduction kept.
-\item GBM seller: the anchor beats both, ES \nGsTermEsAn{} vs \nGsTermEsEs{} pure ES and \nGsTermEsVar{} variance, std \nGsTermStdAn{} vs \nGsTermStdVar.
+\item Desk: P\&L std close to its own and a hedge close to its delta. Risk: most of the ES reduction kept; on the terminal P\&L the trade is weaker (\nTermResLo--\nTermResHi{} of the gain for \nTermRvLo--\nTermRvHi{} of the cost) because the criterion is local and per period.
+\item GBM seller: lowest terminal ES of the three, ES \nGsTermEsAn{} vs \nGsTermEsEs{} pure ES and \nGsTermEsVar{} variance; medians over 10 seeds, a few \% apart --- do not oversell.
 \item $\gamma$ is a policy choice set once: the inverse of what a unit of ES costs the desk.
 \item Caveat in one breath: our $\hat\gamma$ is statistical, not a capital cost; local per-period ES, not Basel's 10-day ES.
 \end{itemize}}
@@ -335,17 +341,17 @@ $\hat\gamma$ frozen on validation paths before the test; one test run. \nSpecsTo
 \begin{frame}{Conclusions}  % 1.5 min
 \begin{itemize}
   \item Variance on the desk and ES in risk pick different hedges; the gap is measurable out of sample on both axes.
-  \item One linear program anchors the ES hedge to the variance hedge: it keeps most of the out-of-sample tail gain for about a third of the variance cost (\nHoneHolds{}/4 cells, registered).
-  \item Generic regularisation recovers the tail gain but not the variance; the anchor does both (\nHonebHolds{}/4 cells).
+  \item Pure ES pays variance that buys no tail out of sample: moving toward the variance hedge keeps most of the tail gain for about a third of the variance cost (\nHoneHolds{}/4 cells, registered).
+  \item The anchor does this in one linear program, with a capital-charge reading. It beats generic regularisation (\nHonebHolds{}/4, registered) and a plain blend where pure ES overfits; with jumps, the blend does as well (exploratory).
   \item Limits: one basis, one payoff, synthetic data; Pochart \& Bouchaud's own setup not yet replicated (appendix).
-  \item \textbf{Next:} a neural hedge trained on this same objective, so that the network inherits an interpretable criterion and stays anchored to a delta the regulator understands.
+  \item \textbf{Next:} keep the criterion, change the hedge class --- a learned hedge trained on this objective inherits an interpretable criterion and stays anchored to a delta the regulator understands.
 \end{itemize}
 \vfill\centering\Large Thank you --- questions?\\[4pt]
 \small\texttt{amacias@afmaing.cl} \quad $\cdot$ \quad \texttt{alvaro.macias@usm.cl}
 \note{\begin{itemize}
-\item (1.5 min) Three findings: the gap is measurable on both axes; one LP keeps most of the tail gain for about a third of the variance cost (\nHoneHolds/4, registered); generic regularisation gets the tail but not the variance (\nHonebHolds/4).
+\item (1.5 min) Three findings: the gap is measurable on both axes; pure ES pays variance that buys no tail, and moving toward the variance hedge recovers most of it (\nHoneHolds/4, registered); the anchor does it in one LP, beats generic regularisation (\nHonebHolds/4) and a blend where ES overfits, not under jumps (exploratory).
 \item Limits, said once: one basis, one payoff, synthetic data, Pochart--Bouchaud setup not yet replicated.
-\item Next: a neural hedge trained on this objective, so the network inherits an interpretable criterion.
+\item Next: keep the criterion, change the hedge class. Talk about the criterion being explainable, not about the architecture.
 \item Thank you; both emails on the slide.
 \end{itemize}}
 \end{frame}
@@ -388,6 +394,7 @@ $\hat\gamma$ frozen on validation paths before the test; one test run. \nSpecsTo
   \item Pure ES overfits its tail: a generic regulariser also beats it on ES out of sample ($R_{ES}>1$ in 3 cells). That part is not the anchor.
   \item What only the anchor does is remove the variance cost: the rival leaves \nRegRvLo--\nRegRvHi{} of it and meets H1 in no cell.
   \item So most of the variance carried by the ES hedge buys no tail protection out of sample.
+  \item A plain blend of the two hedges gets much of this too; the anchor adds where pure ES overfits (exploratory, validation).
 \end{itemize}
 \column{0.5\textwidth}
 \textbf{Not shown}
@@ -425,9 +432,9 @@ Under the same price condition, two criteria at the same date satisfy exactly
 \vfill\raggedright\src{results/h1\_frontier.csv}
 \end{frame}
 
-\begin{frame}{Appendix: the variance hedge matches the exact discrete-time hedge}
+\begin{frame}{Appendix: validation gate, variance hedge}
 \centering\small\restab{gate-var}\\[6pt]
-\raggedright\small GBM, $\sigma=0.20$, $r=0.05$, at-the-money call, $T=1$; truth = exact locally-risk-minimising hedge on a grid. Medians over 10 seeds, validation paths. Terminal std falls by \nStdRatioRebal{} from $n=12$ to $n=52$ ($\sqrt{52/12}=\nStdRatioTheory$). Monomial bases (including the 2015 ones) fail the same gate.
+\raggedright\small The variance hedge matches the exact discrete-time hedge. GBM, $\sigma=0.20$, $r=0.05$, at-the-money call, $T=1$; truth = exact locally-risk-minimising hedge on a grid. Medians over 10 seeds, validation paths. Terminal std falls by \nStdRatioRebal{} from $n=12$ to $n=52$ ($\sqrt{52/12}=\nStdRatioTheory$). Monomial bases (including the 2015 ones) fail the same gate.
 \vfill\src{notebooks/scratch\_pathwise\_variance.csv; research/validation-classical.md}
 \end{frame}
 
@@ -447,12 +454,24 @@ Under the same price condition, two criteria at the same date satisfy exactly
 \end{itemize}
 \end{frame}
 
+\begin{frame}{Appendix: beyond European options --- open questions}
+\small The method does not depend on the payoff being European: only the state variables in the basis change; every date stays one LP with the anchor. \textbf{Not studied}; why it would be interesting:
+\begin{itemize}\small
+  \item \textbf{Asian and barrier options:} larger bases mean more directions in which pure ES can overfit. Hypothesis: the anchor gains more over a blend there. Near a barrier the hedge jumps and pure ES tends to be unstable.
+  \item \textbf{American options:} a blend of two hedges built on different exercise boundaries is not a coherent strategy; the anchor gives one value and one exercise decision per date. Open: time consistency of ES-based exercise.
+  \item \textbf{Non-convex constraints} (integer lots, a cap on the number of instruments): a blend of two feasible hedges need not be feasible.
+  \item \textbf{Options as hedging instruments} (the answer to jumps): the LP only gains columns.
+\end{itemize}
+\vfill\centering\textbf{Hypotheses, not tested.}
+\end{frame}
+
 \begin{frame}{Appendix: before the paper}
 \begin{enumerate}\small
   \item Replicate Pochart \& Bouchaud's configuration before comparing with it.
   \item Stochastic volatility (Heston) and a second payoff and maturity; a second basis.
   \item Global vs local: the ES is minimised date by date; report the terminal P\&L tail with the same rigour.
   \item Market data, with the same registration discipline.
+  \item Register the blend (and the exact L2 anchor) as rivals by amendment; confirm H1b and the blend comparison on fresh seeds.
   \item The neural hedge: the anchor measured on the hedge P\&L over the scenarios (no linear coefficients), $\ge 10$ seeds, the basis hedge and the regularised ES as benchmarks.
 \end{enumerate}
 \vfill\footnotesize The anchor in coefficient form follows an unpublished 2015 draft by the authors; no priority is claimed for it. Deep hedging: Buehler, Gonon, Teichmann \& Wood (2019), \textit{Quantitative Finance} 19(8). Research, not investment advice.
