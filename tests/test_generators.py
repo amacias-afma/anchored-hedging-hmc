@@ -35,3 +35,15 @@ def test_iid_grid_matches_gbm_grid():
 def test_iid_grid_mu_equals_r_is_black_scholes():
     x, w = gbm_logret_nodes(R, 0.2, T / 12)
     assert lrm_iid_grid(S0, call, x, w, R, T, 12)[0] == pytest.approx(bs_call_price(S0, K, R, 0.2, T), rel=2e-4)
+
+
+def test_nig_moments():
+    import numpy as np
+    from scipy.stats import kurtosis
+    from anchored_hedging.generators import simulate_nig
+    s = simulate_nig(100.0, 0.10, 0.20, 3.9, 1.0, 12, 400_000, seed=1)
+    x = np.diff(np.log(s), axis=0).ravel()
+    assert abs(x.var() / (0.04 / 12) - 1) < 0.02
+    assert abs(kurtosis(x) / 3.9 - 1) < 0.15
+    g = s[1:] / s[:-1]
+    assert abs(g.mean() / np.exp(0.10 / 12) - 1) < 2e-4

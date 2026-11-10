@@ -9,14 +9,14 @@ variance hedge and pure ES once, then
   mix        psi* + w (psi_ES - psi*)  per date (gamma column = w)
   anchor_l2  ES + g ||W'(q - q*)||_2^2 (QP, Clarabel)
 Seeds: training s, validation A s+5000, validation B s+6000 (test s+9000 is never generated here).
-Usage: python notebooks/scratch_f1_rivals.py <out_csv> <generators> <seeds a:b>
+Usage: python notebooks/scratch_f1_rivals.py <out_csv> <generators> <seeds a:b> [cases, e.g. anchor,mix]
 """
 import sys, time, pathlib
 import numpy as np, pandas as pd
 root = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(root / "src"))
 from anchored_hedging import simulate_gbm
-from anchored_hedging.generators import simulate_merton
+from anchored_hedging.generators import simulate_merton, simulate_nig
 from anchored_hedging.pathwise import PathwiseHMC, es_sorted
 from anchored_hedging.regress_now import HingeBasis, hedged_pnl
 from anchored_hedging.evaluation import local_residuals
@@ -36,8 +36,12 @@ call = lambda s: np.maximum(s - K, 0.0)
 GENS = {
     "V2": (12, lambda m, seed: simulate_gbm(S0, MU, 0.20, T, 12, m, seed=seed)),
     "V4": (12, lambda m, seed: simulate_merton(S0, MU, 0.15, 1.0, -0.08, 0.12, T, 12, m, seed)),
+    # NIG addendum (research/f1-nig-exploratory.md): GBM's vol, half Merton's monthly excess kurtosis
+    "VN": (12, lambda m, seed: simulate_nig(S0, MU, 0.20, 3.891, T, 12, m, seed)),
 }
 a, b = map(int, SEED_ARG.split(":"))
+if len(sys.argv) > 4:
+    GRIDS = {c: GRIDS[c] for c in sys.argv[4].split(",")}
 rows, t0 = [], time.time()
 
 

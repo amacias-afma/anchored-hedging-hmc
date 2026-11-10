@@ -9,6 +9,11 @@ Student-t log-returns are deliberately not provided: E[exp(c T_nu)] is infinite 
 so E[S_{t+dt}] and Var(S_{t+dt}) do not exist and neither the minimum-variance hedge nor the
 expected shortfall of a stock-hedged P&L is defined. (The 2015 Example 4.1 uses unscaled
 Student-t log-returns; its results are finite only because the sample is finite.)
+
+Symmetric NIG log-returns (exploratory, research/f1-nig-exploratory.md) are the finite-moment
+alternative: per step X = m dt + sqrt(V) Z, V ~ IG(mean delta dt / alpha, shape (delta dt)^2),
+so Var X = delta dt / alpha and excess kurtosis 3 / (alpha delta dt); E[exp(X)] is finite for
+alpha > 1 and m is set so that E[S_{t+dt}/S_t] = exp(mu dt).
 """
 
 from __future__ import annotations
@@ -30,6 +35,25 @@ def simulate_merton(s0, mu, sigma, lam, mu_j, sig_j, maturity, n_steps, n_paths,
     nj = rng.poisson(lam * dt, size=(n_steps, n_paths))
     jumps = mu_j * nj + sig_j * np.sqrt(nj) * rng.standard_normal((n_steps, n_paths))
     inc = drift + sigma * np.sqrt(dt) * z + jumps
+    return s0 * np.exp(np.vstack([np.zeros(n_paths), np.cumsum(inc, axis=0)]))
+
+
+def nig_params(sigma, excess_kurtosis, dt):
+    """(alpha, delta) of a symmetric NIG step with variance sigma^2 dt and the given excess kurtosis."""
+    alpha = np.sqrt(3.0 / (excess_kurtosis * sigma**2 * dt))
+    return alpha, sigma**2 * alpha
+
+
+def simulate_nig(s0, mu, sigma, excess_kurtosis, maturity, n_steps, n_paths, seed):
+    """Symmetric NIG log-returns with annual variance sigma^2 and per-step excess kurtosis fixed."""
+    rng = np.random.default_rng(seed)
+    dt = maturity / n_steps
+    alpha, delta = nig_params(sigma, excess_kurtosis, dt)
+    if alpha <= 1.0:
+        raise ValueError("NIG alpha <= 1: E[exp(X)] infinite")
+    m = mu - delta * (alpha - np.sqrt(alpha**2 - 1.0))
+    v = rng.wald(delta * dt / alpha, (delta * dt) ** 2, size=(n_steps, n_paths))
+    inc = m * dt + np.sqrt(v) * rng.standard_normal((n_steps, n_paths))
     return s0 * np.exp(np.vstack([np.zeros(n_paths), np.cumsum(inc, axis=0)]))
 
 

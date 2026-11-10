@@ -11,8 +11,11 @@ import sys, pathlib
 import numpy as np, pandas as pd
 
 root = pathlib.Path(__file__).resolve().parents[1]
+TAG = ""  # set via --tag=<name> to write notebooks/f1<_name>_*.csv
+if sys.argv[1].startswith("--tag="):
+    TAG = "_" + sys.argv.pop(1).split("=", 1)[1]
 d = pd.concat([pd.read_csv(f) for f in sys.argv[1:]])
-RIVALS = ("mix", "anchor_l2")
+RIVALS = tuple(c for c in ("mix", "anchor_l2") if c in set(d.case))
 
 
 def ratios(x):
@@ -34,10 +37,10 @@ r = ratios(d)
 a, b = r[r.eval_offset == 5000], r[r.eval_offset == 6000]
 med_a = a.groupby(["generator", "side", "case", "gamma"]).score.median().reset_index()
 sel = med_a.loc[med_a.groupby(["generator", "side", "case"]).score.idxmax()].rename(columns={"score": "score_A"})
-sel.to_csv(root / "notebooks/f1_selected.csv", index=False)
+sel.to_csv(root / f"notebooks/f1{TAG}_selected.csv", index=False)
 
 sc = b.merge(sel[["generator", "side", "case", "gamma"]], on=["generator", "side", "case", "gamma"])
-sc.to_csv(root / "notebooks/f1_scores.csv", index=False)
+sc.to_csv(root / f"notebooks/f1{TAG}_scores.csv", index=False)
 piv = sc.pivot_table(index=["generator", "side", "seed"], columns="case", values="score")
 rows = []
 for (gen, side), z in piv.groupby(level=[0, 1]):
@@ -47,15 +50,14 @@ for (gen, side), z in piv.groupby(level=[0, 1]):
         rows.append(dict(generator=gen, side=side, rival=rv, n=len(z), anchor_wins=wins, rival_wins=losses,
                          median_anchor=z.anchor.median(), median_rival=z[rv].median(), verdict=verdict))
 ver = pd.DataFrame(rows)
-ver.to_csv(root / "notebooks/f1_verdict.csv", index=False)
+ver.to_csv(root / f"notebooks/f1{TAG}_verdict.csv", index=False)
 
 fr = b.groupby(["generator", "side", "case", "gamma"])[["R_ES", "R_V", "R_ES_term", "R_V_term", "score"]].median()
-fr.reset_index().to_csv(root / "notebooks/f1_frontier_B.csv", index=False)
+fr.reset_index().to_csv(root / f"notebooks/f1{TAG}_frontier_B.csv", index=False)
 
 pd.set_option("display.width", 200)
 print("SELECTED ON A\n", sel.round(3).to_string(index=False))
 print("\nVERDICT ON B (rule: >= 9/10 seeds)\n", ver.round(3).to_string(index=False))
 for rv in RIVALS:
-    k = int((ver[ver.rival == rv].verdict == "beats").sum())
-    kt = int((ver[ver.rival == rv].verdict != "loses").sum())
-    print(f"anchor beats {rv} in {k}/4 cells; beats or ties in {kt}/4")
+    v = ver[ver.rival == rv]; k = int((v.verdict == "beats").sum()); kt = int((v.verdict != "loses").sum())
+    print(f"anchor beats {rv} in {k}/{len(v)} cells; beats or ties in {kt}/{len(v)}")
