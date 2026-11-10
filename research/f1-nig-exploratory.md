@@ -45,3 +45,31 @@ Calibration by moments only; the halfway point was proposed to the Lead before a
 Run: `notebooks/scratch_f1_rivals.py <csv> VN <a:b> anchor,mix`; evaluation:
 `notebooks/evaluate_f1_rivals.py --tag=nig notebooks/scratch_f1_rivals_VN_*.csv` →
 `notebooks/f1_nig_{selected,scores,verdict,frontier_B}.csv`.
+
+## Results (2026-11-10, rule applied unchanged)
+
+Outputs: `notebooks/f1_nig_{selected,scores,verdict,frontier_B}.csv`; joint table with F1
+`notebooks/f1_mix_paired.csv`; exploratory figure `notebooks/figs/f1_anchor_vs_mix.png` (6 panels).
+
+Selected on A: anchor γ = 0.03 (buyer), 0.1 (seller); mix w = 0.5 on both sides.
+
+| cell | anchor S | mix S | anchor wins | verdict | ES gain of pure ES over variance hedge (B) |
+|---|---|---|---|---|---|
+| NIG buyer | 0.730 | 0.615 | 9/10 | **beats** | 6.4 % |
+| NIG seller | 0.885 | 0.703 | 7/10 | **tie** | 1.0 % |
+
+Pre-committed outcome: **beats on one side only → reported per side**: the anchor beats a plain blend on the
+NIG buyer side; tie on the seller side (median difference +0.20, IQR 0.04–0.32: positive but not in 9/10).
+
+## Reading
+
+- NIG did not turn out to be "intermediate" in the quantity that matters. With half Merton's kurtosis, the ES
+  gain of pure ES over the variance hedge is 1.0 % (seller) and 6.4 % (buyer), close to GBM (1.8 %, 2.1 %)
+  and far from Merton buyer (31 %). Symmetric fat tails give a stock hedge little tail to buy; Merton's
+  negative jumps (skew) are what create the large buyer gain.
+- Across the six cells one pattern holds: the anchor beats the blend where the ES gain is small and pure ES
+  overfits out of sample (R_ES > 1: GBM, NIG); it is level or behind where the gain is large or jump-driven
+  (Merton buyer +0.04, Merton seller −0.15). Near the variance hedge (small R_V) the blend is above the anchor
+  in every cell.
+- Nothing here changes the Merton statements. Not tested: why (sparsity conjecture), other kurtosis levels
+  (not to be searched; one calibration fixed in advance).

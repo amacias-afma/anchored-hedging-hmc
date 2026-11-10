@@ -1,0 +1,3 @@
+generator,side,rival,n,anchor_wins,rival_wins,median_anchor,median_rival,verdict
+VN,buyer,mix,10,9,1,0.7295701824937547,0.6153597810711708,beats
+VN,seller,mix,10,7,3,0.8848475679695148,0.7026222351386138,tie

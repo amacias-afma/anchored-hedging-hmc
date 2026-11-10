@@ -1,0 +1,5 @@
+generator,side,case,gamma,score_A
+VN,buyer,anchor,0.03,0.735371769003317
+VN,buyer,mix,0.5,0.6220155891684332
+VN,seller,anchor,0.1,0.8239312417842457
+VN,seller,mix,0.5,0.6809403096748747
