@@ -114,3 +114,14 @@ variance hedge at finite γ — capital-charge reading), not frontier dominance.
 
 Nothing in the deck changes without the Lead's decision. No test evaluation was spent; disclosure counts
 unchanged. Any use in the paper requires a registered amendment first (both rivals, grids and this rule).
+
+## Lead decision on rule outcome 2 (2026-11-09, 22:55)
+
+Deviation from the pre-committed recommendation 2, decided by the Lead after seeing the results and logged
+as such: the exact L2 anchor is **not shown as a result in the deck** (no curve, no claim). Rationale (Lead):
+L1 is chosen for implementation reasons (single LP, exact penalty; static-liquidation chapter §2.7), so L2
+is not the comparison the talk makes. Conditions kept: (i) the deck must not claim or suggest that L1
+matches or dominates the ES–variance frontier; (ii) the speaker note of the anchor frame and QA.md state
+that L2 does slightly better on this metric (validation, exploratory) if asked; (iii) in the paper, L2 is
+reported if the rivals are registered by amendment. Rule outcome 1 (mixture curve in the frontier figure)
+is unaffected.
