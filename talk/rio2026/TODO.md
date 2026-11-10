@@ -72,3 +72,8 @@ remain only in appendix tables (defined in the design record). Deck: 12 main fra
 - Zubelli has the deck ("Parece muito boa. Vamos marcar amanhã para conversar?"); not possible tomorrow, time to be agreed.
 - Speaker notes on every main frame (title to conclusions), timings in brackets, numbers as macros; out/rio2026-slides-notes.pdf.
 - [ ] When time allows: adversarial review of the deck by other agents (Risk / Editor / Referee roles) for feedback.
+
+## 2026-11-09 (night) — Lead decision on L1 vs L2 wording
+
+- [x] Anchor frame, step 2: "large QP" replaced by the static-liquidation chapter's argument (Macías & Zubelli 2025, §2.7.1/§2.7.4): a quadratic term turns each date into a QP of LP size; L1 adds O(q) variables, cost of the order of pure ES, ~250 dates/year with daily rebalancing; L1 exact penalty. No intractability claim; note says L2 is a fair rival that does slightly better on our metric (research/f1-rivals-exploratory.md). Duplicate footer citation removed (now in step 2).
+- [ ] Pending Lead: frontier figure with mixture and L2 curves (F1), "4/4" wording and terminal ratios (F2/F3), "Registered" box (F4), minors F6–F11.

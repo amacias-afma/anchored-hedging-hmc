@@ -203,21 +203,20 @@ The local hedging error (discounted):
 \begin{enumerate}
   \item \textbf{Excess variance is a norm.} With $h = [K, X]$, $\tfrac1N h^\top h = V\Lambda V^\top$ and $W = V\Lambda^{1/2}$, for every $q$:
   \[ \tfrac1N\lVert hq - y\rVert^2 \;=\; \underbrace{\tfrac1N\lVert hq^\star - y\rVert^2}_{\text{minimum variance}} \;+\; \underbrace{\lVert W^\top(q - q^\star)\rVert_2^2}_{\text{excess over the variance hedge}} . \]
-  \item \textbf{Swap L2 for L1}, to keep the ES problem linear: it has one constraint per scenario (15{,}000 per date), and a quadratic term would turn every date into a large QP. L1 is also an exact penalty (finite $\gamma^\star$):
+  \item \textbf{Swap L2 for L1}, as in Mac\'ias \& Zubelli (2025): with one constraint per scenario (15{,}000 per date), a quadratic term makes every date a QP of that size; the L1 anchor keeps the same LP with $O(q)$ extra variables, so its cost is of the order of pure ES, even over ${\sim}250$ dates a year with daily rebalancing. L1 is also an exact penalty (finite $\gamma^\star$):
   \[ \min_\psi\ \ES_\alpha\bigl(L(\psi)\bigr) + \gamma\,\lVert W^\top(q(\psi) - q^\star)\rVert_1 . \]
   \item $\gamma = 0$: pure ES; $\gamma \ge \gamma^\star$: the variance hedge.
   \item \textbf{It is the desk's problem with the capital charge inside.} If the desk minimises its distance to the variance hedge plus a cost $k$ per unit of ES,
   \[ \min_\psi\ d(\psi) + k\,\ES_\alpha(\psi) \iff \min_\psi\ \ES_\alpha(\psi) + \tfrac1k\, d(\psi),\qquad \gamma = 1/k , \]
   with $d = \lVert W^\top(q-q^\star)\rVert_1$ in currency, like ES. Free capital: variance hedge; very expensive capital: pure ES.
 \end{enumerate}
-\vfill{\scriptsize A related anchored variance--CVaR objective for static liquidation: Mac\'ias \& Zubelli (2025).}
 \note{\begin{itemize}
 \item (2.5 min) The core slide; go slowly.
 \item Step 1: excess variance over the variance hedge is exactly a norm, $\lVert W^\top(q-q^\star)\rVert_2^2$. W turns coefficient distance into P\&L-variance distance.
-\item Step 2: swap L2 for L1 to keep the LP: 15,000 constraints per date; a quadratic term turns every date into a large QP. L1 is also an exact penalty: beyond a finite $\gamma^\star$ you get the variance hedge.
+\item Step 2: swap L2 for L1, the same argument as the static-liquidation chapter: the ES LP has one constraint per scenario; a quadratic term turns every date into a QP of that size, while L1 adds only $O(q)$ variables, so the cost stays of the order of pure ES, which matters with daily rebalancing ($\sim$250 dates a year). Do not claim the QP is intractable: L2 is a fair rival and does slightly better on our metric (validation, exploratory); we choose L1 for the LP structure and because it is an exact penalty: beyond a finite $\gamma^\star$ you get the variance hedge.
 \item Step 3: $\gamma=0$ pure ES, $\gamma$ large the variance hedge; in between a single hedge.
 \item Step 4, the business reading: the desk's own problem with a capital cost $k$ per unit of ES is the same program with $\gamma = 1/k$. Free capital: variance hedge; very expensive capital: pure ES. Interpretation, not calibration.
-\item Mention the related static-liquidation objective (Mac\'ias \& Zubelli 2025) in one line.
+\item The citation in step 2 is the static-liquidation chapter (Mac\'ias \& Zubelli 2025), where the L1 anchor comes from; mention it in one line.
 \end{itemize}}
 \end{frame}
 
