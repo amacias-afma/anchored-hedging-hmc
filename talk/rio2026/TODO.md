@@ -107,3 +107,4 @@ Open for the Lead:
 - [x] Appendix "Beyond European options": American bullet corrected (a per-date blend is coherent) and the American-put illustration added as one line (training only).
 - [x] Lead 11 Nov: NIG option B (four panels, NIG as one line); branch merged into main.
 - [ ] Still open: cuts once the slot length is known.
+- [x] Lead 11 Nov 08:11: appendix reorganised, 16 → 11 frames in six groups (A example and price; B registered results; C anchor vs blend; D Greeks; E method and protocol; F next). Removed: "one hedging date, both distributions", "what this does and does not show", "NIG, the four hedges" (NIG rows stay in the capital table). Merged: "in money terms" into "H1, cell by cell"; the two validation gates into one frame. Design record now states the exploratory protocol (A/B, 9/10).

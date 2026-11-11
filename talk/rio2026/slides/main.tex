@@ -384,37 +384,14 @@ $\hat\gamma$ frozen on validation paths before the test. The test set was used \
 
 % =============================================================================
 \appendix
+
+% ---- Appendix A. The example and the price (frames 4-5)
 \begin{frame}{Appendix: the example in both worlds}
 \small European call, strike 100, stock at 100, 1 year; $r=5\%$, drift $10\%$; hedged monthly. GBM: $\sigma=20\%$ (premium $\approx$ \nPremiumGbm). Merton: as in the main text (premium $\approx$ \nPremiumMer). P\&L per option at maturity:\\[4pt]
 \centering\restab{practice}\\[6pt]
 \restab{prices}\\[4pt]
 \raggedright\small Under GBM the initial hedge is the same and ES changes \nPracGbmSelEsChg\% / \nPracGbmBuyEsChg\% (seller / buyer); the ES hedge only adds variance (std \nPracGbmSelStdChg\% / \nPracGbmBuyStdChg\%).
 \vfill\src{results/h1\_frontier.csv}
-\end{frame}
-
-\begin{frame}{Appendix: one hedging date, both distributions}
-\centering\resfig[width=0.9\linewidth]{illustration-problem}\\[4pt]
-\raggedright\small Fitted to the tail, the hedge trims the loss tail (ES \nIllEsVar{} $\to$ \nIllEsEs) and widens the distribution (std \nIllSdVar{} $\to$ \nIllSdEs). Illustration, not a result. At $\alpha = 97.5\%$ only the scenarios beyond the VaR enter the objective; Pochart \& Bouchaud (2004) read the ES hedge as the economics of extreme losses.
-\end{frame}
-
-\begin{frame}{Appendix: what this does and does not show}
-\begin{columns}[T]
-\column{0.5\textwidth}
-\textbf{Shown}
-\begin{itemize}\small
-  \item Pure ES overfits its tail: a generic regulariser also beats it on ES out of sample ($R_{ES}>1$ in 3 cells). That part is not the anchor.
-  \item What only the anchor does is remove the variance cost: the rival leaves \nRegRvLo--\nRegRvHi{} of it and meets H1 in no cell.
-  \item So most of the variance carried by the ES hedge buys no tail protection out of sample.
-  \item A plain blend of the two hedges gets much of this too; the anchor adds where pure ES overfits (exploratory, validation).
-\end{itemize}
-\column{0.5\textwidth}
-\textbf{Not shown}
-\begin{itemize}\small
-  \item A single flattening. The averaged mid-life slope barely moves (V4: \nSlopeBuyerEs{} buyer, \nSlopeSellerEs{} seller vs \nSlopeVar{} variance) because the effect is side-specific: ES flattens the seller's hedge and concentrates the buyer's at the strike (Greeks, exploratory).
-  \item Pochart \& Bouchaud's own setup (fixed threshold $\Delta_0$, adaptive basis): not yet replicated.
-  \item Robustness across bases, payoffs, stochastic volatility, market data.
-\end{itemize}
-\end{columns}
 \end{frame}
 
 \begin{frame}{Appendix: where the price difference comes from}
@@ -427,10 +404,12 @@ Under the same price condition, two criteria at the same date satisfy exactly
 \end{itemize}
 \end{frame}
 
+% ---- Appendix B. Registered results, cell by cell (frames 10-11)
 \begin{frame}{Appendix: H1, cell by cell}
-\centering\small\restab{h1}\\[8pt]
-\raggedright\small Sign test against the variance hedge: $p=\nSignP$ in every cell. Control V1 (weekly GBM) separates less than V2: \nSepOneSeller\% vs \nSepTwoSeller\% (seller), \nSepOneBuyer\% vs \nSepTwoBuyer\% (buyer, narrowly).
-\vfill\src{results/h1\_evaluation.csv, results/h1\_s2\_control.csv}
+\centering\footnotesize\restab{h1}\\[5pt]
+\restab{abs-change}\\[4pt]
+\raggedright\footnotesize Second table: the same cells in money terms. Sign test against the variance hedge: $p=\nSignP$ in every cell. Control V1 (weekly GBM) separates less than V2: \nSepOneSeller\% vs \nSepTwoSeller\% (seller), \nSepOneBuyer\% vs \nSepTwoBuyer\% (buyer, narrowly).
+\vfill\src{results/h1\_evaluation.csv, results/h1\_frontier.csv, results/h1\_s2\_control.csv}
 \end{frame}
 
 \begin{frame}{Appendix: steelman, cell by cell}
@@ -438,33 +417,38 @@ Under the same price condition, two criteria at the same date satisfy exactly
 \vfill\raggedright\src{results/h1b\_evaluation.csv}
 \end{frame}
 
-\begin{frame}{Appendix: in money terms}
-\centering\small\restab{abs-change}
-\vfill\raggedright\src{results/h1\_frontier.csv}
+% ---- Appendix C. Anchor vs blend (frames 12, 14)
+\begin{frame}{Appendix: capital saved at maturity (exploratory)}
+\centering\scriptsize\setlength{\tabcolsep}{3.2pt}\restab{capital}\\[3pt]
+\raggedright\scriptsize Capital = ES 97.5\% of the terminal P\&L; std of the terminal P\&L. The desk hedges by variance and leaves its ES open, which is charged capital: that is the baseline (levels per option). $\varphi_0$: initial hedge, shares per option (median); capital and std as changes relative to the variance hedge, paired by seed, medians over 10 seeds; validation set B (not test); anchor $\gamma$ and blend $w$ chosen on validation set A. $^{*}$NIG added after seeing Merton.\\[3pt]
+\footnotesize\textbf{Reading:} under Merton pure ES saves the most capital and costs the most variance. Per option (price \nCapPrice) the seller saves \nCapSelEsAbs{} with pure ES, \nCapSelAnAbs{} with the anchor and \nCapSelMixAbs{} with the blend. At maturity the blend is level with the anchor for the seller and ahead for the buyer: on capital, the blend does as well as the anchor.
+\note{\begin{itemize}
+\item Only if asked ``how much capital does this save?''. The registered metric is local; this table is terminal and exploratory.
+\item Merton seller: pure ES $-$\nCapSelEsPct\% capital for +\nCapSelEsStd\% std; anchor $-$\nCapSelAnPct\% for +\nCapSelAnStd\%; blend $-$\nCapSelMixPct\% for +\nCapSelMixStd\%. Merton buyer: $-$\nCapBuyEsPct\% / $-$\nCapBuyAnPct\% / $-$\nCapBuyMixPct\%.
+\item Say it plainly: on terminal capital the blend is as good as the anchor under jumps. The anchor's case is the single LP and the capital-charge reading, not more capital saved.
+\end{itemize}}
 \end{frame}
 
-\begin{frame}{Appendix: validation gate, variance hedge}
-\centering\small\restab{gate-var}\\[6pt]
-\raggedright\small The variance hedge matches the exact discrete-time hedge. GBM, $\sigma=0.20$, $r=0.05$, at-the-money call, $T=1$; truth = exact locally-risk-minimising hedge on a grid. Medians over 10 seeds, validation paths. Terminal std falls by \nStdRatioRebal{} from $n=12$ to $n=52$ ($\sqrt{52/12}=\nStdRatioTheory$). Monomial bases (including the 2015 ones) fail the same gate.
-\vfill\src{notebooks/scratch\_pathwise\_variance.csv; research/validation-classical.md}
-\end{frame}
-
-\begin{frame}{Appendix: the ES hedge achieves its own objective}
-\centering\small\restab{gate-es}\\[6pt]
-\raggedright\small Black--Scholes limit: the mid-life gap to the variance hedge shrinks from \nGapSellerTwelve{} to \nGapSellerFiftyTwo{} (seller) and from \nGapBuyerTwelve{} to \nGapBuyerFiftyTwo{} (buyer) going from 12 to 52 dates.
-\vfill\src{notebooks/scratch\_pathwise\_es\_*.csv}
-\end{frame}
-
-\begin{frame}{Appendix: design record}
-\begin{itemize}\small
-  \item European call, $S_0=K=100$, $T=1$, $r=0.05$, $\mu=0.10$. In the tables V2 = GBM, monthly; V4 = Merton jumps, monthly. V2: GBM $\sigma=0.20$, 12 dates. V4: Merton, $\sigma=0.15$, $\lambda=1$, $\mu_J=-0.08$, $\sigma_J=0.12$, 12 dates. V1 (control): GBM, 52 dates.
-  \item $R_{ES} = [\ES(\infty)-\ES(\gamma)]/[\ES(\infty)-\ES(0)]$ (tail gain kept); $R_V = [V(\gamma)-V(\infty)]/[V(0)-V(\infty)]$ (variance cost paid); local ES and variance averaged over dates, out of sample.
-  \item H1: at $\hat\gamma$, median $R_{ES}\ge 0.5$, median $R_V\le 0.5$, ES$(\hat\gamma)<$ ES(variance) in $\ge 9/10$ seeds. Grid $\gamma\in\{0,0.01,0.03,0.1,0.2,0.3,0.5,1,\infty\}$.
-  \item $\alpha=0.975$: about 375 of 15{,}000 training scenarios enter the ES at each date. Seeds: training $s$; validation $s+5000$ (3 seeds for $\hat\gamma$, $\hat\lambda$); test $s+9000$ (10 seeds).
-  \item Rival grid $\lambda\in\{0,0.001,0.003,0.01,0.03,0.1,0.3,1\}$, log-spaced over its own range. Registration and every specification tried: \texttt{research/hypotheses.md}, \texttt{notebooks/LOG.md}.
+\begin{frame}{Appendix: a blend inherits everything pure ES does (toy example)}
+\begin{columns}[T]
+\column{0.56\textwidth}\centering\resfig[width=\linewidth]{toy-blend}
+\column{0.43\textwidth}\footnotesize
+Two hedge directions, variance metric $\Sigma = I$, $q^\star = 0$:
+\begin{itemize}\setlength{\itemsep}{2pt}
+  \item direction 1 buys almost all the tail for one unit of variance;
+  \item direction 2 buys a sliver of tail ($\varepsilon$) for $M^2$ units of variance. Pure ES moves it anyway: any gain is a gain.
 \end{itemize}
+The blend moves both together. At $w = 0.5$ it sits inside the H1 target ($R_{ES} = \nToyBlendRes$, $R_V = \nToyBlendRv$), yet far from the frontier: the anchor moves only direction 1 and keeps $R_{ES} = \nToyAnRes$ for $R_V = \nToyAnRv$.\\[3pt]
+A blend cannot fall below $\sqrt{R_V}$ --- that is guaranteed --- but nothing makes it efficient. A joint criterion chooses what to move. Here the L1 anchor and the exact ES + $\lambda\,$variance trade-off almost coincide; in our data they need not.
+\end{columns}
+\note{\begin{itemize}
+\item Only if asked ``why not just blend?''. Toy, not data: $ES(q) = A(1-q_1)^2 + \varepsilon(1-q_2/M)^2$, variance excess $\|q\|^2$.
+\item Message: the blend is guaranteed to be decent (inside the box), not efficient. The anchor's L1 penalty drops direction 2 entirely (exact penalty, soft threshold) once $\gamma > 2\varepsilon/M$.
+\item Do not overclaim: in our data the blend beats the anchor for the Merton seller; this slide shows what can happen, not what happened.
+\end{itemize}}
 \end{frame}
 
+% ---- Appendix D. Desk reading
 \begin{frame}{Appendix: the Greeks of the three hedges (exploratory)}  % moved from the main deck 11 Nov (Lead)
 \small Merton jumps; medians over 10 seeds, sensitivities of the fitted hedge and price (training paths, exploratory):\\[4pt]
 \centering\restab{greeks}\\[1pt]
@@ -488,46 +472,27 @@ Under the same price condition, two criteria at the same date satisfy exactly
 \end{itemize}}
 \end{frame}
 
-\begin{frame}{Appendix: capital saved at maturity (exploratory)}
-\centering\scriptsize\setlength{\tabcolsep}{3.2pt}\restab{capital}\\[3pt]
-\raggedright\scriptsize Capital = ES 97.5\% of the terminal P\&L; std of the terminal P\&L. The desk hedges by variance and leaves its ES open, which is charged capital: that is the baseline (levels per option). $\varphi_0$: initial hedge, shares per option (median); capital and std as changes relative to the variance hedge, paired by seed, medians over 10 seeds; validation set B (not test); anchor $\gamma$ and blend $w$ chosen on validation set A. $^{*}$NIG added after seeing Merton.\\[3pt]
-\footnotesize\textbf{Reading:} under Merton pure ES saves the most capital and costs the most variance. Per option (price \nCapPrice) the seller saves \nCapSelEsAbs{} with pure ES, \nCapSelAnAbs{} with the anchor and \nCapSelMixAbs{} with the blend. At maturity the blend is level with the anchor for the seller and ahead for the buyer: on capital, the blend does as well as the anchor.
-\note{\begin{itemize}
-\item Only if asked ``how much capital does this save?''. The registered metric is local; this table is terminal and exploratory.
-\item Merton seller: pure ES $-$\nCapSelEsPct\% capital for +\nCapSelEsStd\% std; anchor $-$\nCapSelAnPct\% for +\nCapSelAnStd\%; blend $-$\nCapSelMixPct\% for +\nCapSelMixStd\%. Merton buyer: $-$\nCapBuyEsPct\% / $-$\nCapBuyAnPct\% / $-$\nCapBuyMixPct\%.
-\item Say it plainly: on terminal capital the blend is as good as the anchor under jumps. The anchor's case is the single LP and the capital-charge reading, not more capital saved.
-\end{itemize}}
+% ---- Appendix E. Method and protocol (frames 6-7)
+\begin{frame}{Appendix: validation gates, variance and ES hedges}
+\centering\scriptsize\restab{gate-var}\\[2pt]
+\raggedright\scriptsize The variance hedge matches the exact discrete-time hedge. GBM, $\sigma=0.20$, $r=0.05$, at-the-money call, $T=1$; truth = exact locally-risk-minimising hedge on a grid. Medians over 10 seeds, validation paths. Terminal std falls by \nStdRatioRebal{} from $n=12$ to $n=52$ ($\sqrt{52/12}=\nStdRatioTheory$). Monomial bases (including the 2015 ones) fail the same gate.\\[4pt]
+\centering\scriptsize\restab{gate-es}\\[2pt]
+\raggedright\scriptsize The ES hedge achieves its own objective. Black--Scholes limit: the mid-life gap to the variance hedge shrinks from \nGapSellerTwelve{} to \nGapSellerFiftyTwo{} (seller) and from \nGapBuyerTwelve{} to \nGapBuyerFiftyTwo{} (buyer) going from 12 to 52 dates.
+\vfill\src{notebooks/scratch\_pathwise\_variance.csv, scratch\_pathwise\_es\_*.csv; research/validation-classical.md}
 \end{frame}
 
-\begin{frame}{Appendix: NIG, the four hedges side by side (exploratory)}
-\centering\footnotesize\restab{nig-onehedge}\\[3pt]
-\raggedright\scriptsize Symmetric NIG, $\sigma = 0.20$, monthly excess kurtosis half of Merton's; ATM call. Validation set B (not test), medians over 10 seeds. Anchor $\gamma$ = \nNigSellerAnPar{} (seller), \nNigBuyerAnPar{} (buyer); blend $w$ = \nNigSellerMixPar; both chosen on validation set A. Added after seeing Merton.\\[3pt]
-\footnotesize\textbf{Reading:} the anchor and the blend are ahead or level in the ratio score, but in absolute terms all four hedges are within a few \% --- pure ES buys little tail here (\nNigGainLo--\nNigGainHi\% of local ES). Anchor and blend are nearly indistinguishable in money.
-\note{\begin{itemize}
-\item Only if asked about NIG. Be explicit that the differences are small in money: the 9/10 seeds for the buyer is a consistent but tiny edge.
-\item Terminal ES for the buyer is slightly lower with the blend than with the anchor; do not cherry-pick the local ratio.
-\end{itemize}}
-\end{frame}
-
-\begin{frame}{Appendix: a blend inherits everything pure ES does (toy example)}
-\begin{columns}[T]
-\column{0.56\textwidth}\centering\resfig[width=\linewidth]{toy-blend}
-\column{0.43\textwidth}\footnotesize
-Two hedge directions, variance metric $\Sigma = I$, $q^\star = 0$:
-\begin{itemize}\setlength{\itemsep}{2pt}
-  \item direction 1 buys almost all the tail for one unit of variance;
-  \item direction 2 buys a sliver of tail ($\varepsilon$) for $M^2$ units of variance. Pure ES moves it anyway: any gain is a gain.
+\begin{frame}{Appendix: design record}
+\begin{itemize}\footnotesize
+  \item European call, $S_0=K=100$, $T=1$, $r=0.05$, $\mu=0.10$. In the tables V2 = GBM, monthly; V4 = Merton jumps, monthly. V2: GBM $\sigma=0.20$, 12 dates. V4: Merton, $\sigma=0.15$, $\lambda=1$, $\mu_J=-0.08$, $\sigma_J=0.12$, 12 dates. V1 (control): GBM, 52 dates.
+  \item $R_{ES} = [\ES(\infty)-\ES(\gamma)]/[\ES(\infty)-\ES(0)]$ (tail gain kept); $R_V = [V(\gamma)-V(\infty)]/[V(0)-V(\infty)]$ (variance cost paid); local ES and variance averaged over dates, out of sample.
+  \item H1: at $\hat\gamma$, median $R_{ES}\ge 0.5$, median $R_V\le 0.5$, ES$(\hat\gamma)<$ ES(variance) in $\ge 9/10$ seeds. Grid $\gamma\in\{0,0.01,0.03,0.1,0.2,0.3,0.5,1,\infty\}$.
+  \item $\alpha=0.975$: about 375 of 15{,}000 training scenarios enter the ES at each date. Seeds: training $s$; validation $s+5000$ (3 seeds for $\hat\gamma$, $\hat\lambda$); test $s+9000$ (10 seeds).
+  \item Rival grid $\lambda\in\{0,0.001,0.003,0.01,0.03,0.1,0.3,1\}$, log-spaced over its own range. Registration and every specification tried: \texttt{research/hypotheses.md}, \texttt{notebooks/LOG.md}.
+  \item Exploratory comparisons (blend, NIG, capital): validation paths only, never test. Parameter of each method chosen on validation set A ($s+5000$), scored on a fresh set B ($s+6000$), 10 seeds; ``ahead'' means higher $R_{ES}-R_V$ in $\ge 9/10$ seeds, rule fixed before running.
 \end{itemize}
-The blend moves both together. At $w = 0.5$ it sits inside the H1 target ($R_{ES} = \nToyBlendRes$, $R_V = \nToyBlendRv$), yet far from the frontier: the anchor moves only direction 1 and keeps $R_{ES} = \nToyAnRes$ for $R_V = \nToyAnRv$.\\[3pt]
-A blend cannot fall below $\sqrt{R_V}$ --- that is guaranteed --- but nothing makes it efficient. A joint criterion chooses what to move. Here the L1 anchor and the exact ES + $\lambda\,$variance trade-off almost coincide; in our data they need not.
-\end{columns}
-\note{\begin{itemize}
-\item Only if asked ``why not just blend?''. Toy, not data: $ES(q) = A(1-q_1)^2 + \varepsilon(1-q_2/M)^2$, variance excess $\|q\|^2$.
-\item Message: the blend is guaranteed to be decent (inside the box), not efficient. The anchor's L1 penalty drops direction 2 entirely (exact penalty, soft threshold) once $\gamma > 2\varepsilon/M$.
-\item Do not overclaim: in our data the blend beats the anchor for the Merton seller; this slide shows what can happen, not what happened.
-\end{itemize}}
 \end{frame}
 
+% ---- Appendix F. What comes next
 \begin{frame}{Appendix: beyond European options --- open questions}
 \small The method does not depend on the payoff being European: only the state variables in the basis change; every date stays one LP with the anchor. \textbf{Not studied}; why it would be interesting:
 \begin{itemize}\small
@@ -546,7 +511,7 @@ A blend cannot fall below $\sqrt{R_V}$ --- that is guaranteed --- but nothing ma
   \item Global vs local: the ES is minimised date by date; report the terminal P\&L tail with the same rigour.
   \item Market data, with the same registration discipline.
   \item Register the blend (and the exact L2 anchor) as rivals by amendment; confirm H1b and the blend comparison on fresh seeds.
-  \item The neural hedge: the anchor measured on the hedge P\&L over the scenarios (no linear coefficients), $\ge 10$ seeds, the basis hedge and the regularised ES as benchmarks.
+  \item Keep the criterion, change the hedge class: a learned hedge with the anchor measured on the hedge P\&L over the scenarios (no linear coefficients), $\ge 10$ seeds, the basis hedge and the regularised ES as benchmarks.
 \end{enumerate}
 \vfill\footnotesize The anchor in coefficient form follows an unpublished 2015 draft by the authors; no priority is claimed for it. Deep hedging: Buehler, Gonon, Teichmann \& Wood (2019), \textit{Quantitative Finance} 19(8). Research, not investment advice.
 \end{frame}
