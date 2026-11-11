@@ -99,3 +99,4 @@ Open for the Lead:
   three hedges" to the appendix, or cut "How we measure it" to 1.5 min. Decide when the slot length arrives.
 - Note: the voice call said hinge16 knots were "mixed, partly near the strike"; the code places 16 knots at
   equal-mass quantiles of S_t at each date (`regress_now.HingeBasis`). QA.md uses the correct version.
+- [ ] Anchor vs blend study (Lead 10 Nov 22:42): proposal in `research/anchor-vs-blend-proposal.md` (two predictions, P-A sparsity, P-B scaling). Before RiO only if time allows; register in hypotheses.md before any run.
