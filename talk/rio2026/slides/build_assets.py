@@ -453,6 +453,30 @@ for sd in ("seller", "buyer"):
 mac("nNigGainLo", f"{min(ng):.1f}")
 mac("nNigGainHi", f"{max(ng):.1f}")
 
+# NIG (EXPLORATORY, validation set B): hedges side by side incl. the blend, medians over 10 seeds
+nselB = pd.read_csv(NB / "f1_nig_selected.csv")
+rn = rawn.copy()
+lines = [r"\begin{tabular}{ll cccc}\toprule",
+         r" & & variance hedge & pure ES hedge & anchored, $\gamma$ & blend, $w$ \\ \midrule"]
+for side in ("seller", "buyer"):
+    z = rn[rn.side == side]
+    pick = {"variance": (z.case == "variance"), "pure_es": (z.case == "pure_es")}
+    for c in ("anchor", "mix"):
+        g_ = nselB[(nselB.side == side) & (nselB.case == c)].gamma.iloc[0]
+        pick[c] = (z.case == c) & np.isclose(z.gamma, g_)
+        mac(f"nNig{side.capitalize()}{'An' if c == 'anchor' else 'Mix'}Par", f"{g_:g}")
+    med = {k: z[v].median(numeric_only=True) for k, v in pick.items()}
+    cols = ("variance", "pure_es", "anchor", "mix")
+    rows_ = [("local ES 97.5\\% (mean over dates)", "local_es_mean", 3), ("local variance (mean over dates)", "local_var_mean", 3),
+             ("P\\&L ES 97.5\\% at maturity", "term_es", 2), ("P\\&L std at maturity", "term_std", 2),
+             ("initial hedge", "hedge0", 2), ("price", "price", 2)]
+    for i, (lab, key, dec) in enumerate(rows_):
+        lines.append((side if i == 0 else "") + f" & {lab} & " + " & ".join(f"{med[c][key]:.{dec}f}" for c in cols) + r" \\")
+    if side == "seller":
+        lines.append(r"\addlinespace")
+lines.append(r"\bottomrule\end{tabular}")
+(TAB / "nig-onehedge.tex").write_text("\n".join(lines) + "\n")
+
 # (e) TOY EXAMPLE (not data): why a blend is not a joint criterion. Two directions, Sigma = I.
 # ES(q) = A (1 - q1)^2 + eps (1 - q2 / M)^2 (convex, minimum at q_ES = (1, M)); variance excess = |q|^2; q* = 0.
 # Direction 1 buys most of the tail at unit variance; direction 2 buys eps of tail for M^2 of variance.
