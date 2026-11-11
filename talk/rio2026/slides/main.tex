@@ -455,8 +455,8 @@ Under the same price condition, two criteria at the same date satisfy exactly
 \end{frame}
 
 \begin{frame}{Appendix: capital saved at maturity (exploratory)}
-\centering\footnotesize\restab{capital}\\[3pt]
-\raggedright\scriptsize Capital = ES 97.5\% of the terminal P\&L; std of the terminal P\&L. The desk hedges by variance and leaves its ES open, which is charged capital: that is the baseline (levels per option). Changes relative to it, paired by seed, medians over 10 seeds; validation set B (not test); anchor $\gamma$ and blend $w$ chosen on validation set A. $^{*}$NIG added after seeing Merton.\\[3pt]
+\centering\scriptsize\setlength{\tabcolsep}{3.2pt}\restab{capital}\\[3pt]
+\raggedright\scriptsize Capital = ES 97.5\% of the terminal P\&L; std of the terminal P\&L. The desk hedges by variance and leaves its ES open, which is charged capital: that is the baseline (levels per option). $\varphi_0$: initial hedge, shares per option (median); capital and std as changes relative to the variance hedge, paired by seed, medians over 10 seeds; validation set B (not test); anchor $\gamma$ and blend $w$ chosen on validation set A. $^{*}$NIG added after seeing Merton.\\[3pt]
 \footnotesize\textbf{Reading:} under Merton pure ES saves the most capital and costs the most variance. Per option (price \nCapPrice) the seller saves \nCapSelEsAbs{} with pure ES, \nCapSelAnAbs{} with the anchor and \nCapSelMixAbs{} with the blend. At maturity the blend is level with the anchor for the seller and ahead for the buyer: on capital, the blend does as well as the anchor.
 \note{\begin{itemize}
 \item Only if asked ``how much capital does this save?''. The registered metric is local; this table is terminal and exploratory.
