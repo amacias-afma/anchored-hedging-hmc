@@ -477,6 +477,43 @@ for side in ("seller", "buyer"):
 lines.append(r"\bottomrule\end{tabular}")
 (TAB / "nig-onehedge.tex").write_text("\n".join(lines) + "\n")
 
+# Capital view (EXPLORATORY, validation set B): terminal P&L ES 97.5% (capital) and std vs the variance hedge,
+# per-seed paired % change, medians over 10 seeds; parameters chosen on validation set A
+rawb = pd.concat([load(NB / "scratch_f1_rivals_V[24]_s*.csv"), load(NB / "scratch_f1_rivals_VN_s*.csv")])
+rawb = rawb[rawb.eval_offset == 6000]
+selb = pd.concat([pd.read_csv(NB / "f1_selected.csv"), pd.read_csv(NB / "f1_nig_selected.csv")])
+lines = [r"\begin{tabular}{l rr rr rr}\toprule",
+         r" & \multicolumn{2}{c}{pure ES hedge} & \multicolumn{2}{c}{anchored} & \multicolumn{2}{c}{blend} \\",
+         r"\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}",
+         r" & capital & std & capital & std & capital & std \\ \midrule"]
+capd = {}
+for gen, side in (("V4", "seller"), ("V4", "buyer"), ("V2", "seller"), ("V2", "buyer"), ("VN", "seller"), ("VN", "buyer")):
+    z = rawb[(rawb.generator == gen) & (rawb.side == side)]
+    per = {"var": z[z.case == "variance"].set_index("seed"), "es": z[z.case == "pure_es"].set_index("seed")}
+    for c in ("anchor", "mix"):
+        g_ = selb[(selb.generator == gen) & (selb.side == side) & (selb.case == c)].gamma.iloc[0]
+        per[c] = z[(z.case == c) & np.isclose(z.gamma, g_)].set_index("seed")
+    cells = []
+    for c in ("es", "anchor", "mix"):
+        dc = (100 * (per[c].term_es / per["var"].term_es - 1)).median()
+        ds = (100 * (per[c].term_std / per["var"].term_std - 1)).median()
+        sv = (per["var"].term_es - per[c].term_es).median()
+        capd[(gen, side, c)] = (dc, ds, sv)
+        cells += [f"{dc:+.1f}\\%".replace("-", "$-$"), f"{ds:+.1f}\\%".replace("-", "$-$")]
+    lab = {"V4": "Merton", "V2": "GBM", "VN": "NIG$^{*}$"}[gen] + f" {side}"
+    lines.append(lab + " & " + " & ".join(cells) + r" \\")
+    if (gen, side) in (("V4", "buyer"), ("V2", "buyer")):
+        lines.append(r"\addlinespace")
+lines.append(r"\bottomrule\end{tabular}")
+(TAB / "capital.tex").write_text("\n".join(lines) + "\n")
+for (gen, side, c), (dc, ds, sv) in capd.items():
+    if gen == "V4":
+        t = f"Cap{'Sel' if side == 'seller' else 'Buy'}{ {'es': 'Es', 'anchor': 'An', 'mix': 'Mix'}[c] }"
+        mac("n" + t + "Pct", f"{-dc:.1f}")
+        mac("n" + t + "Std", f"{ds:.1f}")
+        mac("n" + t + "Abs", f2(sv))
+mac("nCapPrice", f2(rawb[(rawb.generator == "V4") & (rawb.case == "variance")].price.median()))
+
 # (e) TOY EXAMPLE (not data): why a blend is not a joint criterion. Two directions, Sigma = I.
 # ES(q) = A (1 - q1)^2 + eps (1 - q2 / M)^2 (convex, minimum at q_ES = (1, M)); variance excess = |q|^2; q* = 0.
 # Direction 1 buys most of the tail at unit variance; direction 2 buys eps of tail for M^2 of variance.

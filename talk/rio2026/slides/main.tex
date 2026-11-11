@@ -454,6 +454,17 @@ Under the same price condition, two criteria at the same date satisfy exactly
 \end{itemize}
 \end{frame}
 
+\begin{frame}{Appendix: capital saved at maturity (exploratory)}
+\centering\small\restab{capital}\\[3pt]
+\raggedright\scriptsize Capital = ES 97.5\% of the terminal P\&L; std of the terminal P\&L. Change relative to the variance hedge, paired by seed, medians over 10 seeds; validation set B (not test); anchor $\gamma$ and blend $w$ chosen on validation set A. $^{*}$NIG added after seeing Merton.\\[3pt]
+\footnotesize\textbf{Reading:} under Merton pure ES saves the most capital and costs the most variance. Per option (price \nCapPrice) the seller saves \nCapSelEsAbs{} with pure ES, \nCapSelAnAbs{} with the anchor and \nCapSelMixAbs{} with the blend. At maturity the blend is level with the anchor for the seller and ahead for the buyer: on capital, the blend does as well as the anchor.
+\note{\begin{itemize}
+\item Only if asked ``how much capital does this save?''. The registered metric is local; this table is terminal and exploratory.
+\item Merton seller: pure ES $-$\nCapSelEsPct\% capital for +\nCapSelEsStd\% std; anchor $-$\nCapSelAnPct\% for +\nCapSelAnStd\%; blend $-$\nCapSelMixPct\% for +\nCapSelMixStd\%. Merton buyer: $-$\nCapBuyEsPct\% / $-$\nCapBuyAnPct\% / $-$\nCapBuyMixPct\%.
+\item Say it plainly: on terminal capital the blend is as good as the anchor under jumps. The anchor's case is the single LP and the capital-charge reading, not more capital saved.
+\end{itemize}}
+\end{frame}
+
 \begin{frame}{Appendix: NIG, the four hedges side by side (exploratory)}
 \centering\footnotesize\restab{nig-onehedge}\\[3pt]
 \raggedright\scriptsize Symmetric NIG, $\sigma = 0.20$, monthly excess kurtosis half of Merton's; ATM call. Validation set B (not test), medians over 10 seeds. Anchor $\gamma$ = \nNigSellerAnPar{} (seller), \nNigBuyerAnPar{} (buyer); blend $w$ = \nNigSellerMixPar; both chosen on validation set A. Added after seeing Merton.\\[3pt]
