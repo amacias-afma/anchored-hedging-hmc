@@ -7,7 +7,7 @@
 \begin{itemize}\setlength{\itemsep}{2pt}
   \item \textbf{Exploratory, validation only.} GBM and Merton: anchor ahead in \nBlendBeats{}/\nBlendCells{} cells, clearly under GBM, narrowly for the Merton buyer; behind for the Merton seller (\nBlendMerSelWins/10 seeds).
   \item NIG, symmetric fat tails, added after seeing Merton: ahead for the buyer (\nBlendNigBuyWins/10), tie for the seller (\nBlendNigSelWins/10). Pure ES gains only \nNigGainLo--\nNigGainHi\% of ES there: NIG behaves like GBM.
-  \item A blend does not look for a compromise: it inherits every move pure ES makes, including those that buy no tail. The anchor solves a joint criterion. In our data this shows where pure ES overfits; with jumps, the blend does as well. (Toy example: appendix.)
+  \item A blend does not look for a compromise: it inherits every move pure ES makes, including those that buy no tail. The anchor solves a joint criterion. In our data this shows where pure ES overfits; with jumps, the blend does as well. (What each guarantees, and a toy example: appendix.)
 \end{itemize}
 \end{columns}
 \note{\begin{itemize}

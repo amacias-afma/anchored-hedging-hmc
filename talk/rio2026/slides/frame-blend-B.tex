@@ -5,7 +5,7 @@
 \raggedright\footnotesize
 \begin{itemize}\setlength{\itemsep}{0pt}
   \item \textbf{Exploratory, validation only:} anchor ahead in \nBlendBeats{}/\nBlendCells{} cells --- clearly under GBM, narrowly for the Merton buyer --- behind for the Merton seller (\nBlendMerSelWins/10 seeds). NIG (symmetric fat tails, added after Merton): ahead for the buyer (\nBlendNigBuyWins/10), tie for the seller (\nBlendNigSelWins/10); pure ES gains only \nNigGainLo--\nNigGainHi\% of ES there, like GBM.
-  \item A blend does not look for a compromise: it inherits every move pure ES makes, including those that buy no tail. The anchor solves a joint criterion. In our data this shows where pure ES overfits; with jumps, the blend does as well. (Toy example: appendix.)
+  \item A blend does not look for a compromise: it inherits every move pure ES makes, including those that buy no tail. The anchor solves a joint criterion. In our data this shows where pure ES overfits; with jumps, the blend does as well. (What each guarantees, and a toy example: appendix.)
 \end{itemize}
 \note{\begin{itemize}
 \item (1.5 min) Raise the objection ourselves: two lines of algebra put any blend with $w \in [0.5, 0.71]$ in the H1 box. Variance cost is second order at the variance hedge (envelope), ES gain first order.

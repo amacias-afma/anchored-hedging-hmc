@@ -70,6 +70,15 @@ Source: `research/f1-rivals-exploratory.md`, `research/f1-nig-exploratory.md` (v
 > (Appendix slide "a blend inherits everything pure ES does": toy example, blend at w = 0.5 gives
 > R_ES 0.75 for R_V 0.25; the anchor 0.95 for 0.09.)
 
+**The defence of the anchor over a blend (appendix slide "anchor or blend — what each one guarantees")**
+> Three things a blend does not have, none of them empirical. One, a hurdle rate: a direction of the hedge
+> moves only if its marginal tail gain exceeds γ, and above a finite γ you get the desk's hedge back exactly.
+> Two, it buys the cheapest tail first: it leaves the variance hedge along the direction with the largest
+> tail gain per unit of P&L risk, while a blend moves along everything pure ES did. Three, for its own
+> budget — L1 distance from the desk's hedge — nothing has lower ES. And it never needs the pure ES hedge,
+> which is the unstable object. What we do not claim: variance efficiency (that is L2) or more capital
+> saved than a blend under jumps.
+
 **"Then why not just blend?"**
 > For a European call under jumps, on this evidence, a blend is a reasonable choice and we say so. The
 > anchor gives one optimisation with a capital-charge reading (γ as the price of a unit of ES), and it
