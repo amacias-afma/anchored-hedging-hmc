@@ -454,6 +454,25 @@ Under the same price condition, two criteria at the same date satisfy exactly
 \end{itemize}
 \end{frame}
 
+\begin{frame}{Appendix: a blend inherits everything pure ES does (toy example)}
+\begin{columns}[T]
+\column{0.56\textwidth}\centering\resfig[width=\linewidth]{toy-blend}
+\column{0.43\textwidth}\footnotesize
+Two hedge directions, variance metric $\Sigma = I$, $q^\star = 0$:
+\begin{itemize}\setlength{\itemsep}{2pt}
+  \item direction 1 buys almost all the tail for one unit of variance;
+  \item direction 2 buys a sliver of tail ($\varepsilon$) for $M^2$ units of variance. Pure ES moves it anyway: any gain is a gain.
+\end{itemize}
+The blend moves both together. At $w = 0.5$ it sits inside the H1 target ($R_{ES} = \nToyBlendRes$, $R_V = \nToyBlendRv$), yet far from the frontier: the anchor moves only direction 1 and keeps $R_{ES} = \nToyAnRes$ for $R_V = \nToyAnRv$.\\[3pt]
+A blend cannot fall below $\sqrt{R_V}$ --- that is guaranteed --- but nothing makes it efficient. A joint criterion chooses what to move. Here the L1 anchor and the exact ES + $\lambda\,$variance trade-off almost coincide; in our data they need not.
+\end{columns}
+\note{\begin{itemize}
+\item Only if asked ``why not just blend?''. Toy, not data: $ES(q) = A(1-q_1)^2 + \varepsilon(1-q_2/M)^2$, variance excess $\|q\|^2$.
+\item Message: the blend is guaranteed to be decent (inside the box), not efficient. The anchor's L1 penalty drops direction 2 entirely (exact penalty, soft threshold) once $\gamma > 2\varepsilon/M$.
+\item Do not overclaim: in our data the blend beats the anchor for the Merton seller; this slide shows what can happen, not what happened.
+\end{itemize}}
+\end{frame}
+
 \begin{frame}{Appendix: beyond European options --- open questions}
 \small The method does not depend on the payoff being European: only the state variables in the basis change; every date stays one LP with the anchor. \textbf{Not studied}; why it would be interesting:
 \begin{itemize}\small

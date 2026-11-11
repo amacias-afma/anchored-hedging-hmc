@@ -67,6 +67,8 @@ Source: `research/f1-rivals-exploratory.md`, `research/f1-nig-exploratory.md` (v
 > Pure ES moves both. The blend inherits both and still lands in the target box — but far from the frontier.
 > A joint criterion moves only the first. Our L1 anchor approximates that joint choice in the W metric; it
 > is not the exact variance trade-off (that would be the L2 version).
+> (Appendix slide "a blend inherits everything pure ES does": toy example, blend at w = 0.5 gives
+> R_ES 0.75 for R_V 0.25; the anchor 0.95 for 0.09.)
 
 **"Then why not just blend?"**
 > For a European call under jumps, on this evidence, a blend is a reasonable choice and we say so. The

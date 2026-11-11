@@ -453,6 +453,38 @@ for sd in ("seller", "buyer"):
 mac("nNigGainLo", f"{min(ng):.1f}")
 mac("nNigGainHi", f"{max(ng):.1f}")
 
+# (e) TOY EXAMPLE (not data): why a blend is not a joint criterion. Two directions, Sigma = I.
+# ES(q) = A (1 - q1)^2 + eps (1 - q2 / M)^2 (convex, minimum at q_ES = (1, M)); variance excess = |q|^2; q* = 0.
+# Direction 1 buys most of the tail at unit variance; direction 2 buys eps of tail for M^2 of variance.
+TA, TE, TM = 1.0, 0.05, 3.0
+tf = lambda q1, q2: TA * (1 - q1) ** 2 + TE * (1 - q2 / TM) ** 2
+tr = lambda q1, q2: ((tf(0, 0) - tf(q1, q2)) / tf(0, 0), (q1 ** 2 + q2 ** 2) / (1 + TM ** 2))
+w = np.linspace(0, 1, 201)
+bl = np.array([tr(x, x * TM) for x in w])
+lam = np.r_[0, np.geomspace(1e-4, 1e4, 400)]
+l2 = np.array([tr(TA / (TA + l), (TE / TM) / (TE / TM ** 2 + l)) for l in lam])
+gam = np.linspace(0, 2 * TA, 401)
+l1 = np.array([tr(max(0.0, 1 - g / (2 * TA)), max(0.0, TM - g * TM ** 2 / (2 * TE))) for g in gam])
+fig, ax = plt.subplots(figsize=(5.4, 3.5))
+ax.add_patch(plt.Rectangle((0, 0.5), 0.5, 0.65, color=ACCENT, alpha=0.06, lw=0))
+ax.plot([0, 1], [0, 1], ":", color="0.6", lw=1)
+ax.plot(bl[:, 1], bl[:, 0], "-", color=BLEND, lw=1.8, label="blend $q^\\star + w(q^{ES}-q^\\star)$")
+ax.plot(l2[:, 1], l2[:, 0], "--", color="0.35", lw=1.3, label="exact trade-off (ES + $\\lambda$ variance)")
+ax.plot(l1[:, 1], l1[:, 0], "-", color=ACCENT, lw=1.8, label="L1 anchor (ES + $\\gamma\\|q-q^\\star\\|_1$)")
+p_b = tr(0.5, 0.5 * TM); g_ = 0.1; p_a = tr(1 - g_ / (2 * TA), 0.0)
+ax.plot(p_b[1], p_b[0], "s", color=BLEND, mfc="white", mew=1.5, ms=7, zorder=5)
+ax.plot(p_a[1], p_a[0], "o", color=ACCENT, ms=7, zorder=5)
+ax.annotate(f"blend, $w=0.5$\n({p_b[1]:.2f}, {p_b[0]:.2f})", (p_b[1], p_b[0]), (0.38, 0.5), fontsize=7.5, color=BLEND,
+            arrowprops=dict(arrowstyle="-", color=BLEND, lw=0.6))
+ax.annotate(f"anchor, $\\gamma={g_}$\n({p_a[1]:.2f}, {p_a[0]:.2f})", (p_a[1], p_a[0]), (0.16, 1.03), fontsize=7.5, color=ACCENT,
+            arrowprops=dict(arrowstyle="-", color=ACCENT, lw=0.6))
+ax.set(xlim=(-0.02, 1.02), ylim=(-0.02, 1.15), xlabel=XL, ylabel=YL)
+ax.legend(loc="lower right", fontsize=6.8, frameon=False)
+fig.text(0.99, 0.01, f"toy example, not data: A={TA:g}, eps={TE:g}, M={TM:g}", ha="right", fontsize=6.3, color="0.45")
+fig.tight_layout(); fig.savefig(FIG / "toy-blend.pdf"); plt.close(fig)
+mac("nToyBlendRes", f2(p_b[0])); mac("nToyBlendRv", f2(p_b[1]))
+mac("nToyAnRes", f2(p_a[0])); mac("nToyAnRv", f2(p_a[1]))
+
 # ------------------------------------------------------------------ number macros
 (HERE / "numbers.tex").write_text("".join(f"\\newcommand{{\\{k}}}{{{v}}}\n" for k, v in macros.items()))
 print(f"wrote {len(macros)} macros, tables {sorted(p.name for p in TAB.glob('*.tex'))}, figures "
