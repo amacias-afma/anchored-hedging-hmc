@@ -70,7 +70,7 @@ Source: `research/f1-rivals-exploratory.md`, `research/f1-nig-exploratory.md` (v
 > (Appendix slide "a blend inherits everything pure ES does": toy example, blend at w = 0.5 gives
 > R_ES 0.75 for R_V 0.25; the anchor 0.95 for 0.09.)
 
-**The defence of the anchor over a blend (appendix slide "anchor or blend — what each one guarantees")**
+**The defence of the anchor over a blend (main slide "Anchor or blend: why one and not the other", before Conclusions)**
 > Three things a blend does not have, none of them empirical. One, a hurdle rate: a direction of the hedge
 > moves only if its marginal tail gain exceeds γ, and above a finite γ you get the desk's hedge back exactly.
 > Two, it buys the cheapest tail first: it leaves the variance hedge along the direction with the largest

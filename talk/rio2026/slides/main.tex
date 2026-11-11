@@ -8,6 +8,8 @@
 % Time budget per frame is in the comment after \begin{frame}.
 % 10 Nov 2026 (branch deck-2026-11-10, for Lead review): new main message (call of 10 Nov), Steelman 2 (blend,
 % exploratory) and review fixes F2-F4, F6, F8-F10. NIG option A: build with \def\nigpanels{1}; option B: default.
+% 11 Nov (Lead): "Anchor or blend: why one and not the other" moved into the main deck before Conclusions; the Greeks
+% frame moved to the appendix to make room (time budget unchanged).
 \documentclass[aspectratio=169,10pt]{beamer}
 \usepackage[utf8]{inputenc}
 % T1 + lmodern not available in this TeX install; OT1 Computer Modern (Type 1 via amsfonts)
@@ -291,29 +293,6 @@ $\hat\gamma$ frozen on validation paths before the test. The test set was used \
 
 \input{\blendframe}
 
-\begin{frame}{The Greeks of the three hedges}  % 1.5 min. Exploratory, not registered.
-\small Merton jumps; medians over 10 seeds, sensitivities of the fitted hedge and price (training paths, exploratory):\\[4pt]
-\centering\restab{greeks}\\[1pt]
-{\scriptsize\color{black!55}$^{a}$seller: out of the money ($S\in[80,90]$), buyer: in the money ($S\in[110,120]$), mid-life. notebooks/greeks\_summary.csv}\\[3pt]
-\raggedright
-\begin{itemize}\small
-  \item \textbf{ES flattens the seller's hedge} (lower $\Gamma$ out of the money and near maturity, as in Pochart \& Bouchaud) and \textbf{concentrates the buyer's at the strike} (high $\Gamma$ near maturity, almost none in the money).
-  \item \textbf{The anchor keeps the ES delta and vega, and restores the variance $\Gamma$ away from the strike.}
-  \item \textbf{Stability:} pure ES Greeks scatter across seeds (GBM buyer, vega IQR \nGkGbmBuyVegaIqrEs{} vs \nGkGbmBuyVegaIqrVar{} variance); the anchor brings it back (\nGkGbmBuyVegaIqrAn), though not in every cell.
-\end{itemize}
-\note{\begin{itemize}
-\item Gamma here is the hedge's: how many shares the trader buys or sells when the stock moves. The option's own Gamma does not change.
-\item Seller (short call, long stock), ES: fewer shares (\nGkSelDzEs{} vs \nGkSelDzVar) = insurance against a down-jump, paid with short delta if the market rallies. Flatter hedge: trades less out of the money and in the last weeks, lower costs, but a noisier P\&L.
-\item Anchor, seller: keeps the crash protection (\nGkSelDzAn) and the normal rebalancing away from the strike.
-\item Buyer (long call, short stock), ES: more stock short (\nGkBuyDzEs), also protects against the down-jump. Near expiry it rebalances hard around the strike (pin risk, turnover) and stops adjusting in the money: the rally is left unhedged, ES ignores gains.
-\item Anchor, buyer: late Gamma \nGkBuyLateEs{} to \nGkBuyLateAn{} (variance \nGkBuyLateVar), in-the-money cover restored.
-\item Vega: with ES or anchor the buyer's price is \nGkBuyVegaPct\% more sensitive to volatility, the seller's \nGkSelVegaPct\% less: more (or less) model risk in the daily mark. The anchor inherits the ES vega.
-\item Stability: re-estimated each morning, pure ES moves a lot (GBM vega spread \nGkGbmVegaRatio{} times the variance hedge's): phantom trades from estimation noise. The anchor brings most of it back, not in every cell (Merton buyer).
-\item One line for the desk: ES buys crash insurance by moving the delta and pays with a noisier P\&L, odd rebalancing and a hedge that jumps at every recalibration; the anchor keeps the insurance and restores the rebalancing and most of the stability.
-\item If asked: no transaction costs in the model, monthly rebalancing; the trading reading is what the Gamma shape implies, not a measured cost. Greeks are exploratory, not registered.
-\end{itemize}}
-\end{frame}
-
 \begin{frame}{One hedge per position, both criteria inside}  % 1.5 min
 \begin{columns}[T]
 \column{0.55\textwidth}
@@ -335,6 +314,38 @@ $\hat\gamma$ frozen on validation paths before the test. The test set was used \
 \item GBM seller: lowest terminal ES of the three, ES \nGsTermEsAn{} vs \nGsTermEsEs{} pure ES and \nGsTermEsVar{} variance; medians over 10 seeds, a few \% apart --- do not oversell.
 \item $\gamma$ is a policy choice set once: the inverse of what a unit of ES costs the desk.
 \item Caveat in one breath: our $\hat\gamma$ is statistical, not a capital cost; local per-period ES, not Basel's 10-day ES.
+\end{itemize}}
+\end{frame}
+
+\begin{frame}{Anchor or blend: why one and not the other}  % 1.5 min. Moved from the appendix 11 Nov (Lead).
+\footnotesize
+\begin{columns}[T]
+\column{0.47\textwidth}
+\textbf{Blend} $q^\star + w\,(q^{ES} - q^\star)$
+\begin{itemize}\setlength{\itemsep}{2pt}
+  \item Guaranteed in sample: $R_V = w^2$, $R_{ES} \ge w$.
+  \item Moves along the endpoint direction: every move pure ES made, scaled by $w$, noise included.
+  \item No threshold: any $w > 0$ departs from the desk's hedge in all directions at once.
+  \item Needs the pure ES hedge to exist and be well behaved.
+\end{itemize}
+\column{0.51\textwidth}
+\textbf{Anchor} $\min\; ES + \gamma\,\|W^\top (q - q^\star)\|_1$
+\begin{itemize}\setlength{\itemsep}{2pt}
+  \item \textbf{A hurdle rate:} a direction moves only if its marginal tail gain exceeds $\gamma$; above a finite $\gamma^\star$ the hedge \emph{is} the desk's hedge.
+  \item \textbf{Cheapest tail first:} it leaves the variance hedge along the direction with the largest tail gain per unit of P\&L std.
+  \item \textbf{Optimal for its own budget:} at equal L1 distance from $q^\star$, no hedge --- the blend included --- has lower ES.
+  \item One LP; never solves pure ES, so it stays well posed when pure ES overfits.
+\end{itemize}
+\end{columns}
+\vspace{4pt}
+\textbf{In our examples the two give close results.} The anchor is ahead where pure ES is mostly noise (GBM; NIG buyer), level or behind where its moves are real (Merton); exploratory, validation. Reading: the anchor filters what pure ES does; it does not buy more tail.\\[3pt]
+{\scriptsize\color{black!60}Not claimed: that the anchor is variance-efficient (the exact trade-off is the L2 version), nor that it saves more capital than a blend under jumps (it does not: appendix). The filtering reading is a conjecture, to be tested with registered predictions.}
+\note{\begin{itemize}
+\item (1.5 min) Open with: ``you have just seen that the results are close --- so why the anchor?''
+\item The defence of the anchor over a blend, in order: hurdle rate (exact penalty), cheapest tail first, optimal for its own budget, well posed without pure ES. The first three are standard convex analysis, not empirical claims.
+\item Hurdle rate, formally: the anchor returns $q^\star$ iff some ES subgradient $g$ at $q^\star$ has $\|W^{-1} g\|_\infty \le \gamma$. Just below $\gamma^\star$ the coordinate attaining the maximum moves first.
+\item Statistical reading (conjecture): the blend shrinks signal and noise alike; the L1 anchor thresholds, like a lasso centred at the variance hedge. Thresholding helps when the ES--variance difference is sparse or mostly noise.
+\item Be exact about limits: under Merton the blend does as well or better, also on terminal capital.
 \end{itemize}}
 \end{frame}
 
@@ -454,6 +465,29 @@ Under the same price condition, two criteria at the same date satisfy exactly
 \end{itemize}
 \end{frame}
 
+\begin{frame}{Appendix: the Greeks of the three hedges (exploratory)}  % moved from the main deck 11 Nov (Lead)
+\small Merton jumps; medians over 10 seeds, sensitivities of the fitted hedge and price (training paths, exploratory):\\[4pt]
+\centering\restab{greeks}\\[1pt]
+{\scriptsize\color{black!55}$^{a}$seller: out of the money ($S\in[80,90]$), buyer: in the money ($S\in[110,120]$), mid-life. notebooks/greeks\_summary.csv}\\[3pt]
+\raggedright
+\begin{itemize}\small
+  \item \textbf{ES flattens the seller's hedge} (lower $\Gamma$ out of the money and near maturity, as in Pochart \& Bouchaud) and \textbf{concentrates the buyer's at the strike} (high $\Gamma$ near maturity, almost none in the money).
+  \item \textbf{The anchor keeps the ES delta and vega, and restores the variance $\Gamma$ away from the strike.}
+  \item \textbf{Stability:} pure ES Greeks scatter across seeds (GBM buyer, vega IQR \nGkGbmBuyVegaIqrEs{} vs \nGkGbmBuyVegaIqrVar{} variance); the anchor brings it back (\nGkGbmBuyVegaIqrAn), though not in every cell.
+\end{itemize}
+\note{\begin{itemize}
+\item Gamma here is the hedge's: how many shares the trader buys or sells when the stock moves. The option's own Gamma does not change.
+\item Seller (short call, long stock), ES: fewer shares (\nGkSelDzEs{} vs \nGkSelDzVar) = insurance against a down-jump, paid with short delta if the market rallies. Flatter hedge: trades less out of the money and in the last weeks, lower costs, but a noisier P\&L.
+\item Anchor, seller: keeps the crash protection (\nGkSelDzAn) and the normal rebalancing away from the strike.
+\item Buyer (long call, short stock), ES: more stock short (\nGkBuyDzEs), also protects against the down-jump. Near expiry it rebalances hard around the strike (pin risk, turnover) and stops adjusting in the money: the rally is left unhedged, ES ignores gains.
+\item Anchor, buyer: late Gamma \nGkBuyLateEs{} to \nGkBuyLateAn{} (variance \nGkBuyLateVar), in-the-money cover restored.
+\item Vega: with ES or anchor the buyer's price is \nGkBuyVegaPct\% more sensitive to volatility, the seller's \nGkSelVegaPct\% less: more (or less) model risk in the daily mark. The anchor inherits the ES vega.
+\item Stability: re-estimated each morning, pure ES moves a lot (GBM vega spread \nGkGbmVegaRatio{} times the variance hedge's): phantom trades from estimation noise. The anchor brings most of it back, not in every cell (Merton buyer).
+\item One line for the desk: ES buys crash insurance by moving the delta and pays with a noisier P\&L, odd rebalancing and a hedge that jumps at every recalibration; the anchor keeps the insurance and restores the rebalancing and most of the stability.
+\item If asked: no transaction costs in the model, monthly rebalancing; the trading reading is what the Gamma shape implies, not a measured cost. Greeks are exploratory, not registered.
+\end{itemize}}
+\end{frame}
+
 \begin{frame}{Appendix: capital saved at maturity (exploratory)}
 \centering\scriptsize\setlength{\tabcolsep}{3.2pt}\restab{capital}\\[3pt]
 \raggedright\scriptsize Capital = ES 97.5\% of the terminal P\&L; std of the terminal P\&L. The desk hedges by variance and leaves its ES open, which is charged capital: that is the baseline (levels per option). $\varphi_0$: initial hedge, shares per option (median); capital and std as changes relative to the variance hedge, paired by seed, medians over 10 seeds; validation set B (not test); anchor $\gamma$ and blend $w$ chosen on validation set A. $^{*}$NIG added after seeing Merton.\\[3pt]
@@ -472,37 +506,6 @@ Under the same price condition, two criteria at the same date satisfy exactly
 \note{\begin{itemize}
 \item Only if asked about NIG. Be explicit that the differences are small in money: the 9/10 seeds for the buyer is a consistent but tiny edge.
 \item Terminal ES for the buyer is slightly lower with the blend than with the anchor; do not cherry-pick the local ratio.
-\end{itemize}}
-\end{frame}
-
-\begin{frame}{Appendix: anchor or blend --- what each one guarantees}
-\footnotesize
-\begin{columns}[T]
-\column{0.47\textwidth}
-\textbf{Blend} $q^\star + w\,(q^{ES} - q^\star)$
-\begin{itemize}\setlength{\itemsep}{2pt}
-  \item Guaranteed in sample: $R_V = w^2$, $R_{ES} \ge w$.
-  \item Moves along the endpoint direction: every move pure ES made, scaled by $w$, noise included.
-  \item No threshold: any $w > 0$ departs from the desk's hedge in all directions at once.
-  \item Needs the pure ES hedge to exist and be well behaved.
-\end{itemize}
-\column{0.51\textwidth}
-\textbf{Anchor} $\min\; ES + \gamma\,\|W^\top (q - q^\star)\|_1$
-\begin{itemize}\setlength{\itemsep}{2pt}
-  \item \textbf{A hurdle rate:} a direction moves only if its marginal tail gain exceeds $\gamma$; above a finite $\gamma^\star$ the hedge \emph{is} the desk's hedge.
-  \item \textbf{Cheapest tail first:} it leaves the variance hedge along the direction with the largest tail gain per unit of P\&L std.
-  \item \textbf{Optimal for its own budget:} at equal L1 distance from $q^\star$, no hedge --- the blend included --- has lower ES.
-  \item One LP; never solves pure ES, so it stays well posed when pure ES overfits.
-\end{itemize}
-\end{columns}
-\vspace{4pt}
-\textbf{Evidence (exploratory, validation):} the anchor is ahead where pure ES is mostly noise (GBM; NIG buyer), level or behind where its moves are real (Merton). Reading: the anchor filters what pure ES does; it does not buy more tail.\\[3pt]
-{\scriptsize\color{black!60}Not claimed: that the anchor is variance-efficient (the exact trade-off is the L2 version), nor that it saves more capital than a blend under jumps (it does not: capital appendix). The filtering reading is a conjecture, to be tested with registered predictions.}
-\note{\begin{itemize}
-\item The defence of the anchor over a blend, in order: hurdle rate (exact penalty), cheapest tail first, optimal for its own budget, well posed without pure ES. The first three are standard convex analysis, not empirical claims.
-\item Hurdle rate, formally: the anchor returns $q^\star$ iff some ES subgradient $g$ at $q^\star$ has $\|W^{-1} g\|_\infty \le \gamma$. Just below $\gamma^\star$ the coordinate attaining the maximum moves first.
-\item Statistical reading (conjecture): the blend shrinks signal and noise alike; the L1 anchor thresholds, like a lasso centred at the variance hedge. Thresholding helps when the ES--variance difference is sparse or mostly noise.
-\item Be exact about limits: under Merton the blend does as well or better, also on terminal capital.
 \end{itemize}}
 \end{frame}
 
@@ -529,11 +532,11 @@ A blend cannot fall below $\sqrt{R_V}$ --- that is guaranteed --- but nothing ma
 \small The method does not depend on the payoff being European: only the state variables in the basis change; every date stays one LP with the anchor. \textbf{Not studied}; why it would be interesting:
 \begin{itemize}\small
   \item \textbf{Asian and barrier options:} larger bases mean more directions in which pure ES can overfit. Hypothesis: the anchor gains more over a blend there. Near a barrier the hedge jumps and pure ES tends to be unstable.
-  \item \textbf{American options:} a blend of two hedges built on different exercise boundaries is not a coherent strategy; the anchor gives one value and one exercise decision per date. Open: time consistency of ES-based exercise.
+  \item \textbf{American options:} one value and one exercise decision per date, for the anchor and for a per-date blend alike (blending two separately solved American strategies would not be coherent). First look, American vs European put, training paths only: the criterion moves the price level under jumps (seller \nAmSelVar{} $\to$ \nAmSelEs{} with pure ES) but the exercise boundary by at most \nAmBndMax{} in spot; anchor and blend within \nAmAnMixGap. Open: time consistency of ES-based exercise.
   \item \textbf{Non-convex constraints} (integer lots, a cap on the number of instruments): a blend of two feasible hedges need not be feasible.
   \item \textbf{Options as hedging instruments} (the answer to jumps): the LP only gains columns.
 \end{itemize}
-\vfill\centering\textbf{Hypotheses, not tested.}
+\vfill\centering\textbf{Hypotheses, not tested; the American numbers are an in-sample illustration.}
 \end{frame}
 
 \begin{frame}{Appendix: before the paper}

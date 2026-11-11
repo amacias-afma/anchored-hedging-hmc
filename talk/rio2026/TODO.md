@@ -100,3 +100,9 @@ Open for the Lead:
 - Note: the voice call said hinge16 knots were "mixed, partly near the strike"; the code places 16 knots at
   equal-mass quantiles of S_t at each date (`regress_now.HingeBasis`). QA.md uses the correct version.
 - [ ] Anchor vs blend study (Lead 10 Nov 22:42): proposal in `research/anchor-vs-blend-proposal.md` (two predictions, P-A sparsity, P-B scaling). Before RiO only if time allows; register in hypotheses.md before any run.
+
+## 2026-11-11 — Lead decisions (review branch)
+- [x] "Anchor or blend: why one and not the other" moved into the main deck, after "One hedge per position" and before Conclusions (results are close; then the reasons).
+- [x] "The Greeks of the three hedges" moved to the appendix to make room (answers F11; time budget unchanged, ≈ 24 min by frame comments).
+- [x] Appendix "Beyond European options": American bullet corrected (a per-date blend is coherent) and the American-put illustration added as one line (training only).
+- [ ] Still open: NIG option A or B; merge into main; cuts once the slot length is known.

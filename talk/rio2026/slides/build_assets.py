@@ -514,6 +514,17 @@ for (gen, side, c), (dc, ds, sv) in capd.items():
         mac("n" + t + "Abs", f2(sv))
 mac("nCapPrice", f2(rawb[(rawb.generator == "V4") & (rawb.case == "variance")].price.median()))
 
+# American put illustration (EXPLORATORY, training paths only; research/american-exploratory.md)
+ams = pd.read_csv(NB / "american_summary.csv").set_index(["generator", "side", "case"])
+mac("nAmSelVar", f2(ams.loc[("V4", "seller", "variance"), "price_am"]))
+mac("nAmSelEs", f2(ams.loc[("V4", "seller", "pure_es"), "price_am"]))
+bcols = ["boundary_3m", "boundary_6m", "boundary_9m", "boundary_11m"]
+bmax = max((ams.loc[(g, sd)][bcols] - ams.loc[(g, sd, "variance")][bcols]).abs().to_numpy().max()
+           for g in ("V2", "V4") for sd in ("seller", "buyer"))
+mac("nAmBndMax", f"{np.ceil(bmax * 10) / 10:.1f}")
+gap = max(abs(ams.loc[("V4", sd, "anchor"), "price_am"] - ams.loc[("V4", sd, "mix"), "price_am"]) for sd in ("seller", "buyer"))
+mac("nAmAnMixGap", f2(np.ceil(gap * 100) / 100))
+
 # (e) TOY EXAMPLE (not data): why a blend is not a joint criterion. Two directions, Sigma = I.
 # ES(q) = A (1 - q1)^2 + eps (1 - q2 / M)^2 (convex, minimum at q_ES = (1, M)); variance excess = |q|^2; q* = 0.
 # Direction 1 buys most of the tail at unit variance; direction 2 buys eps of tail for M^2 of variance.
