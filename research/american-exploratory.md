@@ -30,3 +30,41 @@ evaluation; it adds nothing to the disclosure counts. Not for the main deck; at 
   in the call applies to blending two *separately solved* American strategies with different exercise
   boundaries, not to the per-date blend run here. The appendix slide "Beyond European options" must say so.
 - In-sample (training) prices: no out-of-sample claim. Exercise boundaries from 16 hinge functions are coarse.
+
+## Results (2026-11-10; training paths, 10 seeds, medians; `notebooks/american_summary.csv`)
+
+Raw: `notebooks/scratch_american_{V2,V4}_s{0-6,6-10}.csv` (run split by a container restart; same script).
+
+| world, side | criterion | European | American | early-exercise premium | boundary at 6 m | boundary at 11 m |
+|---|---|---|---|---|---|---|
+| Merton, seller | variance | 5.99 | 6.57 | 0.580 | 87.4 | 94.65 |
+| | pure ES | 6.22 | 6.85 | 0.639 | 87.3 | 94.70 |
+| | anchor γ̂ | 6.15 | 6.74 | 0.602 | 87.3 | 94.65 |
+| | blend 0.5 | 6.10 | 6.71 | 0.609 | 87.4 | 94.65 |
+| Merton, buyer | variance | 5.99 | 6.57 | 0.580 | 87.4 | 94.65 |
+| | pure ES | 5.67 | 6.20 | 0.531 | 87.6 | 94.45 |
+| | anchor γ̂ | 5.79 | 6.36 | 0.576 | 87.7 | 94.65 |
+| | blend 0.5 | 5.83 | 6.39 | 0.558 | 87.5 | 94.50 |
+| GBM, seller | variance | 5.54 | 6.00 | 0.468 | 86.85 | 93.55 |
+| | pure ES | 5.54 | 6.04 | 0.504 | 87.0 | 93.75 |
+| | anchor γ̂ | 5.53 | 6.02 | 0.490 | 86.9 | 93.75 |
+| | blend 0.5 | 5.54 | 6.02 | 0.486 | 86.9 | 93.65 |
+| GBM, buyer | variance | 5.54 | 6.00 | 0.468 | 86.85 | 93.55 |
+| | pure ES | 5.56 | 6.01 | 0.441 | 86.7 | 93.30 |
+| | anchor γ̂ | 5.54 | 6.01 | 0.465 | 86.85 | 93.40 |
+| | blend 0.5 | 5.55 | 6.00 | 0.452 | 86.75 | 93.45 |
+
+Reading (descriptive):
+
+- The criterion moves the **level** of the price under jumps, American as European: Merton seller 6.57
+  (variance) → 6.85 (pure ES), buyer → 6.20; the anchor and the blend sit in between, within 0.03 of each other.
+- The **early-exercise premium** moves in the same direction and consistently (seller: pure ES above variance
+  in 10/10 seeds, both worlds; buyer: below in 10/10), but by a few hundredths: ±0.05 on ≈ 0.58 under Merton.
+  For the buyer the anchor keeps the premium of the variance hedge (−0.004), the blend half-way (−0.025).
+- The **exercise boundary barely moves**: ≤ 0.3 in spot at any of the four dates, below the resolution of a
+  16-hinge value function. On this evidence the hedging criterion changes what the option is worth, not when
+  it is exercised.
+- Anchor vs blend: no material difference in price or boundary. Nothing here favours either.
+
+Limits: in-sample (training) values, value-iteration exercise rule (upward biased), monthly exercise dates
+(Bermudan), γ̂ and w taken from the European call, one payoff. No out-of-sample statement.
