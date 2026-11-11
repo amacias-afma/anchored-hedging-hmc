@@ -506,6 +506,37 @@ for gen, side in (("V4", "seller"), ("V4", "buyer"), ("V2", "seller"), ("V2", "b
         lines.append(r"\addlinespace")
 lines.append(r"\bottomrule\end{tabular}")
 (TAB / "capital.tex").write_text("\n".join(lines) + "\n")
+# anchor minus blend at maturity, paired by seed, in points of the variance hedge's capital / std (review M1)
+lines = [r"\begin{tabular}{l rcc rc}\toprule",
+         r" & \multicolumn{3}{c}{capital, anchor $-$ blend (points)} & \multicolumn{2}{c}{std, anchor $-$ blend (points)} \\",
+         r"\cmidrule(lr){2-4}\cmidrule(lr){5-6}",
+         r" & median & IQR & seeds anchor lower & median & seeds anchor lower \\ \midrule"]
+nb_buy, nb_sel = 0, 0
+sg = lambda x: f"{x:+.1f}".replace("-", "$-$")
+for gen, side in (("V4", "seller"), ("V2", "seller"), ("VN", "seller"), ("V4", "buyer"), ("V2", "buyer"), ("VN", "buyer")):
+    z = rawb[(rawb.generator == gen) & (rawb.side == side)]
+    v_ = z[z.case == "variance"].set_index("seed")
+    pr = {}
+    for c in ("anchor", "mix"):
+        g_ = selb[(selb.generator == gen) & (selb.side == side) & (selb.case == c)].gamma.iloc[0]
+        pr[c] = z[(z.case == c) & np.isclose(z.gamma, g_)].set_index("seed")
+    dc = 100 * (pr["anchor"].term_es - pr["mix"].term_es) / v_.term_es
+    ds = 100 * (pr["anchor"].term_std - pr["mix"].term_std) / v_.term_std
+    n_c, n_s = int((dc < 0).sum()), int((ds < 0).sum())
+    if side == "buyer" and n_c <= 1:
+        nb_buy += 1
+    if side == "seller" and n_c >= 9:
+        nb_sel += 1
+    lab = {"V4": "Merton", "V2": "GBM", "VN": "NIG$^{*}$"}[gen] + f" {side}"
+    lines.append(f"{lab} & {sg(dc.median())} & [{sg(dc.quantile(.25))}, {sg(dc.quantile(.75))}] & {n_c}/{len(dc)} & {sg(ds.median())} & {n_s}/{len(ds)} \\\\")
+    if (gen, side) == ("VN", "seller"):
+        lines.append(r"\addlinespace")
+lines.append(r"\bottomrule\end{tabular}")
+(TAB / "capital-diff.tex").write_text("\n".join(lines) + "\n")
+mac("nCapBlendBuyerCells", str(nb_buy))
+mac("nCapAnchorSellerCells", str(nb_sel))
+mac("nExplSpecs", str(int(pd.read_csv(NB / "exploratory_counts.csv").specifications.sum())))
+
 for (gen, side, c), (dc, ds, sv) in capd.items():
     if gen == "V4":
         t = f"Cap{'Sel' if side == 'seller' else 'Buy'}{ {'es': 'Es', 'anchor': 'An', 'mix': 'Mix'}[c] }"

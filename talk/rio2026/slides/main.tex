@@ -135,7 +135,7 @@ How much of that extra variance buys tail protection out of sample, and how much
 \begin{itemize}\footnotesize
   \item a stable P\&L, rebalancing absorbs day-to-day moves;
   \item one price for buyer and seller, easy to explain;
-  \item but gains and losses weigh the same: the tail is not looked at.
+  \item but gains and losses weigh the same: it ignores the tail.
 \end{itemize}
 \column{0.5\textwidth}\small
 \textbf{Risk minimises ES}
@@ -145,6 +145,7 @@ How much of that extra variance buys tail protection out of sample, and how much
   \item the desk pays: more P\&L variance, another hedge, another price.
 \end{itemize}
 \end{columns}
+\vspace{2pt}
 \centering\small\restab{prices-mer}\\[3pt]
 \raggedright\small
 \begin{itemize}
@@ -264,7 +265,7 @@ Moving $\gamma$ from 0 to $\infty$ walks from $(1,1)$ to $(0,0)$.\\[4pt]
 \end{itemize}
 \column{0.34\textwidth}
 \begin{block}{Registered}\footnotesize
-$\hat\gamma$ frozen on validation paths before the test. The test set was used \nTestEvals{} times: H1, then H1b after amendment A1. \nSpecsTotal{} specifications evaluated on it in total.
+$\hat\gamma$ frozen on validation paths before the test. Test set opened \nTestEvals{} times (H1, then H1b after amendment A1): \nSpecsTotal{} specifications evaluated on it. Exploratory: \nExplSpecs{} more, validation only, never on test.
 \end{block}
 \end{columns}
 \note{\begin{itemize}
@@ -272,7 +273,7 @@ $\hat\gamma$ frozen on validation paths before the test. The test set was used \
 \item Size, honestly: two controls (GBM, \nGbmGainLo--\nGbmGainHi\%), one modest effect (Merton seller, \nVfourSellerEsES\%), one large (Merton buyer, \nVfourBuyerEsES\%). Do not say ``4/4'' without this.
 \item Why above 1 (GBM): out of sample pure ES overfits its tail; the anchor generalises better. 1 is the ceiling only in sample.
 \item Money: Merton buyer, pure ES cuts local ES \nVfourBuyerEsES\% for \nVfourBuyerEsVar\% more variance; the anchor \nVfourBuyerAnES\% for \nVfourBuyerAnVar\%.
-\item Process: $\hat\gamma$ frozen on validation; the test set used \nTestEvals{} times (H1, then H1b after amendment A1); \nSpecsTotal{} specifications evaluated on it. Say both numbers.
+\item Process: $\hat\gamma$ frozen on validation; the test set opened \nTestEvals{} times (H1, then H1b after amendment A1), \nSpecsTotal{} specifications evaluated on it; \nExplSpecs{} more exploratory specifications, validation only, never on test. Say the three numbers.
 \end{itemize}}
 \end{frame}
 
@@ -326,26 +327,25 @@ $\hat\gamma$ frozen on validation paths before the test. The test set was used \
   \item Guaranteed in sample: $R_V = w^2$, $R_{ES} \ge w$.
   \item Moves along the endpoint direction: every move pure ES made, scaled by $w$, noise included.
   \item No threshold: any $w > 0$ departs from the desk's hedge in all directions at once.
-  \item Needs the pure ES hedge to exist and be well behaved.
 \end{itemize}
 \column{0.51\textwidth}
 \textbf{Anchor} $\min\; ES + \gamma\,\|W^\top (q - q^\star)\|_1$
 \begin{itemize}\setlength{\itemsep}{2pt}
   \item \textbf{A hurdle rate:} a direction moves only if its marginal tail gain exceeds $\gamma$; above a finite $\gamma^\star$ the hedge \emph{is} the desk's hedge.
   \item \textbf{Cheapest tail first:} it leaves the variance hedge along the direction with the largest tail gain per unit of P\&L std.
-  \item \textbf{Optimal for its own budget:} at equal L1 distance from $q^\star$, no hedge --- the blend included --- has lower ES.
-  \item One LP; never solves pure ES, so it stays well posed when pure ES overfits.
+  \item \textbf{Optimal for its own budget:} in sample, at equal L1 distance from $q^\star$, no hedge --- the blend included --- has lower ES.
 \end{itemize}
 \end{columns}
 \vspace{4pt}
-\textbf{In our examples the two give close results.} The anchor is ahead where pure ES is mostly noise (GBM; NIG buyer), level or behind where its moves are real (Merton); exploratory, validation. Reading: the anchor filters what pure ES does; it does not buy more tail.\\[3pt]
-{\scriptsize\color{black!60}Not claimed: that the anchor is variance-efficient (the exact trade-off is the L2 version), nor that it saves more capital than a blend under jumps (it does not: appendix). The filtering reading is a conjecture, to be tested with registered predictions.}
+\textbf{In our examples the two give close results.} On the local score the anchor is ahead where pure ES is mostly noise (GBM; NIG buyer), level or behind where its moves are real (Merton). At maturity the split is by side: anchor ahead for the seller under GBM and NIG, blend ahead for the buyer in all three worlds. Exploratory, validation. Reading: the anchor filters what pure ES does; it does not buy more tail.\\[3pt]
+{\scriptsize\color{black!60}Not claimed: that the anchor is variance-efficient (the exact trade-off is the L2 version), nor that it saves more capital than a blend (for the buyer it does not, in any world: appendix). The filtering reading is a conjecture, to be tested with registered predictions.}
 \note{\begin{itemize}
 \item (1.5 min) Open with: ``you have just seen that the results are close --- so why the anchor?''
-\item The defence of the anchor over a blend, in order: hurdle rate (exact penalty), cheapest tail first, optimal for its own budget, well posed without pure ES. The first three are standard convex analysis, not empirical claims.
+\item The defence of the anchor over a blend, in order: hurdle rate (exact penalty), cheapest tail first, optimal for its own budget (in sample). Standard convex analysis, not empirical claims. If asked: the anchor is one LP and never solves pure ES, so it stays well posed when pure ES overfits; a blend needs the pure ES hedge to exist and behave.
+\item The mechanism, said here and not on the blend slide: a blend does not look for a compromise, it inherits every move pure ES makes, including those that buy no tail; the anchor solves a joint criterion. That this explains our data is a conjecture.
 \item Hurdle rate, formally: the anchor returns $q^\star$ iff some ES subgradient $g$ at $q^\star$ has $\|W^{-1} g\|_\infty \le \gamma$. Just below $\gamma^\star$ the coordinate attaining the maximum moves first.
 \item Statistical reading (conjecture): the blend shrinks signal and noise alike; the L1 anchor thresholds, like a lasso centred at the variance hedge. Thresholding helps when the ES--variance difference is sparse or mostly noise.
-\item Be exact about limits: under Merton the blend does as well or better, also on terminal capital.
+\item Be exact about limits. Local score: with jumps the blend matches or beats the anchor. At maturity: the blend saves more capital for the buyer in \nCapBlendBuyerCells{} of 3 worlds ($\le 1/10$ seeds for the anchor); the anchor for the seller under GBM and NIG ($\ge 9/10$), Merton seller mixed (appendix table, paired by seed).
 \end{itemize}}
 \end{frame}
 
@@ -353,14 +353,14 @@ $\hat\gamma$ frozen on validation paths before the test. The test set was used \
 \begin{itemize}
   \item Variance on the desk and ES in risk pick different hedges; the gap is measurable out of sample on both axes.
   \item Pure ES pays variance that buys no tail out of sample: moving toward the variance hedge keeps most of the tail gain for about a third of the variance cost (\nHoneHolds{}/4 cells, registered).
-  \item The anchor does this in one linear program, with a capital-charge reading. It beats generic regularisation (\nHonebHolds{}/4, registered) and a plain blend where pure ES overfits; with jumps, the blend does as well (exploratory).
+  \item The anchor does this in one linear program, with a capital-charge reading. It beats generic regularisation (\nHonebHolds{}/4, registered). Against a plain blend (exploratory): ahead on the local score where pure ES overfits; with jumps the blend matches or beats it, and at maturity the blend is ahead for the buyer.
   \item Limits: one basis, one payoff, synthetic data; Pochart \& Bouchaud's own setup not yet replicated (appendix).
   \item \textbf{Next:} keep the criterion, change the hedge class --- a learned hedge trained on this objective inherits an interpretable criterion and stays anchored to a delta the regulator understands.
 \end{itemize}
 \vfill\centering\Large Thank you --- questions?\\[4pt]
 \small\texttt{amacias@afmaing.cl} \quad $\cdot$ \quad \texttt{alvaro.macias@usm.cl}
 \note{\begin{itemize}
-\item (1.5 min) Three findings: the gap is measurable on both axes; pure ES pays variance that buys no tail, and moving toward the variance hedge recovers most of it (\nHoneHolds/4, registered); the anchor does it in one LP, beats generic regularisation (\nHonebHolds/4) and a blend where ES overfits, not under jumps (exploratory).
+\item (1.5 min) Three findings: the gap is measurable on both axes; pure ES pays variance that buys no tail, and moving toward the variance hedge recovers most of it (\nHoneHolds/4, registered); the anchor does it in one LP and beats generic regularisation (\nHonebHolds/4). Against a blend (exploratory) say both metrics: ahead on the local score where ES overfits, matched or beaten under jumps; at maturity the blend is ahead for the buyer.
 \item Limits, said once: one basis, one payoff, synthetic data, Pochart--Bouchaud setup not yet replicated.
 \item Next: keep the criterion, change the hedge class. Talk about the criterion being explainable, not about the architecture.
 \item Thank you; both emails on the slide.
@@ -421,7 +421,7 @@ Under the same price condition, two criteria at the same date satisfy exactly
 \begin{frame}{Appendix: capital saved at maturity (exploratory)}
 \centering\scriptsize\setlength{\tabcolsep}{3.2pt}\restab{capital}\\[3pt]
 \raggedright\scriptsize Capital = ES 97.5\% of the terminal P\&L; std of the terminal P\&L. The desk hedges by variance and leaves its ES open, which is charged capital: that is the baseline (levels per option). $\varphi_0$: initial hedge, shares per option (median); capital and std as changes relative to the variance hedge, paired by seed, medians over 10 seeds; validation set B (not test); anchor $\gamma$ and blend $w$ chosen on validation set A. $^{*}$NIG added after seeing Merton.\\[3pt]
-\footnotesize\textbf{Reading:} under Merton pure ES saves the most capital and costs the most variance. Per option (price \nCapPrice) the seller saves \nCapSelEsAbs{} with pure ES, \nCapSelAnAbs{} with the anchor and \nCapSelMixAbs{} with the blend. At maturity the blend is level with the anchor for the seller and ahead for the buyer: on capital, the blend does as well as the anchor.
+\footnotesize\textbf{Reading:} under Merton pure ES saves the most capital and costs the most variance. Per option (price \nCapPrice) the seller saves \nCapSelEsAbs{} with pure ES, \nCapSelAnAbs{} with the anchor and \nCapSelMixAbs{} with the blend. At maturity the blend is level with the anchor for the seller and ahead for the buyer. The same holds for the buyer under GBM and NIG: the blend saves more capital with less std. For the seller under GBM and NIG the anchor is ahead (next slide, paired by seed).
 \note{\begin{itemize}
 \item Only if asked ``how much capital does this save?''. The registered metric is local; this table is terminal and exploratory.
 \item Merton seller: pure ES $-$\nCapSelEsPct\% capital for +\nCapSelEsStd\% std; anchor $-$\nCapSelAnPct\% for +\nCapSelAnStd\%; blend $-$\nCapSelMixPct\% for +\nCapSelMixStd\%. Merton buyer: $-$\nCapBuyEsPct\% / $-$\nCapBuyAnPct\% / $-$\nCapBuyMixPct\%.
@@ -429,7 +429,17 @@ Under the same price condition, two criteria at the same date satisfy exactly
 \end{itemize}}
 \end{frame}
 
-\begin{frame}{Appendix: a blend inherits everything pure ES does (toy example)}
+\begin{frame}{Appendix: anchor minus blend at maturity (exploratory)}
+\centering\small\restab{capital-diff}\\[4pt]
+\raggedright\scriptsize Difference anchor $-$ blend in capital (ES 97.5\% of the terminal P\&L) and in std, in points of the variance hedge's level, paired by seed; validation set B (not test), 10 seeds. Negative = the anchor is lower. $^{*}$NIG added after seeing Merton. Parameters of both methods were chosen on the local score, not on this one.\\[4pt]
+\footnotesize\textbf{Reading:} at maturity the split is by side. For the buyer the blend holds less capital in all three worlds (anchor lower in at most 1 of 10 seeds), with less std. For the seller the anchor holds less capital under GBM and NIG (10 of 10 seeds) at about the same std; under Merton it is mixed: slightly less capital, more std.
+\note{\begin{itemize}
+\item Only if asked. This is the dispersion behind the capital table: medians with IQR and seed counts.
+\item The side split appeared twice in exploratory work (function-space anchor, 9 Nov; this table). It is a hypothesis to register for the paper, not a finding.
+\end{itemize}}
+\end{frame}
+
+\begin{frame}{Appendix: a blend inherits what pure ES does (toy)}
 \begin{columns}[T]
 \column{0.56\textwidth}\centering\resfig[width=\linewidth]{toy-blend}
 \column{0.43\textwidth}\footnotesize

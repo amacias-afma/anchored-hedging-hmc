@@ -11,5 +11,5 @@ Counting unit: (generator × side × case × parameter value), each evaluated on
 | 2026-11-10 | F1 NIG addendum: anchor (7) + mix (9) | VN | 2 | 1 × 2 × 16 = 32 | validation A/B | research/f1-nig-exploratory.md |
 | 2026-11-10 | put–call parity check: var, ES, anchor γ = 0.2, call and put | V4 | 2 | 12 (1 seed) | training only | notebooks/check_put_parity.py |
 
-Running total (validation): 228 specifications; training-only checks not counted. Earlier exploratory work
+Running total (validation): 228 specifications (machine-readable: `notebooks/exploratory_counts.csv`, read by the deck); training-only checks not counted. Earlier exploratory work
 (greeks, illustration, probes) is logged in `notebooks/LOG.md`; recount from there before submission.

@@ -108,3 +108,12 @@ Open for the Lead:
 - [x] Lead 11 Nov: NIG option B (four panels, NIG as one line); branch merged into main.
 - [ ] Still open: cuts once the slot length is known.
 - [x] Lead 11 Nov 08:11: appendix reorganised, 16 → 11 frames in six groups (A example and price; B registered results; C anchor vs blend; D Greeks; E method and protocol; F next). Removed: "one hedging date, both distributions", "what this does and does not show", "NIG, the four hedges" (NIG rows stay in the capital table). Merged: "in money terms" into "H1, cell by cell"; the two validation gates into one frame. Design record now states the exploratory protocol (A/B, 9/10).
+
+## 2026-11-11 (afternoon) — open-points review applied (Lead 15:54)
+- [x] M1: split by side at maturity stated on slides 12, 14 and in the capital appendix; new appendix frame "anchor minus blend at maturity" with paired medians, IQR and seed counts (blend ahead for the buyer in 3/3 worlds; anchor for the seller under GBM and NIG; Merton seller mixed).
+- [x] M2: conclusion says both metrics (Lead: say both).
+- [x] M3, corrected: "Test set opened 2 times: 82 specifications evaluated on it. Exploratory: 228 more, validation only, never on test." The 82 *were* evaluated on test (hypotheses.md); the review's wording was not used. 228 read from `notebooks/exploratory_counts.csv`.
+- [x] Minors m1, m3, m4, m5 (moot after m4), m6, m7, m8.
+- [ ] m2 NOT applied: "so its cost is of the order of pure ES" on the anchor slide is the chapter's argument approved by the Lead on 9 Nov; no measured LP timings in the repo. Options: keep, or drop to the structural statement only.
+- [ ] For the paper: register the side-split hypothesis before any test evaluation (appeared twice in exploratory work).
+- Title: Lead keeps it, aware that after M1 it sells the anchor more than the capital evidence supports.
