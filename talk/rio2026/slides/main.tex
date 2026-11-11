@@ -7,7 +7,7 @@
 % numbers.tex and tables/figures from build_assets.py, which reads results/ and the validation CSVs.
 % Time budget per frame is in the comment after \begin{frame}.
 % 10 Nov 2026 (branch deck-2026-11-10, for Lead review): new main message (call of 10 Nov), Steelman 2 (blend,
-% exploratory) and review fixes F2-F4, F6, F8-F10. NIG option A: build with \def\nigpanels{1}; option B: default.
+% exploratory) and review fixes F2-F4, F6, F8-F10. NIG: option B chosen by the Lead on 11 Nov.
 % 11 Nov (Lead): "Anchor or blend: why one and not the other" moved into the main deck before Conclusions; the Greeks
 % frame moved to the appendix to make room (time budget unchanged).
 \documentclass[aspectratio=169,10pt]{beamer}
@@ -48,8 +48,8 @@
 \newcommand{\todo}[1]{{\color{red!60!black}[TODO: #1]}}
 \newcommand{\src}[1]{{\footnotesize\color{black!55}Source: \texttt{#1}}}
 \IfFileExists{numbers.tex}{\input{numbers.tex}}{}
-% Steelman 2 (blend) frame: NIG option A = \def\nigpanels{1} before \input{main}; option B = default
-\ifdefined\nigpanels\def\blendframe{frame-blend-A}\else\def\blendframe{frame-blend-B}\fi
+% Steelman 2 (blend) frame: Lead chose option B on 11 Nov (four panels, NIG as one text line)
+\def\blendframe{frame-blend-B}
 % speaker notes: build with  pdflatex -jobname=main-notes '\def\withnotes{1}\input{main}'
 \ifdefined\withnotes\setbeameroption{show notes}\setbeamerfont{note page}{size=\scriptsize}\fi
 

@@ -105,4 +105,5 @@ Open for the Lead:
 - [x] "Anchor or blend: why one and not the other" moved into the main deck, after "One hedge per position" and before Conclusions (results are close; then the reasons).
 - [x] "The Greeks of the three hedges" moved to the appendix to make room (answers F11; time budget unchanged, ≈ 24 min by frame comments).
 - [x] Appendix "Beyond European options": American bullet corrected (a per-date blend is coherent) and the American-put illustration added as one line (training only).
-- [ ] Still open: NIG option A or B; merge into main; cuts once the slot length is known.
+- [x] Lead 11 Nov: NIG option B (four panels, NIG as one line); branch merged into main.
+- [ ] Still open: cuts once the slot length is known.
