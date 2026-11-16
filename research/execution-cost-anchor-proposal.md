@@ -79,3 +79,43 @@ all, to decide whether the study is worth registering. Script `notebooks/probe_e
   large c the ratios are undefined and only raw numbers are reported.
 - **What would make the study worth registering:** anchor − cost-aware-blend difference increasing with c
   in most cells. What would not: flat in c, or the cost-aware blend ahead throughout.
+
+## Probe results (2026-11-16; one date, 10 seeds, set B; exploratory)
+
+Files: `notebooks/probe_exec_cost_{V2,V4}.csv` (raw), `probe_exec_cost_summary.csv`,
+`probe_exec_cost_paired.csv` (pre-committed evaluation), `probe_exec_cost_frontier.csv` (post hoc, below).
+
+**The pre-committed ratio score is not usable for c > 0**, as anticipated in the caveats: net of execution
+noise the cost-blind pure ES hedge is *worse* than the variance hedge on ES itself (GBM buyer, c = 2 %: net ES
+1.19 vs 0.62; Merton buyer 1.16 vs 0.88), so the ES end of the ratios is on the wrong side and the selected
+γ, w are meaningless. Only raw numbers are read. The frontier comparison below was written **after**
+seeing this (post hoc): for each anchor γ, the best blend with net std ≤ the anchor's; gap in net ES.
+
+| | anchor vs cost-blind blend | anchor vs cost-aware blend (steelman) |
+|---|---|---|
+| GBM, both sides, c = 2–4 % | ≈ 0 (−0.6 % to 0) | ≈ 0 (−0.1 % to 0) |
+| GBM, c = 8 % | +1.8 % to +2.0 % (anchor worse) | +2.6 % to +5.8 % (worse) |
+| Merton buyer, c = 2 % / 4 % / 8 % | **−16.0 % / −12.5 % / −3.0 %** | −0.4 % / +0.2 % / +2.4 % |
+| Merton seller, c = 2 % / 4 % / 8 % | −2.5 % / −3.2 % / −0.4 % | −0.5 % / −0.3 % / +0.4 % |
+
+Reading:
+
+1. **Costs are relevant, and they change the problem more than the method.** At these c the cost-blind ES
+   hedge is not a usable end point; the desk's cost-aware variance hedge already trades less (turnover rms
+   14.7 → 11.1 → 7.9 under Merton as c goes 0 → 2 % → 8 %).
+2. **The predicted mechanism holds against the cost-blind blend.** The blend inherits w times the cost-blind
+   ES turnover; the anchor, penalising in the Σ̃ metric, does not. Under Merton the anchor has 3–16 % lower
+   net ES at no more std.
+3. **Against the steelman it is a tie.** A blend whose ES leg sees the execution noise matches the anchor
+   within ±0.5 % at c ≤ 4 % and is ahead at 8 %. No advantage of the anchor grows with c.
+4. What the anchor does deliver: the result of the cost-aware blend **without putting execution noise in the
+   ES scenarios** — it only needs Σ̃, which is analytic. That is the chapter's use of it (execution
+   information available as a covariance, not as scenarios), and it is a statement about information
+   requirements, not about performance.
+
+Against the criterion written before the run ("worth registering if the anchor − cost-aware-blend
+difference increases with c; not if flat or the blend is ahead"): **flat, then the blend ahead.** The
+superiority study P-C is not worth registering as stated. A reformulated, modest claim would be
+"equivalent to the cost-aware blend using only the execution covariance" — an equivalence claim, to be
+registered as such if pursued. Limits: one date, ψ-space anchor, single z draw for the cost-aware ES,
+c large for a liquid stock at monthly frequency, post hoc frontier comparison.

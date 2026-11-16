@@ -13,3 +13,5 @@ Counting unit: (generator × side × case × parameter value), each evaluated on
 
 Running total (validation): 228 specifications (machine-readable: `notebooks/exploratory_counts.csv`, read by the deck); training-only checks not counted. Earlier exploratory work
 (greeks, illustration, probes) is logged in `notebooks/LOG.md`; recount from there before submission.
+
+Addendum 2026-11-16: execution-cost probe, one hedging date (not the recursion), 2 generators × 2 sides × 4 c × (7 anchor + 9 mix + 9 mix_c) = 400 single-date specifications on validation A/B. Kept apart from the 228 (different object: one date, ψ-space anchor); declare separately if the line is pursued.
