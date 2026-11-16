@@ -117,3 +117,4 @@ Open for the Lead:
 - [ ] m2 NOT applied: "so its cost is of the order of pure ES" on the anchor slide is the chapter's argument approved by the Lead on 9 Nov; no measured LP timings in the repo. Options: keep, or drop to the structural statement only.
 - [ ] For the paper: register the side-split hypothesis before any test evaluation (appeared twice in exploratory work).
 - Title: Lead keeps it, aware that after M1 it sells the anchor more than the capital evidence supports.
+- [ ] Post-RiO (Lead 16 Nov): execution costs in the anchor metric, Σ̃ = Σ + κD as in the static-liquidation chapter. Proposal and prediction P-C in `research/execution-cost-anchor-proposal.md`; register before any run. Deck sentence proposed to the Lead, not applied.
