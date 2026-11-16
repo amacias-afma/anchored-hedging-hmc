@@ -49,3 +49,33 @@ within noise at κ = 0 and increases with κ, against both the cost-blind and th
 monotone increase in κ on ≥ 3/4 cells, or the cost-aware blend matches the anchor at every κ.
 
 Related: `research/anchor-vs-blend-proposal.md` (P-A sparsity, P-B scaling).
+
+## Probe (Lead request 16 Nov 01:04: "run some examples to see if it is relevant") — design fixed before running
+
+**Exploratory probe, not the registered study; it does not test P-C in the paper's sense and decides
+nothing.** Purpose: see whether execution noise of plausible size moves the anchor-vs-blend comparison at
+all, to decide whether the study is worth registering. Script `notebooks/probe_execution_cost.py`.
+
+- **What κ is.** The rebalancing over a period, ≈ φ'(S_t)·ΔS, is traded at S(1 + c z), z ~ N(0,1)
+  independent (option 2 through gamma: execution *noise*, the chapter's δ, not an expected cost). Then
+  κ = c², the variance of the relative execution price, and Σ̃ = Σ + κD with
+  D = E[S² ΔS² b'(S) b'(S)']. No risk-aversion parameter is needed: both terms are variances of the P&L.
+  Relevance is governed by ≈ 2c²/(σ² dt): the same c matters ~21× more with daily than monthly rebalancing.
+- **Setting.** One hedging date (month 6 → 7), ATM call, hinge16, N = 15,000 training paths, seeds 0–9,
+  V2 (GBM) and V4 (Merton), both sides. Next-date value from the registered variance HMC.
+- **c grid (fixed):** 0, 2 %, 4 %, 8 % of the price. On training seed 0 (Merton) the execution variance of
+  the cost-blind variance hedge is 0.09 / 0.36 / 1.45 against a local variance of 0.79 — i.e. from ~10 % to
+  ~2× the hedging variance. These are large for a liquid stock at monthly frequency; 4 % monthly ≈ 0.9 %
+  daily in the ratio above.
+- **Hedges:** cost-aware variance hedge (analytic, Σ̃); pure ES on market scenarios; pure ES on scenarios
+  with one draw of z (cost-aware); anchor = ES on market scenarios + γ‖W̃'(ψ − ψ*)‖₁, W̃W̃' = Σ̃, H1 γ
+  grid; blend with the cost-blind ES; blend with the cost-aware ES (steelman), w ∈ {0.1,…,0.9}.
+- **Evaluation:** fresh paths and fresh z; set A (offset 5000) selects γ and w by R_ES − R_V computed on
+  net ES and net variance (ends: cost-aware variance hedge and cost-blind pure ES); set B (6000) scores.
+  Reported: score, net ES and net std at the selected parameters, anchor − blend paired by seed, per c.
+- **Caveats written now:** the anchor here lives in projected ψ-space, not the registered q-space (L1 is
+  parameterisation-dependent), so c = 0 is *not* the registered anchor; one date, not the recursion; the
+  cost-aware ES uses a single draw of z per path; if pure ES stops beating the variance hedge on net ES at
+  large c the ratios are undefined and only raw numbers are reported.
+- **What would make the study worth registering:** anchor − cost-aware-blend difference increasing with c
+  in most cells. What would not: flat in c, or the cost-aware blend ahead throughout.
