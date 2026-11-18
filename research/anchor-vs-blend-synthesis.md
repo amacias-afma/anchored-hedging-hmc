@@ -43,7 +43,23 @@ fresh seeds before any claim. Items 4 and 5 predate the data.
    price of a unit of ES; one LP that never solves pure ES; optimal for its own
    L1 budget in sample.
 5. **Extensions.** American exercise (two separately solved strategies do not
-   blend into one), non-convex constraints, larger bases (Asian, barrier).
+   blend into one), larger bases (Asian, barrier).
+5b. **Non-convex feasible sets (Lead, 2026-11-18; argument, not data).** Under
+   convex constraints a blend of two feasible hedges is feasible, so the blend
+   only fails when the feasible set is not convex. Examples to name:
+   - cardinality: an exotic (e.g. a barrier) hedged with at most k vanilla
+     strikes; variance and ES pick different strikes, the blend uses up to 2k;
+   - minimum or integer lots: blending 0 and 10 contracts gives a quantity that
+     cannot be traded; rounding leaves both optima;
+   - American or Bermudan exercise (binary decision);
+   - a VaR limit (VaR is not convex: two hedges within the limit can blend
+     into one outside it);
+   - fixed cost per trade: the blend is feasible but trades whenever either
+     end trades.
+   The anchor is one optimisation with the constraint inside, feasible by
+   construction. Limits: it becomes a mixed-integer program, no longer an LP;
+   this is a feasibility argument, not measured performance (a repaired blend
+   may do as well). Verify the static-hedging literature before citing it.
 6. **Unverified mechanism for the loss at high cost.** The anchor's ES term sees
    scenarios without costs, so the cost enters through second moments only, not
    the tail.

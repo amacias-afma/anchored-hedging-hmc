@@ -538,10 +538,10 @@ A blend cannot fall below $\sqrt{R_V}$ --- that is guaranteed --- but nothing ma
 \begin{itemize}\small
   \item \textbf{Asian and barrier options:} larger bases mean more directions in which pure ES can overfit. Hypothesis: the anchor gains more over a blend there. Near a barrier the hedge jumps and pure ES tends to be unstable.
   \item \textbf{American options:} one value and one exercise decision per date, for the anchor and for a per-date blend alike (blending two separately solved American strategies would not be coherent). First look, American vs European put, training paths only: the criterion moves the price level under jumps (seller \nAmSelVar{} $\to$ \nAmSelEs{} with pure ES) but the exercise boundary by at most \nAmBndMax{} in spot; anchor and blend within \nAmAnMixGap. Open: time consistency of ES-based exercise.
-  \item \textbf{Non-convex constraints} (integer lots, a cap on the number of instruments): a blend of two feasible hedges need not be feasible.
+  \item \textbf{Non-convex constraints:} a blend of two feasible hedges need not be feasible. A barrier option hedged with at most $k$ vanilla strikes: the variance and ES hedges pick different strikes and the blend uses up to $2k$. Minimum lots; a VaR limit (VaR is not convex). The anchor carries the constraint inside one optimisation --- then a mixed-integer program, no longer an LP.
   \item \textbf{Options as hedging instruments} (the answer to jumps): the LP only gains columns.
 \end{itemize}
-\vfill\centering\textbf{Hypotheses, not tested; the American numbers are an in-sample illustration.}
+\vfill\centering\textbf{Hypotheses, not tested; the American numbers are an in-sample illustration. Under convex constraints a blend stays feasible.}
 \end{frame}
 
 \begin{frame}{Appendix: before the paper}
