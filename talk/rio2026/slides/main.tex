@@ -349,6 +349,36 @@ $\hat\gamma$ frozen on validation paths before the test. Test set opened \nTestE
 \end{itemize}}
 \end{frame}
 
+\begin{frame}{After the frontier: two exploratory checks, and what stays open}  % 1 min. Added 18 Nov (Lead). EXPLORATORY, validation only (research/anchor-vs-blend-synthesis.md).
+\footnotesize
+\begin{columns}[T]
+\column{0.50\textwidth}
+\textbf{Checked} (rule fixed before each run; validation paths)
+\begin{itemize}\setlength{\itemsep}{3pt}
+  \item \textbf{Stability across training samples} (\nStabSeeds{} seeds): dispersion of the hedge function, anchor against the blend of equal capital. Of \nStabCounted{} cases: anchor more stable in \nStabAnchor, blend in \nStabBlend, no clear difference in \nStabUnclear. \emph{No general ordering.}
+  \item \textbf{Execution noise} (a random cost on every rebalancing): does the anchor, given the cost only as a covariance, match a blend that simulates it? \emph{Not supported:} level or ahead in \nExecEqOrBetter{} of \nExecMoved{} cases; at the largest cost (\nExecHiCost\%) in \nExecHiEqOrBetter{} of \nExecHiMoved.
+\end{itemize}
+\column{0.48\textwidth}
+\textbf{Open} (to be registered before any new run)
+\begin{itemize}\setlength{\itemsep}{3pt}
+  \item \textbf{Same information:} cost as a covariance on both sides, anchor with small $\gamma$ against the blend.
+  \item \textbf{Small $\gamma$:} the stability advantage appears far from the variance hedge and fades near it.
+  \item \textbf{Seller, small $\gamma$:} in \nStabUnmatched{} cases the anchor's capital is below every blend, pure ES included (seen on the selection paths).
+  \item \textbf{Beyond European:} American exercise, constraints, larger bases (appendix).
+\end{itemize}
+\end{columns}
+\vfill
+\textbf{The first three ``open'' items were read off these results: patterns, not findings.} Each needs its own rule and fresh seeds.\\[3pt]
+{\scriptsize\color{black!60}\nStabSpecs{} + \nExecSpecs{} further specifications, validation only, counted apart from the \nExplSpecs{} above (a different question and a different hedging problem). Test set not opened.}
+\note{\begin{itemize}
+\item (1 min) After the frontier we asked two more questions about anchor against blend. Both with the rule written before the run, both on validation paths.
+\item Stability: \nStabSeeds{} training samples, how much the hedge function changes from one to another, at equal capital. Anchor clearly more stable in \nStabAnchor{} of \nStabCounted, blend in \nStabBlend, the rest unclear. Our rule asked for two thirds: no general ordering. We do not claim the anchor is more stable.
+\item Execution noise: we expected the anchor, which only needs the covariance of the cost, to match a blend that simulates the cost. It did so in \nExecEqOrBetter{} of \nExecMoved{} cases; at a \nExecHiCost\% cost the blend was ahead in \nExecHiBlend{} of \nExecHiMoved. A null, reported as such.
+\item Open column: say plainly that the first three were seen in these results. They are candidates for registration, not claims.
+\item If asked why show nulls: they bound what can be said about the anchor, and they are part of the count of specifications.
+\end{itemize}}
+\end{frame}
+
 \begin{frame}{Conclusions}  % 1.5 min
 \begin{itemize}
   \item Variance on the desk and ES in risk pick different hedges; the gap is measurable out of sample on both axes.

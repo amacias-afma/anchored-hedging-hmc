@@ -588,6 +588,28 @@ fig.tight_layout(); fig.savefig(FIG / "toy-blend.pdf"); plt.close(fig)
 mac("nToyBlendRes", f2(p_b[0])); mac("nToyBlendRv", f2(p_b[1]))
 mac("nToyAnRes", f2(p_a[0])); mac("nToyAnRv", f2(p_a[1]))
 
+# ---- exploratory stage after the frontier: execution cost (full recursion) and stability
+_ev = pd.read_csv(NB / "exec_cost_full_verdict.csv").set_index("family").loc["aware"]
+_ep = pd.read_csv(NB / "exec_cost_full_pairs.csv")
+_ep = _ep[(_ep.family == "aware") & _ep.anchor_moved]
+_hi = _ep[_ep.c == _ep.c.max()]
+_ok = ["equivalent", "anchor ahead"]
+mac("nExecMoved", str(int(_ev.combos_moved)))
+mac("nExecEqOrBetter", str(int(_ev.equivalent + _ev.anchor_ahead)))
+mac("nExecHiCost", f"{100 * _ep.c.max():.0f}")
+mac("nExecHiMoved", str(len(_hi)))
+mac("nExecHiEqOrBetter", str(int(_hi.verdict.isin(_ok).sum())))
+mac("nExecHiBlend", str(int((_hi.verdict == "blend ahead").sum())))
+mac("nExecSpecs", str(len(pd.read_csv(NB / "exec_cost_full_summary.csv"))))
+_sv = pd.read_csv(NB / "stability_verdict.csv").iloc[0]
+mac("nStabSeeds", str(int(_sv.seeds)))
+mac("nStabCounted", str(int(_sv.counted)))
+mac("nStabAnchor", str(int(_sv.anchor_more_stable)))
+mac("nStabBlend", str(int(_sv.blend_more_stable)))
+mac("nStabUnclear", str(int(_sv.no_clear_difference)))
+mac("nStabUnmatched", str(int(_sv.moved_unmatched)))
+mac("nStabSpecs", str(len(pd.read_csv(NB / "stability_summary.csv"))))
+
 # ------------------------------------------------------------------ number macros
 (HERE / "numbers.tex").write_text("".join(f"\\newcommand{{\\{k}}}{{{v}}}\n" for k, v in macros.items()))
 print(f"wrote {len(macros)} macros, tables {sorted(p.name for p in TAB.glob('*.tex'))}, figures "
