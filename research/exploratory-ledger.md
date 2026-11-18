@@ -17,3 +17,5 @@ Running total (validation): 228 specifications (machine-readable: `notebooks/exp
 Addendum 2026-11-16: execution-cost probe, one hedging date (not the recursion), 2 generators × 2 sides × 4 c × (7 anchor + 9 mix + 9 mix_c) = 400 single-date specifications on validation A/B. Kept apart from the 228 (different object: one date, ψ-space anchor); declare separately if the line is pursued.
 
 Addendum 2026-11-18: execution-cost full recursion, 2 generators × 2 sides × (3 costs × 15 + 10 at c = 0) = 220 specifications on validation A/B (`research/execution-cost-full-exploratory.md`). Equivalence not supported; line dropped. Kept apart from the 228 (hedging problem with execution noise, not in the deck); declare separately in the paper's disclosure.
+
+Addendum 2026-11-18 (stability): anchor vs blend across-seed stability, 2 generators × 2 sides × (var + ES + 7 anchor + 9 mix) = 72 specifications on validation A, 20 seeds (`research/stability-exploratory.md`). No general ordering. Kept apart from the 228 (no selection or scoring of a hedge; a property of the estimators); declare separately in the paper's disclosure.

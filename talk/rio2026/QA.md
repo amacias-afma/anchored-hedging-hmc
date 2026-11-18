@@ -85,6 +85,13 @@ Source: `research/f1-rivals-exploratory.md`, `research/f1-nig-exploratory.md` (v
 > extends where a blend does not: American exercise (two hedges with different exercise boundaries do not
 > blend into a strategy), non-convex constraints, larger bases. Those are hypotheses, appendix slide.
 
+**"Is the anchor more stable than a blend across training samples?"**
+> Measured, exploratory, validation only (`research/stability-exploratory.md`, 20 seeds, rule fixed before
+> the run): dispersion of the hedge function across training samples, anchor against the blend of equal
+> capital. No general ordering. Where the anchor moves and a blend of equal capital exists (12 cases), the
+> blend was never clearly more stable, the anchor was clearly more stable in 5, and 7 showed no clear
+> difference. We do not claim the anchor is more stable in general.
+
 ## Q: "Under Merton, why not hedge with an option?" (review F7)
 > That is the right answer for jump risk: with jumps the market is incomplete and the stock alone cannot
 > remove the jump tail — which is exactly why pure ES buys so little for the Merton seller. In this framework

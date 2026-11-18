@@ -56,3 +56,48 @@ matching (same variance, same local score) could give a different picture and is
 seeing this one.
 
 Disclosure: 2 generators × 2 sides × (7 anchor + 9 blend + 2 ends) = 72 specifications on validation A.
+
+## Results (2026-11-18)
+
+Run complete: 2 generators × 20 seeds, rule above applied unchanged
+(`notebooks/stability_{summary,pairs,verdict}.csv`).
+
+**Verdict: no general ordering.** 12 combinations counted (anchor moved and
+matched): anchor more stable 5, blend more stable 0, no clear difference 7.
+5/12 = 42 %, below the 2/3 required. Neither side is supported.
+
+| cell | counted | anchor more stable | blend more stable | no clear difference |
+|---|---|---|---|---|
+| V2 buyer | 0 (anchor never moved) | – | – | – |
+| V2 seller | 2 | 1 (γ = 0.2, ρ = 0.79) | 0 | 1 |
+| V4 buyer | 6 | 3 (γ = 0.01, 0.03, 0.1; ρ = 0.88, 0.82, 0.81) | 0 | 3 |
+| V4 seller | 4 | 1 (γ = 0.1, ρ = 0.83) | 0 | 3 |
+
+Not counted, by the rule:
+- 5 combinations where the anchor moved but has no matching blend (V2 seller
+  γ ∈ {0.01, 0.03, 0.1}, V4 seller γ ∈ {0.01, 0.03}): the anchor's capital on A
+  is below every point of the blend path, pure ES included, so there is no
+  blend of equal capital to compare with.
+- V2 buyer: the anchor does not reach 1 % below variance at any γ. Where it is
+  matched there (γ = 0.03, 0.1, 0.2) the blend is more stable (ρ = 1.90, 1.20,
+  1.14): at small γ the anchor adds dispersion without a capital gain.
+
+Descriptive (no verdict attached):
+- D of the two ends: variance 0.0065 (V2) and 0.0206 (V4); pure ES 0.042 /
+  0.023 (V2 buyer / seller) and 0.042 / 0.029 (V4), i.e. 1.4 to 6.5 times the
+  variance hedge.
+- Among the 7 "no clear difference", 2 have the interval entirely below 1
+  (ρ = 0.90, 0.95, differences under the 10 % margin or just at it) and 3
+  entirely above 1 (ρ = 1.02 to 1.08, all at γ ≥ 0.3).
+- Post hoc reading, not a result: the anchor's advantage sits at small γ (far
+  from the variance hedge, blend weight w* ≥ 0.38) and vanishes or reverses
+  slightly at γ ≥ 0.3 (w* ≤ 0.55). Not predicted; would need its own rule and
+  fresh seeds to be claimed.
+- Across-seed std of the price and RMS turnover are within a few per cent
+  between matched pairs; std of the initial delta is higher for the anchor in
+  V4 buyer (0.014–0.023 vs 0.007–0.018).
+
+Consequence (as fixed above): no fourth point for the "Anchor or blend" slide.
+`talk/rio2026/QA.md` gets the answer: at equal capital the blend was never
+more stable than the anchor where the anchor moves, the anchor was clearly
+more stable in 5 of 12 cases, and there is no general ordering. Deck unchanged.
