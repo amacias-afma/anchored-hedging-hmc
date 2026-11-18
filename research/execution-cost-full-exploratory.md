@@ -56,3 +56,50 @@ What each outcome means: supported → "with execution noise the anchor matches 
 only the execution covariance" may be written as an exploratory statement and is a candidate hypothesis to
 register for the paper; not supported → the execution-cost line gives the anchor no case over a blend and
 is dropped from the paper's plan.
+
+## Results (2026-11-18) — rule applied unchanged
+
+Run complete: V2 and V4, seeds 0–9, 220 specifications per seed (4 cells × (3 costs × 15 + 10 at c = 0)).
+Two container restarts interrupted seeds in progress; those seeds were rerun from scratch by the runner
+(no partial file kept), so every seed file is one complete run. Results were not read before all 20 seed
+files existed. Files: `notebooks/exec_cost_full_{summary,pairs,verdict}.csv`.
+
+**Verdict: equivalence NOT SUPPORTED.**
+
+| family (rival) | moved | equivalent | anchor ahead | blend ahead | mixed | equivalent or better | cells with blend ahead at every moved γ |
+|---|---|---|---|---|---|---|---|
+| cost-aware (the rule) | 24 | 7 | 3 | 7 | 7 | 10/24 = 42 % (needs ≥ 80 %) | 1 (V2 seller, c = 8 %) |
+| cost-blind (mechanism check) | 24 | 5 | 7 | 5 | 7 | 12/24 = 50 % | 0 |
+
+Both conditions of the rule fail against the cost-aware family. Read from
+`exec_cost_full_pairs.csv`, moved combinations only:
+
+- **Where the anchor moved.** V2 seller (9 combinations), V4 buyer (6), V4 seller (9). V2 buyer: none at
+  any cost (the anchor's capital on A is never 1 % below the cost-aware variance hedge). γ = 1 never moved.
+- **By generator (cost-aware).** V2 seller: 3 anchor ahead, 1 equivalent, 5 blend ahead, 0 mixed. V4:
+  0 anchor ahead, 6 equivalent, 2 blend ahead, 7 mixed.
+- **By cost (cost-aware).** c = 2 %: 2 ahead / 2 equivalent / 2 blend / 3 mixed. c = 4 %: 1 / 5 / 1 / 2.
+  c = 8 %: 0 / 0 / 4 / 2. The anchor is never ahead or equivalent at c = 8 %.
+- **By γ (cost-aware).** γ = 0.03: 2 / 1 / 2 / 3. γ = 0.1: 1 / 3 / 1 / 3. γ = 0.3: 0 / 3 / 4 / 1. Near the
+  variance end a cost-aware blend with no more std has lower capital (up to 9 % at V2 seller c = 8 %).
+- **The "mixed" combinations under Merton are a trade, not a tie.** In 5 of the 7 the anchor has lower
+  capital in ≥ 9/10 seeds (median −0.9 to −2.0 %) but 1.7 to 5.0 % more std than the paired blend, so the
+  rule (std within +1 %) does not call it ahead. The other 2 (V4 seller, c = 8 %) are within ±0.5 % on
+  capital with 1.2–2.0 % more std.
+- **Mechanism check.** Against the cost-blind family the anchor does better (7 ahead vs 3), but the
+  probe's expectation "anchor ahead under Merton" is not confirmed in the recursion: V4 has 2 ahead,
+  4 equivalent, 2 blend ahead, 7 mixed. The 7 "ahead" are 5 on V2 seller and 2 on V4 seller.
+
+**Consequence, as fixed before the run:** the execution-cost line gives the anchor no case over a blend
+and is dropped from the paper's plan. The statement "with execution noise the anchor matches a cost-aware
+blend using only the execution covariance" must not be written, in the deck or elsewhere. What may be said
+if asked: the anchor's metric came from execution covariance in the liquidation chapter; in this hedging
+problem, with execution noise, it was tested against a cost-aware blend and did not match it (exploratory,
+validation).
+
+**Not done, and not to be done on this evidence** (forking paths): changing the std tolerance, dropping
+c = 8 % or γ = 0.3, re-pairing on capital instead of std, or reading the Merton "mixed" rows as wins. Any
+of these would be a new rule written after seeing the results.
+
+Disclosure: 220 specifications on validation A/B (full recursion with execution noise), kept apart from
+the 228 read by the deck; no test evaluation.
