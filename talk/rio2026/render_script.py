@@ -20,7 +20,8 @@ def sub(m):
 
 
 text = re.sub(r"\{\{(abs:)?(\w+)\}\}", sub, (HERE / "script.in.md").read_text())
-body = re.sub(r"(?m)^(#|>|\*\*Cut|---).*$", "", text)
+main = text.split("## Backup")[0]  # spoken part only
+body = re.sub(r"(?m)^(#|>|---|RiO 2026|About @@).*$", "", main)
 words = len(body.split())
 out = HERE / "out/rio2026-script.md"
 out.write_text(text.replace("@@WORDS@@", str(words)).replace("@@MIN@@", f"{words / 130:.0f}"))

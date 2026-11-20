@@ -1,4 +1,4 @@
-# RiO 2026 talk: plan (20 min + 10 min questions)
+# RiO 2026 talk: plan (15 min + 5 min questions; cut of 20 Nov)
 
 Build: `make` (runs `build_assets.py`, then latexmk). Needs pdflatex/latexmk, python3 with numpy,
 pandas, matplotlib. Figures, tables and `numbers.tex` are generated and git-ignored.
@@ -29,3 +29,13 @@ the appendix until the Lead decides.
 Open before submission (27 Nov): title and abstract (abstract.md is TODO); co-authorship of
 J. P. Zubelli (charter §7 item 3); verify BCBS d457 and CCP margin premises (frame 2 is stamped
 UNVERIFIED).
+
+## Cut to 15 minutes (Lead, 20 Nov 2026)
+
+Main deck, 12 frames: title (0.3), why revisit this (1), two criteria (1), example (1.5), HMC (1.5),
+variance and ES (1), the anchor (2.5), how we measure (1.5), frontier in four settings (1.5, now with
+one line on H1b), steelman: a plain blend (1), anchor or blend (1), conclusions (1, one line on the
+exploratory checks). Moved to the appendix: desk and risk value the option differently; steelman
+(regularisation, H1b); one hedge per position; after the frontier (exploratory checks).
+Spoken script: `../script.in.md` -> `../out/rio2026-script.md` (`python3 ../render_script.py`).
+

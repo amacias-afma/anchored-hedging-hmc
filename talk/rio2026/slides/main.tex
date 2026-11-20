@@ -71,7 +71,7 @@
 \begin{frame}[plain]\titlepage\end{frame}
 \note{$\bullet$ (20 s) Thank the organisers. Joint work with Jorge Zubelli, Khalifa University.\\[4pt]
 $\bullet$ One sentence: the desk hedges by variance, risk measures the same book by ES; one linear program gives a single hedge both can accept, tested out of sample.\\[4pt]
-$\bullet$ Budget about 22 min (per-frame minutes in brackets). If the slot is shorter: shorten 'The frontier in all four settings' to the H1 line.}
+$\bullet$ Budget 15 min + 5 min questions (cut of 20 Nov). Spoken script: talk/rio2026/out/rio2026-script.md.}
 
 % =============================================================================
 \begin{frame}{Why revisit this}  % 1.5 min. Lead to revise the wording: personal motivation.
@@ -125,41 +125,6 @@ How much of that extra variance buys tail protection out of sample, and how much
 \item Risk wins the tail: ES \nPracMerSelEsChg\% seller, \nPracMerBuyEsChg\% buyer; the desk pays std \nPracMerSelStdChg\% and \nPracMerBuyStdChg\%.
 \item Control: without jumps (GBM) the tail risk is the same within \nGbmTermEsMax\%: the conflict only matters when the error is skewed.
 \item Read the question in the box aloud: it is the question of the whole talk.
-\end{itemize}}
-\end{frame}
-
-\begin{frame}{Desk and risk value the same option differently}  % 1.5 min. Price = illustration, not a finding (charter §1).
-\begin{columns}[T]
-\column{0.5\textwidth}\small
-\textbf{The desk minimises variance}
-\begin{itemize}\footnotesize
-  \item a stable P\&L, rebalancing absorbs day-to-day moves;
-  \item one price for buyer and seller, easy to explain;
-  \item but gains and losses weigh the same: it ignores the tail.
-\end{itemize}
-\column{0.5\textwidth}\small
-\textbf{Risk minimises ES}
-\begin{itemize}\footnotesize
-  \item capital is charged on ES at 97.5\% (MAR33);
-  \item looks at the worst losses, not at volatility;
-  \item the desk pays: more P\&L variance, another hedge, another price.
-\end{itemize}
-\end{columns}
-\vspace{2pt}
-\centering\small\restab{prices-mer}\\[3pt]
-\raggedright\small
-\begin{itemize}
-  \item \textbf{Illustration, not a result.} \textbf{With jumps, risk loads the tail into the price:} the seller, exposed to the crash, asks more (\nPriceMerSel{} vs \nPriceMerVar); the buyer bids less (\nPriceMerBuy). Under GBM the three prices nearly coincide (\nPriceGbmVar, \nPriceGbmSel, \nPriceGbmBuy).
-  \item The loading enters only through the hedge gap times the expected stock gain (exact identity, appendix): with drift $= r$ all prices coincide.
-\end{itemize}
-\begin{block}{}\centering\bfseries
-The desk hedges by variance, but its capital is charged on ES. How do you charge the desk for a risk its hedge does not see?
-\end{block}
-\note{\begin{itemize}
-\item (1.5 min) Left: why the desk likes variance (stable P\&L, one price). Right: why risk uses ES (capital is charged on it).
-\item Prices: with jumps the seller asks \nPriceMerSel{} vs \nPriceMerVar{} variance; the buyer bids \nPriceMerBuy. Under GBM they nearly coincide.
-\item Say clearly: price is an illustration, not a finding. Exact identity (appendix): the gap is hedge difference times expected stock gain; with drift = r all prices coincide.
-\item Land on the box: the desk hedges by variance but pays capital on ES. How do you charge it for a risk its hedge does not see? Pause here.
 \end{itemize}}
 \end{frame}
 
@@ -255,13 +220,14 @@ Moving $\gamma$ from 0 to $\infty$ walks from $(1,1)$ to $(0,0)$.\\[4pt]
 \end{frame}
 
 \begin{frame}{The frontier in all four settings}  % 1.5 min
-\centering\resfig[width=\linewidth]{frontier-test}\\[2pt]
+\centering\resfig[width=0.93\linewidth]{frontier-test}\\[1pt]
 \raggedright\footnotesize
 \begin{columns}[T]
 \column{0.64\textwidth}
 \begin{itemize}
-  \item \textbf{H1 holds in \nHoneHolds{}/4:} at $\hat\gamma$ the anchor keeps \nResLo--\nResHi{} of pure ES's tail gain for \nRvLo--\nRvHi{} of its variance cost (above 1: pure ES overfits its tail). A plain blend also reaches the target (two slides on).
-  \item \textbf{Size: two controls, one modest, one large.} Pure ES gains \nGbmGainLo--\nGbmGainHi\% of local ES under GBM, \nVfourSellerEsES\% for the Merton seller; Merton buyer: $-$\nVfourBuyerEsES\% ES for +\nVfourBuyerEsVar\% variance (anchor: $-$\nVfourBuyerAnES\% for +\nVfourBuyerAnVar\%).
+  \item \textbf{H1 holds in \nHoneHolds{}/4:} at $\hat\gamma$ the anchor keeps \nResLo--\nResHi{} of pure ES's tail gain for \nRvLo--\nRvHi{} of its variance cost (above 1: pure ES overfits its tail). A plain blend also reaches the target (next slide).
+  \item \textbf{Not any regularisation (H1b, registered):} a slope penalty blind to the variance hedge recovers tail, not variance; anchor ahead in \nHonebHolds{}/4 (appendix).
+  \item \textbf{Size:} pure ES gains \nGbmGainLo--\nGbmGainHi\% of local ES under GBM (controls), \nVfourSellerEsES\% for the Merton seller; Merton buyer: $-$\nVfourBuyerEsES\% ES for +\nVfourBuyerEsVar\% variance (anchor: $-$\nVfourBuyerAnES\% for +\nVfourBuyerAnVar\%).
 \end{itemize}
 \column{0.34\textwidth}
 \begin{block}{Registered}\footnotesize
@@ -269,7 +235,7 @@ $\hat\gamma$ frozen on validation paths before the test. Test set opened \nTestE
 \end{block}
 \end{columns}
 \note{\begin{itemize}
-\item (1.5 min) H1 holds in \nHoneHolds/4: keeps \nResLo--\nResHi{} of the tail gain for \nRvLo--\nRvHi{} of the variance cost --- about a third. Say at once that a plain blend also reaches the target (two slides on): H1 says moving toward the variance hedge pays, not that the anchor is the only way.
+\item (1.5 min) H1 holds in \nHoneHolds/4: keeps \nResLo--\nResHi{} of the tail gain for \nRvLo--\nRvHi{} of the variance cost --- about a third. Say at once that a plain blend also reaches the target (next slide): H1 says moving toward the variance hedge pays, not that the anchor is the only way.
 \item Size, honestly: two controls (GBM, \nGbmGainLo--\nGbmGainHi\%), one modest effect (Merton seller, \nVfourSellerEsES\%), one large (Merton buyer, \nVfourBuyerEsES\%). Do not say ``4/4'' without this.
 \item Why above 1 (GBM): out of sample pure ES overfits its tail; the anchor generalises better. 1 is the ceiling only in sample.
 \item Money: Merton buyer, pure ES cuts local ES \nVfourBuyerEsES\% for \nVfourBuyerEsVar\% more variance; the anchor \nVfourBuyerAnES\% for \nVfourBuyerAnVar\%.
@@ -277,46 +243,7 @@ $\hat\gamma$ frozen on validation paths before the test. Test set opened \nTestE
 \end{itemize}}
 \end{frame}
 
-\begin{frame}{Steelman: is it the anchor, or any regularisation?}  % 2 min
-\small Pure ES overfits: only about 375 of 15{,}000 scenarios enter it (CVaR is fragile in estimation: Lim, Shanthikumar \& Vahn 2011). Any penalty might help. The rival penalises the \textbf{slope changes of the hedge} with weight $\lambda$, and uses no information from the variance hedge:
-\[ \min_\psi\ \ES_\alpha\bigl(L(\psi)\bigr) + \lambda \textstyle\sum_j \mathrm{rms}(X_j)\,|\psi_j| \quad(\text{same LP, same grid size}). \]
-\centering\resfig[width=\linewidth]{frontier-steelman}\\[2pt]
-\raggedright\small
-\textbf{H1b} (registered): at their validation choices ($\hat\gamma$ dot, $\hat\lambda$ square) the anchor scores higher ($R_{ES} - R_V$) in $\ge 9/10$ seeds. Holds in \nHonebHolds{}/4; in GBM buyer the two cannot be told apart.
-\note{\begin{itemize}
-\item (2 min) Anticipate the objection: pure ES uses only about 375 of 15,000 scenarios, so any penalty might help.
-\item Strongest rival we could build: same LP, same grid size, a penalty on the slope changes of the hedge that knows nothing about the variance hedge.
-\item H1b registered: the anchor scores higher in at least 9/10 seeds. Holds in \nHonebHolds/4; in GBM buyer they cannot be told apart. Say the failure plainly.
-\item The rival recovers tail but not variance: regularisation buys stability, the variance target buys the trade-off.
-\item If pushed (``any regulariser?''): prepared answer in QA.md --- exploratory, validation only.
-\end{itemize}}
-\end{frame}
-
 \input{\blendframe}
-
-\begin{frame}{One hedge per position, both criteria inside}  % 1.5 min
-\begin{columns}[T]
-\column{0.55\textwidth}
-\centering\small Merton jumps, P\&L per option at maturity\\[3pt]
-\restab{onehedge}\\[2pt]
-{\scriptsize\color{black!55}results/h1\_frontier.csv: test paths, 10 seeds, medians}
-\column{0.43\textwidth}\footnotesize
-\begin{itemize}
-  \item \textbf{Desk:} keeps a P\&L std close to its own and a hedge close to its delta; desk and risk now share one hedge and one price per position.
-  \item \textbf{Risk:} keeps most of the ES reduction; at maturity \nTermResLo--\nTermResHi{} of pure ES's gain for \nTermRvLo--\nTermRvHi{} of its variance cost, weaker than locally.
-  \item \textbf{GBM, seller:} lowest terminal ES of the three (\nGsTermEsAn{} vs \nGsTermEsEs{} pure ES, \nGsTermEsVar{} variance; a few \% apart), std \nGsTermStdAn{} vs \nGsTermStdVar.
-  \item $\gamma$ is a policy choice, set once: the inverse of what a unit of ES costs the desk.
-\end{itemize}
-\end{columns}
-\vfill\scriptsize Each side gives up a fraction of what it gives up today. $\hat\gamma$ was chosen statistically on validation paths, not from a capital cost; our ES is local and per period, Basel's is a 10-day portfolio ES; how banks allocate capital to desks varies.
-\note{\begin{itemize}
-\item (1.5 min) The practical message: one hedge per position that both desk and risk accept.
-\item Desk: P\&L std close to its own and a hedge close to its delta. Risk: most of the ES reduction kept; on the terminal P\&L the trade is weaker (\nTermResLo--\nTermResHi{} of the gain for \nTermRvLo--\nTermRvHi{} of the cost) because the criterion is local and per period.
-\item GBM seller: lowest terminal ES of the three, ES \nGsTermEsAn{} vs \nGsTermEsEs{} pure ES and \nGsTermEsVar{} variance; medians over 10 seeds, a few \% apart --- do not oversell.
-\item $\gamma$ is a policy choice set once: the inverse of what a unit of ES costs the desk.
-\item Caveat in one breath: our $\hat\gamma$ is statistical, not a capital cost; local per-period ES, not Basel's 10-day ES.
-\end{itemize}}
-\end{frame}
 
 \begin{frame}{Anchor or blend: why one and not the other}  % 1.5 min. Moved from the appendix 11 Nov (Lead).
 \footnotesize
@@ -349,41 +276,12 @@ $\hat\gamma$ frozen on validation paths before the test. Test set opened \nTestE
 \end{itemize}}
 \end{frame}
 
-\begin{frame}{After the frontier: two exploratory checks, and what stays open}  % 1 min. Added 18 Nov (Lead). EXPLORATORY, validation only (research/anchor-vs-blend-synthesis.md).
-\footnotesize
-\begin{columns}[T]
-\column{0.50\textwidth}
-\textbf{Checked} (rule fixed before each run; validation paths)
-\begin{itemize}\setlength{\itemsep}{3pt}
-  \item \textbf{Stability across training samples} (\nStabSeeds{} seeds): dispersion of the hedge function, anchor against the blend of equal capital. Of \nStabCounted{} cases: anchor more stable in \nStabAnchor, blend in \nStabBlend, no clear difference in \nStabUnclear. \emph{No general ordering.}
-  \item \textbf{Execution noise} (a random cost on every rebalancing): does the anchor, given the cost only as a covariance, match a blend that simulates it? \emph{Not supported:} level or ahead in \nExecEqOrBetter{} of \nExecMoved{} cases; at the largest cost (\nExecHiCost\%) in \nExecHiEqOrBetter{} of \nExecHiMoved.
-\end{itemize}
-\column{0.48\textwidth}
-\textbf{Open} (to be registered before any new run)
-\begin{itemize}\setlength{\itemsep}{3pt}
-  \item \textbf{Same information:} cost as a covariance on both sides, anchor with small $\gamma$ against the blend.
-  \item \textbf{Small $\gamma$:} the stability advantage appears far from the variance hedge and fades near it.
-  \item \textbf{Seller, small $\gamma$:} in \nStabUnmatched{} cases the anchor's capital is below every blend, pure ES included (seen on the selection paths).
-  \item \textbf{Beyond European:} American exercise, constraints, larger bases (appendix).
-\end{itemize}
-\end{columns}
-\vfill
-\textbf{The first three ``open'' items were read off these results: patterns, not findings.} Each needs its own rule and fresh seeds.\\[3pt]
-{\scriptsize\color{black!60}\nStabSpecs{} + \nExecSpecs{} further specifications, validation only, counted apart from the \nExplSpecs{} above (a different question and a different hedging problem). Test set not opened.}
-\note{\begin{itemize}
-\item (1 min) After the frontier we asked two more questions about anchor against blend. Both with the rule written before the run, both on validation paths.
-\item Stability: \nStabSeeds{} training samples, how much the hedge function changes from one to another, at equal capital. Anchor clearly more stable in \nStabAnchor{} of \nStabCounted, blend in \nStabBlend, the rest unclear. Our rule asked for two thirds: no general ordering. We do not claim the anchor is more stable.
-\item Execution noise: we expected the anchor, which only needs the covariance of the cost, to match a blend that simulates the cost. It did so in \nExecEqOrBetter{} of \nExecMoved{} cases; at a \nExecHiCost\% cost the blend was ahead in \nExecHiBlend{} of \nExecHiMoved. A null, reported as such.
-\item Open column: say plainly that the first three were seen in these results. They are candidates for registration, not claims.
-\item If asked why show nulls: they bound what can be said about the anchor, and they are part of the count of specifications.
-\end{itemize}}
-\end{frame}
-
 \begin{frame}{Conclusions}  % 1.5 min
 \begin{itemize}
   \item Variance on the desk and ES in risk pick different hedges; the gap is measurable out of sample on both axes.
   \item Pure ES pays variance that buys no tail out of sample: moving toward the variance hedge keeps most of the tail gain for about a third of the variance cost (\nHoneHolds{}/4 cells, registered).
   \item The anchor does this in one linear program, with a capital-charge reading. It beats generic regularisation (\nHonebHolds{}/4, registered). Against a plain blend (exploratory): ahead on the local score where pure ES overfits; with jumps the blend matches or beats it, and at maturity the blend is ahead for the buyer.
+  \item Two further exploratory checks, stability across samples and execution noise, gave no general ordering between anchor and blend (appendix).
   \item Limits: one basis, one payoff, synthetic data; Pochart \& Bouchaud's own setup not yet replicated (appendix).
   \item \textbf{Next:} keep the criterion, change the hedge class --- a learned hedge trained on this objective inherits an interpretable criterion and stays anchored to a delta the regulator understands.
 \end{itemize}
@@ -414,6 +312,112 @@ $\hat\gamma$ frozen on validation paths before the test. Test set opened \nTestE
 
 % =============================================================================
 \appendix
+
+% ---- Moved from the main deck 20 Nov (Lead): 15-min slot + 5 min questions.
+\begin{frame}{Appendix: Desk and risk value the same option differently}  % 1.5 min. Price = illustration, not a finding (charter §1).
+\begin{columns}[T]
+\column{0.5\textwidth}\small
+\textbf{The desk minimises variance}
+\begin{itemize}\footnotesize
+  \item a stable P\&L, rebalancing absorbs day-to-day moves;
+  \item one price for buyer and seller, easy to explain;
+  \item but gains and losses weigh the same: it ignores the tail.
+\end{itemize}
+\column{0.5\textwidth}\small
+\textbf{Risk minimises ES}
+\begin{itemize}\footnotesize
+  \item capital is charged on ES at 97.5\% (MAR33);
+  \item looks at the worst losses, not at volatility;
+  \item the desk pays: more P\&L variance, another hedge, another price.
+\end{itemize}
+\end{columns}
+\vspace{2pt}
+\centering\small\restab{prices-mer}\\[3pt]
+\raggedright\small
+\begin{itemize}
+  \item \textbf{Illustration, not a result.} \textbf{With jumps, risk loads the tail into the price:} the seller, exposed to the crash, asks more (\nPriceMerSel{} vs \nPriceMerVar); the buyer bids less (\nPriceMerBuy). Under GBM the three prices nearly coincide (\nPriceGbmVar, \nPriceGbmSel, \nPriceGbmBuy).
+  \item The loading enters only through the hedge gap times the expected stock gain (exact identity, appendix): with drift $= r$ all prices coincide.
+\end{itemize}
+\begin{block}{}\centering\bfseries
+The desk hedges by variance, but its capital is charged on ES. How do you charge the desk for a risk its hedge does not see?
+\end{block}
+\note{\begin{itemize}
+\item (1.5 min) Left: why the desk likes variance (stable P\&L, one price). Right: why risk uses ES (capital is charged on it).
+\item Prices: with jumps the seller asks \nPriceMerSel{} vs \nPriceMerVar{} variance; the buyer bids \nPriceMerBuy. Under GBM they nearly coincide.
+\item Say clearly: price is an illustration, not a finding. Exact identity (appendix): the gap is hedge difference times expected stock gain; with drift = r all prices coincide.
+\item Land on the box: the desk hedges by variance but pays capital on ES. How do you charge it for a risk its hedge does not see? Pause here.
+\end{itemize}}
+\end{frame}
+
+\begin{frame}{Appendix: Steelman: is it the anchor, or any regularisation?}  % 2 min
+\small Pure ES overfits: only about 375 of 15{,}000 scenarios enter it (CVaR is fragile in estimation: Lim, Shanthikumar \& Vahn 2011). Any penalty might help. The rival penalises the \textbf{slope changes of the hedge} with weight $\lambda$, and uses no information from the variance hedge:
+\[ \min_\psi\ \ES_\alpha\bigl(L(\psi)\bigr) + \lambda \textstyle\sum_j \mathrm{rms}(X_j)\,|\psi_j| \quad(\text{same LP, same grid size}). \]
+\centering\resfig[width=\linewidth]{frontier-steelman}\\[2pt]
+\raggedright\small
+\textbf{H1b} (registered): at their validation choices ($\hat\gamma$ dot, $\hat\lambda$ square) the anchor scores higher ($R_{ES} - R_V$) in $\ge 9/10$ seeds. Holds in \nHonebHolds{}/4; in GBM buyer the two cannot be told apart.
+\note{\begin{itemize}
+\item (2 min) Anticipate the objection: pure ES uses only about 375 of 15,000 scenarios, so any penalty might help.
+\item Strongest rival we could build: same LP, same grid size, a penalty on the slope changes of the hedge that knows nothing about the variance hedge.
+\item H1b registered: the anchor scores higher in at least 9/10 seeds. Holds in \nHonebHolds/4; in GBM buyer they cannot be told apart. Say the failure plainly.
+\item The rival recovers tail but not variance: regularisation buys stability, the variance target buys the trade-off.
+\item If pushed (``any regulariser?''): prepared answer in QA.md --- exploratory, validation only.
+\end{itemize}}
+\end{frame}
+
+\begin{frame}{Appendix: One hedge per position, both criteria inside}  % 1.5 min
+\begin{columns}[T]
+\column{0.55\textwidth}
+\centering\small Merton jumps, P\&L per option at maturity\\[3pt]
+\restab{onehedge}\\[2pt]
+{\scriptsize\color{black!55}results/h1\_frontier.csv: test paths, 10 seeds, medians}
+\column{0.43\textwidth}\footnotesize
+\begin{itemize}
+  \item \textbf{Desk:} keeps a P\&L std close to its own and a hedge close to its delta; desk and risk now share one hedge and one price per position.
+  \item \textbf{Risk:} keeps most of the ES reduction; at maturity \nTermResLo--\nTermResHi{} of pure ES's gain for \nTermRvLo--\nTermRvHi{} of its variance cost, weaker than locally.
+  \item \textbf{GBM, seller:} lowest terminal ES of the three (\nGsTermEsAn{} vs \nGsTermEsEs{} pure ES, \nGsTermEsVar{} variance; a few \% apart), std \nGsTermStdAn{} vs \nGsTermStdVar.
+  \item $\gamma$ is a policy choice, set once: the inverse of what a unit of ES costs the desk.
+\end{itemize}
+\end{columns}
+\vfill\scriptsize Each side gives up a fraction of what it gives up today. $\hat\gamma$ was chosen statistically on validation paths, not from a capital cost; our ES is local and per period, Basel's is a 10-day portfolio ES; how banks allocate capital to desks varies.
+\note{\begin{itemize}
+\item (1.5 min) The practical message: one hedge per position that both desk and risk accept.
+\item Desk: P\&L std close to its own and a hedge close to its delta. Risk: most of the ES reduction kept; on the terminal P\&L the trade is weaker (\nTermResLo--\nTermResHi{} of the gain for \nTermRvLo--\nTermRvHi{} of the cost) because the criterion is local and per period.
+\item GBM seller: lowest terminal ES of the three, ES \nGsTermEsAn{} vs \nGsTermEsEs{} pure ES and \nGsTermEsVar{} variance; medians over 10 seeds, a few \% apart --- do not oversell.
+\item $\gamma$ is a policy choice set once: the inverse of what a unit of ES costs the desk.
+\item Caveat in one breath: our $\hat\gamma$ is statistical, not a capital cost; local per-period ES, not Basel's 10-day ES.
+\end{itemize}}
+\end{frame}
+
+\begin{frame}{Appendix: After the frontier: two exploratory checks, and what stays open}  % 1 min. Added 18 Nov (Lead). EXPLORATORY, validation only (research/anchor-vs-blend-synthesis.md).
+\footnotesize
+\begin{columns}[T]
+\column{0.50\textwidth}
+\textbf{Checked} (rule fixed before each run; validation paths)
+\begin{itemize}\setlength{\itemsep}{3pt}
+  \item \textbf{Stability across training samples} (\nStabSeeds{} seeds): dispersion of the hedge function, anchor against the blend of equal capital. Of \nStabCounted{} cases: anchor more stable in \nStabAnchor, blend in \nStabBlend, no clear difference in \nStabUnclear. \emph{No general ordering.}
+  \item \textbf{Execution noise} (a random cost on every rebalancing): does the anchor, given the cost only as a covariance, match a blend that simulates it? \emph{Not supported:} level or ahead in \nExecEqOrBetter{} of \nExecMoved{} cases; at the largest cost (\nExecHiCost\%) in \nExecHiEqOrBetter{} of \nExecHiMoved.
+\end{itemize}
+\column{0.48\textwidth}
+\textbf{Open} (to be registered before any new run)
+\begin{itemize}\setlength{\itemsep}{3pt}
+  \item \textbf{Same information:} cost as a covariance on both sides, anchor with small $\gamma$ against the blend.
+  \item \textbf{Small $\gamma$:} the stability advantage appears far from the variance hedge and fades near it.
+  \item \textbf{Seller, small $\gamma$:} in \nStabUnmatched{} cases the anchor's capital is below every blend, pure ES included (seen on the selection paths).
+  \item \textbf{Beyond European:} American exercise, constraints, larger bases (appendix).
+\end{itemize}
+\end{columns}
+\vfill
+\textbf{The first three ``open'' items were read off these results: patterns, not findings.} Each needs its own rule and fresh seeds.\\[3pt]
+{\scriptsize\color{black!60}\nStabSpecs{} + \nExecSpecs{} further specifications, validation only, counted apart from the \nExplSpecs{} above (a different question and a different hedging problem). Test set not opened.}
+\note{\begin{itemize}
+\item (1 min) After the frontier we asked two more questions about anchor against blend. Both with the rule written before the run, both on validation paths.
+\item Stability: \nStabSeeds{} training samples, how much the hedge function changes from one to another, at equal capital. Anchor clearly more stable in \nStabAnchor{} of \nStabCounted, blend in \nStabBlend, the rest unclear. Our rule asked for two thirds: no general ordering. We do not claim the anchor is more stable.
+\item Execution noise: we expected the anchor, which only needs the covariance of the cost, to match a blend that simulates the cost. It did so in \nExecEqOrBetter{} of \nExecMoved{} cases; at a \nExecHiCost\% cost the blend was ahead in \nExecHiBlend{} of \nExecHiMoved. A null, reported as such.
+\item Open column: say plainly that the first three were seen in these results. They are candidates for registration, not claims.
+\item If asked why show nulls: they bound what can be said about the anchor, and they are part of the count of specifications.
+\end{itemize}}
+\end{frame}
+
 
 % ---- Appendix A. The example and the price (frames 4-5)
 \begin{frame}{Appendix: the example in both worlds}
