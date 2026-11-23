@@ -188,6 +188,19 @@ lines.append(r"\bottomrule\end{tabular}")
 # Merton-only version for the main frame (header = first 4 lines, then the two Merton rows)
 mer = [l for l in lines[4:] if l.startswith("Merton")]
 (TAB / "practice-mer.tex").write_text("\n".join(lines[:4] + mer + [r"\bottomrule\end{tabular}"]) + "\n")
+# slim version for the main frame (23 Nov): one cell per quantity, variance hedge -> ES hedge, change in bold
+slim = [r"\begin{tabular}{l ccc}\toprule",
+        r" & shares held on day one & P\&L std at maturity & P\&L ES 97.5\% at maturity \\ \midrule"]
+for side in ("seller", "buyer"):
+    x = fr[(fr.generator == "V4") & (fr.side == side)].set_index("gamma")
+    v, e = x.loc[np.inf], x.loc[0.0]
+    ds = f"{100 * (e.term_std_median / v.term_std_median - 1):+.0f}".replace("-", "$-$")
+    de = f"{100 * (e.term_es_median / v.term_es_median - 1):+.0f}".replace("-", "$-$")
+    slim.append(f"option {side} & {v.hedge0_median:.2f} $\\to$ {e.hedge0_median:.2f} & "
+                f"{v.term_std_median:.2f} $\\to$ {e.term_std_median:.2f}\\ \\ \\textbf{{{ds}\\%}} & "
+                f"{v.term_es_median:.2f} $\\to$ {e.term_es_median:.2f}\\ \\ \\textbf{{{de}\\%}} \\\\")
+slim.append(r"\bottomrule\end{tabular}")
+(TAB / "practice-mer-slim.tex").write_text("\n".join(slim) + "\n")
 gbm_es = []
 for side in ("seller", "buyer"):
     x = fr[(fr.generator == "V2") & (fr.side == side)].set_index("gamma")

@@ -106,16 +106,14 @@ $\bullet$ Budget 15 min + 5 min questions (cut of 20 Nov). Spoken script: talk/r
 \end{itemize}}
 \end{frame}
 
-\begin{frame}{An example: one call, two hedges}  % 2 min
-\small\textbf{The option:} European call, strike 100, stock at 100, 1 year; $r=5\%$, drift $10\%$; hedged monthly. Stock with \textbf{Merton (1976) jumps}: $\sigma=15\%$ + one jump a year on average, mean $-8\%$, sd $12\%$ (premium $\approx$ \nPremiumMer). Hedged to minimise the \textbf{variance} (desk) or the \textbf{ES} (risk); P\&L per option at maturity:\\[2pt]
-\centering\restab{practice-mer}\\[1pt]
-{\scriptsize\color{black!55}ES 97.5\% = average loss in the worst 2.5\% of paths. results/h1\_frontier.csv: test paths, 10 seeds, medians.}\\[1pt]
+\begin{frame}{An example: one call, two hedges}  % 1.5 min. Simplified 23 Nov (Lead): slim table, control and parameters off the slide.
+A European call, at the money, one year, hedged monthly. The stock has \textbf{jumps}: about one a year, $-8\%$ on average.\\[10pt]
+Hedged to minimise the \textbf{variance} (desk) or the \textbf{ES} (risk). Cells: variance $\to$ ES hedge.\\[6pt]
+\centering\restab{practice-mer-slim}\\[3pt]
+{\scriptsize\color{black!55}Merton (1976) jumps, $\sigma=15\%$, jump sd $12\%$, $r=5\%$, drift $10\%$, premium $\approx$ \nPremiumMer. Test paths, 10 seeds, medians (results/h1\_frontier.csv). Without jumps the two hedges give the same tail risk (appendix).}\\[12pt]
 \raggedright
-\begin{itemize}\small
-  \item \textbf{Different hedge from day one}, in opposite directions for seller and buyer.
-  \item \textbf{Risk wins the tail, the desk pays in variance:} ES \nPracMerSelEsChg\% / \nPracMerBuyEsChg\% (seller / buyer), for std \nPracMerSelStdChg\% / \nPracMerBuyStdChg\%.
-  \item \textbf{Control:} under GBM (no jumps, $\sigma = 20\%$) both hedges give the same tail risk, ES within \nGbmTermEsMax\% (appendix).
-\end{itemize}
+\textbf{Risk wins the tail; the desk pays in variance.}
+\vfill
 \begin{block}{}\centering\normalsize\bfseries
 How much of that extra variance buys tail protection out of sample, and how much is noise?
 \end{block}
