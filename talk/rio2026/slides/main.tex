@@ -287,17 +287,18 @@ Our reading, a conjecture: the anchor filters what pure ES does; it does not buy
 \end{frame}
 
 \begin{frame}{Conclusions}  % 1.5 min
-\begin{itemize}
-  \item Variance on the desk and ES in risk pick different hedges; the gap is measurable out of sample on both axes.
-  \item Pure ES pays variance that buys no tail out of sample: moving toward the variance hedge keeps most of the tail gain for about a third of the variance cost (\nHoneHolds{}/4 cells, registered).
-  \item The anchor does this in one linear program, with a capital-charge reading. It beats generic regularisation (\nHonebHolds{}/4, registered). Against a plain blend (exploratory): ahead on the local score where pure ES overfits; with jumps the blend matches or beats it, and at maturity the blend is ahead for the buyer.
-  \item Two further exploratory checks, stability across samples and execution noise, gave no general ordering between anchor and blend (appendix).
-  \item Limits: one basis, one payoff, synthetic data; Pochart \& Bouchaud's own setup not yet replicated (appendix).
-  \item \textbf{Next:} keep the criterion, change the hedge class --- a learned hedge trained on this objective inherits an interpretable criterion and stays anchored to a delta the regulator understands.
+\begin{itemize}\setlength{\itemsep}{7pt}
+  \item Variance on the desk and ES in risk pick \textbf{different hedges}; the gap is measurable out of sample.
+  \item Pure ES pays variance that buys no tail: moving toward the variance hedge keeps most of the tail gain for \textbf{about a third of the variance cost} (\nHoneHolds{}/4 cells, registered).
+  \item The anchor does this in \textbf{one linear program}, and beats a generic regularisation (\nHonebHolds{}/4, registered).
+  \item \textbf{Anchor or blend:} the numbers do not decide (exploratory: each is ahead in some settings). We prefer the anchor for its \textbf{financial meaning} ($\gamma$ is a capital charge), its \textbf{hurdle rate} (it leaves the desk's hedge only when the tail gain pays) and its \textbf{flexibility} (constraints inside; not yet tested).
+  \item \textbf{Next:} fit the capital cost implied by the market with the anchor; and keep the criterion but change the hedge class --- a learned hedge anchored to a delta the regulator understands.
 \end{itemize}
 \vfill\centering\Large Thank you --- questions?\\[4pt]
 \small\texttt{amacias@afmaing.cl} \quad $\cdot$ \quad \texttt{alvaro.macias@usm.cl}
 \note{\begin{itemize}
+\item Limits, off the slide since 23 Nov (Lead) --- say them aloud: one basis, one payoff, synthetic data; Pochart \& Bouchaud's own setup not yet replicated (appendix). Two further exploratory checks (stability across samples, execution noise) gave no general ordering between anchor and blend (appendix).
+\item Next, first item: with $\gamma = 1/k$, observed prices or hedges could be used to fit the capital cost $k$ the market implies. An idea, nothing computed yet.
 \item (1.5 min) Three findings: the gap is measurable on both axes; pure ES pays variance that buys no tail, and moving toward the variance hedge recovers most of it (\nHoneHolds/4, registered); the anchor does it in one LP and beats generic regularisation (\nHonebHolds/4). Against a blend (exploratory) say both metrics: ahead on the local score where ES overfits, matched or beaten under jumps; at maturity the blend is ahead for the buyer.
 \item Limits, said once: one basis, one payoff, synthetic data, Pochart--Bouchaud setup not yet replicated.
 \item Next: keep the criterion, change the hedge class. Talk about the criterion being explainable, not about the architecture.
