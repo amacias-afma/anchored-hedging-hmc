@@ -142,11 +142,9 @@ Thank you very much. I am happy to take questions.
 
 ## Backup: one paragraph per appendix slide, for questions
 
-**Desk and risk value the same option differently.** The prices are an illustration, not a result. With jumps, risk loads the tail into the price: the seller asks 11.09 instead of 10.87, and the buyer bids 10.55. Without jumps the three prices almost coincide.
-
 **Any regularisation?** The rival is the same linear program with a penalty on the changes of slope of the hedge. The anchor scores higher in at least nine of ten seeds in 3 of 4 settings; for the buyer under Brownian motion we cannot tell them apart.
 
-**One hedge per position.** At maturity the anchor keeps between 0.62 and 0.70 of the tail gain for between 0.28 and 0.40 of the variance cost. It is weaker than locally, because our criterion is local, period by period.
+**Anchor minus blend at maturity.** For the buyer, the blend holds less capital in the 3 worlds we tried. For the seller, the anchor holds less capital in 2 of them, and the third is mixed.
 
 **Exploratory checks.** Stability across 20 training samples, at equal capital: the anchor was clearly more stable in 5 of 12 cases, the blend in 0; our rule asked for two thirds, so no general ordering. Execution noise: the anchor matched a blend that simulates the cost in 10 of 24 cases; a null result.
 

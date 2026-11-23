@@ -46,3 +46,11 @@ Text frames reduced to short points; design details, sizes and caveats moved to 
 speaker notes. Anchor-vs-blend results stated once (blend frame); reasons on the next frame;
 Conclusions carries the verdict. Limits are said aloud (notes), not shown.
 
+## Appendix cut (Lead, 23 Nov 2026)
+
+Seven frames stay: the example in both worlds; validation gates; steelman (regularisation, H1b);
+anchor minus blend at maturity; the toy (a blend inherits what pure ES does); after the frontier
+(exploratory checks); beyond European options. Nine frames are parked in `appendix-paper.tex`
+(not input by main.tex): desk/risk prices, price identity, one hedge per position, H1 and steelman
+cell by cell, capital saved at maturity, Greeks, design record, before the paper.
+

@@ -142,11 +142,9 @@ Thank you very much. I am happy to take questions.
 
 ## Backup: one paragraph per appendix slide, for questions
 
-**Desk and risk value the same option differently.** The prices are an illustration, not a result. With jumps, risk loads the tail into the price: the seller asks {{nPriceMerSel}} instead of {{nPriceMerVar}}, and the buyer bids {{nPriceMerBuy}}. Without jumps the three prices almost coincide.
-
 **Any regularisation?** The rival is the same linear program with a penalty on the changes of slope of the hedge. The anchor scores higher in at least nine of ten seeds in {{nHonebHolds}} of 4 settings; for the buyer under Brownian motion we cannot tell them apart.
 
-**One hedge per position.** At maturity the anchor keeps between {{nTermResLo}} and {{nTermResHi}} of the tail gain for between {{nTermRvLo}} and {{nTermRvHi}} of the variance cost. It is weaker than locally, because our criterion is local, period by period.
+**Anchor minus blend at maturity.** For the buyer, the blend holds less capital in the {{nCapBlendBuyerCells}} worlds we tried. For the seller, the anchor holds less capital in {{nCapAnchorSellerCells}} of them, and the third is mixed.
 
 **Exploratory checks.** Stability across {{nStabSeeds}} training samples, at equal capital: the anchor was clearly more stable in {{nStabAnchor}} of {{nStabCounted}} cases, the blend in {{nStabBlend}}; our rule asked for two thirds, so no general ordering. Execution noise: the anchor matched a blend that simulates the cost in {{nExecEqOrBetter}} of {{nExecMoved}} cases; a null result.
 
