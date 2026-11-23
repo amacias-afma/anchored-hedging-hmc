@@ -137,16 +137,22 @@ The local hedging error (discounted):
 \column{0.54\textwidth}
 \textbf{On simulated paths, backward from the payoff} (Potters, Bouchaud \& \v{S}estovi\'c, 2001):
 \begin{itemize}\small
-  \item write $C_t = K(S_t)\theta$ and $\varphi_t = B(S_t)\psi$ in a basis (16 hinge functions);
-  \item at each date choose $(\theta,\psi)$ on the $N$ paths so that $\Delta W_t$ is small \emph{by a criterion};
-  \item price condition, the same for every criterion: $K^\top\Delta W = 0$ (no mean, nothing the value basis explains), so $\theta = \theta(\psi)$ and the local loss $L(\psi)$ is affine in $\psi$.
+  \item value and hedge are combinations of basis functions (a constant, $S$ and 16 hinges $(S-k_j)^+$):
+  \[\textstyle C_t(S) = \sum_a \theta_a K_a(S), \qquad \varphi_t(S) = \sum_b \psi_b B_b(S); \]
+  \item at each date choose the coefficients $(\theta,\psi)$ on the $N$ paths so that $\Delta W_t$ is small \emph{by a criterion};
+  \item \textbf{price condition}, the same for every criterion: the error is orthogonal to every value basis function,
+  \[\textstyle \sum_{k=1}^{N} K_a\bigl(S_t^{(k)}\bigr)\,\Delta W_t^{(k)} = 0 \quad\text{for each } a \]
+  (in particular, zero mean). So $\theta$ follows from $\psi$, and the local loss $L(\psi)$ is affine in $\psi$.
 \end{itemize}
+
 \end{columns}
+\vspace{6pt}\hfill{\scriptsize\color{black!55}Matrix form, one row per path $k$: $K_{ka} = K_a(S_t^{(k)})$, and the condition reads $K^\top \Delta W = 0$.}
 \note{\begin{itemize}
 \item (2 min) Keep it quick. Short the option, hold $\varphi_t$ shares; over one period the hedged position moves from $-C_t + \varphi_t S_t$ to $-C_{t+1} + \varphi_t S_{t+1}$.
 \item The local error $\Delta W_t$ is what each criterion makes small.
 \item HMC (Potters, Bouchaud, \v{S}estovi\'c): backward on simulated paths, value and hedge in a basis of 16 hinge functions.
 \item Only one technical message: the price condition is the same for every criterion, so the value follows from the hedge and the loss is affine in $\psi$. That is what makes ES a linear program later.
+\item If asked what $K$ is: $K_a$ are the basis functions of the value; stacked over the $N$ paths they form the matrix $K$ (one row per path). $K^\top\Delta W = 0$ says the error has zero sample mean and is uncorrelated with each basis function, the normal equations of a regression.
 \end{itemize}}
 \end{frame}
 
