@@ -92,7 +92,7 @@ Is this just regularisation? We tested that too, with a registered hypothesis. A
 
 On size: the large effect is the Merton buyer. Pure expected shortfall cuts the tail by {{nVfourBuyerEsES}} percent, for {{nVfourBuyerEsVar}} percent more variance. The anchor cuts it by {{nVfourBuyerAnES}} percent, for {{nVfourBuyerAnVar}} percent.
 
-And the process: the test set was opened {{nTestEvals}} times, with {{nSpecsTotal}} specifications evaluated on it.
+How is gamma chosen? On separate validation paths: we take the gamma with the best trade-off, tail gain kept minus variance cost paid, and we fix it before opening the test paths. The test set was opened {{nTestEvals}} times, with {{nSpecsTotal}} specifications evaluated on it.
 
 ## 10 · Steelman: a plain blend of the two hedges (1 min)
 

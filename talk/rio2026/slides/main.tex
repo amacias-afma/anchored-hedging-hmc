@@ -236,9 +236,10 @@ Moving $\gamma$ from 0 to $\infty$ walks from $(1,1)$ to $(0,0)$.\\[4pt]
   \item \textbf{Size:} pure ES gains \nGbmGainLo--\nGbmGainHi\% of local ES under GBM (controls), \nVfourSellerEsES\% for the Merton seller; Merton buyer: $-$\nVfourBuyerEsES\% ES for +\nVfourBuyerEsVar\% variance (anchor: $-$\nVfourBuyerAnES\% for +\nVfourBuyerAnVar\%).
 \end{itemize}
 \column{0.34\textwidth}
-\begin{block}{Registered}\footnotesize
-$\hat\gamma$ frozen on validation paths before the test. Test set opened \nTestEvals{} times (H1, then H1b after amendment A1): \nSpecsTotal{} specifications evaluated on it. Exploratory: \nExplSpecs{} more, validation only, never on test.
+\begin{block}{How $\hat\gamma$ is chosen}\footnotesize
+On separate validation paths: the $\gamma$ with the largest $R_{ES}-R_V$. Fixed before the test paths are opened.
 \end{block}
+{\scriptsize\color{black!55}Test set opened \nTestEvals{} times, \nSpecsTotal{} specifications on it; \nExplSpecs{} more on validation only.}
 \end{columns}
 \note{\begin{itemize}
 \item (1.5 min) H1 holds in \nHoneHolds/4: keeps \nResLo--\nResHi{} of the tail gain for \nRvLo--\nRvHi{} of the variance cost --- about a third. Say at once that a plain blend also reaches the target (next slide): H1 says moving toward the variance hedge pays, not that the anchor is the only way.
