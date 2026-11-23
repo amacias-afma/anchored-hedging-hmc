@@ -252,29 +252,32 @@ On separate validation paths: the $\gamma$ with the largest $R_{ES}-R_V$. Fixed 
 
 \input{\blendframe}
 
-\begin{frame}{Anchor or blend: why one and not the other}  % 1.5 min. Moved from the appendix 11 Nov (Lead).
-\footnotesize
+\begin{frame}{Anchor or blend: why one and not the other}  % 1 min. Simplified 23 Nov (Lead): capital-charge reading and admissibility in; "not claimed" line to the notes.
+\small
 \begin{columns}[T]
-\column{0.47\textwidth}
+\column{0.46\textwidth}
 \textbf{Blend} $q^\star + w\,(q^{ES} - q^\star)$
-\begin{itemize}\setlength{\itemsep}{2pt}
-  \item Guaranteed in sample: $R_V = w^2$, $R_{ES} \ge w$.
-  \item Moves along the endpoint direction: every move pure ES made, scaled by $w$, noise included.
-  \item No threshold: any $w > 0$ departs from the desk's hedge in all directions at once.
+\begin{itemize}\setlength{\itemsep}{4pt}
+  \item \textbf{No threshold:} any $w > 0$ copies every move of pure ES, noise included.
+  \item \textbf{$w$ is only a weight:} it has no price reading.
+  \item \textbf{May not be admissible:} with non-convex constraints (a cap on instruments, minimum lots, a VaR limit) a blend of two admissible hedges can violate them.
 \end{itemize}
-\column{0.51\textwidth}
+\column{0.52\textwidth}
 \textbf{Anchor} $\min\; ES + \gamma\,\|W^\top (q - q^\star)\|_1$
-\begin{itemize}\setlength{\itemsep}{2pt}
-  \item \textbf{A hurdle rate:} a direction moves only if its marginal tail gain exceeds $\gamma$; above a finite $\gamma^\star$ the hedge \emph{is} the desk's hedge.
-  \item \textbf{Cheapest tail first:} it leaves the variance hedge along the direction with the largest tail gain per unit of P\&L std.
-  \item \textbf{Optimal for its own budget:} in sample, at equal L1 distance from $q^\star$, no hedge --- the blend included --- has lower ES.
+\begin{itemize}\setlength{\itemsep}{4pt}
+  \item \textbf{A hurdle rate:} a direction moves only if its marginal tail gain exceeds $\gamma$, the cheapest tail first.
+  \item \textbf{A capital charge:} $\gamma = 1/k$, with $k$ the cost the desk pays per unit of ES.
+  \item \textbf{Constraints inside:} one optimisation, admissible by construction (hypothesis, not tested: appendix).
 \end{itemize}
 \end{columns}
-\vspace{4pt}
-\textbf{In our examples the two give close results.} On the local score the anchor is ahead where pure ES is mostly noise (GBM; NIG buyer), level or behind where its moves are real (Merton). At maturity the split is by side: anchor ahead for the seller under GBM and NIG, blend ahead for the buyer in all three worlds. Exploratory, validation. Reading: the anchor filters what pure ES does; it does not buy more tail.\\[3pt]
-{\scriptsize\color{black!60}Not claimed: that the anchor is variance-efficient (the exact trade-off is the L2 version), nor that it saves more capital than a blend (for the buyer it does not, in any world: appendix). The filtering reading is a conjecture, to be tested with registered predictions.}
+\vfill
+\textbf{In our examples the two give close results} (exploratory, validation paths): the anchor is ahead where pure ES is mostly noise; the blend is level or ahead with jumps, and for the buyer at maturity.\\[4pt]
+Our reading, a conjecture: the anchor filters what pure ES does; it does not buy more tail.
 \note{\begin{itemize}
-\item (1.5 min) Open with: ``you have just seen that the results are close --- so why the anchor?''
+\item (1 min) Open with: ``you have just seen that the results are close --- so why the anchor?''
+\item Capital charge: the desk's own problem with a cost $k$ per unit of ES is this program with $\gamma = 1/k$ (anchor slide, step 4). A blend weight has no such reading. Interpretation, not calibration.
+\item Admissibility: only with non-convex constraints (a cap on the number of instruments, minimum lots, a VaR limit, American exercise). Under convex constraints a blend of two admissible hedges is admissible, and our examples have no such constraints. With them the anchor is a mixed-integer program, no longer an LP. Hypothesis, not tested.
+\item Off the slide, say if asked: in sample the blend is guaranteed $R_V = w^2$, $R_{ES} \ge w$; the anchor is optimal for its own L1 budget. Not claimed: that the anchor is variance-efficient (the exact trade-off is the L2 version), nor that it saves more capital than a blend (for the buyer it does not, in any world: appendix).
 \item The defence of the anchor over a blend, in order: hurdle rate (exact penalty), cheapest tail first, optimal for its own budget (in sample). Standard convex analysis, not empirical claims. If asked: the anchor is one LP and never solves pure ES, so it stays well posed when pure ES overfits; a blend needs the pure ES hedge to exist and behave.
 \item The mechanism, said here and not on the blend slide: a blend does not look for a compromise, it inherits every move pure ES makes, including those that buy no tail; the anchor solves a joint criterion. That this explains our data is a conjecture.
 \item Hurdle rate, formally: the anchor returns $q^\star$ iff some ES subgradient $g$ at $q^\star$ has $\|W^{-1} g\|_\infty \le \gamma$. Just below $\gamma^\star$ the coordinate attaining the maximum moves first.

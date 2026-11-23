@@ -104,15 +104,15 @@ So we do not claim that the anchor always wins.
 
 ## 11 · Anchor or blend: why one and not the other (1 min)
 
-So, why the anchor? Three reasons. None of them is empirical; they are standard convex analysis.
+So, why the anchor? Three reasons. None of them is empirical.
 
-One: a hurdle rate. A direction of the hedge moves only if its marginal tail gain is larger than gamma. A blend has no threshold.
+One: a hurdle rate. With the anchor, a direction of the hedge moves only if its marginal tail gain is larger than gamma, and the cheapest tail moves first. A blend has no threshold: any positive weight copies every move of pure expected shortfall, noise included.
 
-Two: cheapest tail first. The anchor leaves the variance hedge along the direction with the largest tail gain per unit of risk. A blend repeats every move of pure expected shortfall, noise included.
+Two: a capital charge. Gamma is one over k, where k is what the desk pays for a unit of expected shortfall. The weight of a blend has no such reading.
 
-Three: in sample, at the same L1 distance from the variance hedge, no hedge has a lower expected shortfall.
+Three: constraints. With non-convex constraints, for example a cap on the number of instruments, or a VaR limit, a blend of two admissible hedges may not be admissible. The anchor is one optimisation with the constraints inside. This is a hypothesis; we have not tested it.
 
-Our reading is that the anchor filters what pure expected shortfall does. It does not buy more tail. And that reading is a conjecture.
+In our examples, the two give close results. Our reading is that the anchor filters what pure expected shortfall does. It does not buy more tail. And that reading is a conjecture.
 
 ## 12 · Conclusions (1 min)
 
