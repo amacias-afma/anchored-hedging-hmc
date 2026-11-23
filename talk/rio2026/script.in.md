@@ -54,17 +54,17 @@ One technical message only. The price condition is the same for every criterion.
 
 ## 6 · Variance and ES on the same data (1 min)
 
-Two criteria on the same data. First, variance. We minimise the variance of the local error. That is a quadratic problem in the coefficients, and written with matrices it is an L2 norm: plain least squares, the classical Hedged Monte Carlo. Its optimum, q star, will be our anchor point.
+Two criteria on the same data. First, variance. We minimise the variance of the local error. That is a quadratic problem in the coefficients, and written with matrices it is an L2 norm: plain least squares, the classical Hedged Monte Carlo. Its optimum, q star, will be our anchor point. The price condition appears as a constraint; here it holds by itself.
 
-Expected shortfall, with the formulation of Rockafellar and Uryasev, is a linear program, with one constraint per scenario.
+Expected shortfall, with the formulation of Rockafellar and Uryasev, is a linear program, with one constraint per scenario. Here the same constraint binds: it fixes the price.
 
 Same paths, same basis, same price condition. Only the criterion changes. And both are validated before we use them; the details are in the appendix.
 
-## 7 · The anchor (2.5 min)
+## 7 · The anchor (1.5 min)
 
 > The core slide. Go slowly.
 
-This is the core of the talk, in four steps.
+This is the core of the talk, in three steps.
 
 Step one. The excess variance of any hedge, over the variance hedge, is exactly a norm: a squared distance between the coefficients q and q star, measured through a matrix W. So W turns a distance between coefficients into a distance in P and L variance.
 
@@ -72,9 +72,17 @@ Step two. We replace the L2 norm by an L1 norm. This is the idea of our static l
 
 Step three. Gamma equal to zero is pure expected shortfall. A large gamma is the variance hedge. In between, a single hedge.
 
-Step four, the business reading. Suppose the desk minimises its distance to the variance hedge, plus a cost k for each unit of expected shortfall. That is the same program, with gamma equal to one over k. If capital is free, you get the variance hedge. If capital is very expensive, pure expected shortfall. This is an interpretation, not a calibration.
+Still one linear program.
 
-## 8 · How we measure it: the frontier (1.5 min)
+## 8 · What gamma means: a capital charge (1 min)
+
+What does gamma mean? Suppose the desk minimises its distance to the variance hedge, plus a cost k for each unit of expected shortfall. That is the same program, with gamma equal to one over k.
+
+If capital is free, you get the variance hedge. If capital is very expensive, you get pure expected shortfall.
+
+So the anchor is the desk's own problem, with the capital charge inside. This is an interpretation, not a calibration.
+
+## 9 · How we measure it: the frontier (1.5 min)
 
 How do we measure it? We fit each hedge on fifteen thousand simulated paths, and measure it on twenty thousand new ones, with ten seeds. Two worlds, Brownian motion and Merton jumps, each for the seller and for the buyer.
 
@@ -84,7 +92,7 @@ As gamma grows, the hedge walks from one, one, pure expected shortfall, to zero,
 
 Our hypothesis, H1, was registered before the test run: at the gamma chosen on validation, the hedge lands in the shaded target.
 
-## 9 · The frontier in all four settings (1.5 min)
+## 10 · The frontier in all four settings (1.5 min)
 
 Here are the four settings. H1 holds in {{nHoneHolds}} of 4. The anchor keeps between {{nResLo}} and {{nResHi}} of the tail gain, for between {{nRvLo}} and {{nRvHi}} of the variance cost. About a third of the cost.
 
@@ -94,7 +102,7 @@ On size: the large effect is the Merton buyer. Pure expected shortfall cuts the 
 
 How is gamma chosen? On separate validation paths: we take the gamma with the best trade-off, tail gain kept minus variance cost paid, and we fix it before opening the test paths. The test set was opened {{nTestEvals}} times, with {{nSpecsTotal}} specifications evaluated on it.
 
-## 10 · Steelman: a plain blend of the two hedges (1 min)
+## 11 · Steelman: a plain blend of the two hedges (1 min)
 
 Now an objection we raise ourselves. Take a plain blend of the two hedges. Two lines of algebra show that any such blend also lands in the H1 target. So H1 alone does not separate the anchor from simple averaging.
 
@@ -102,7 +110,7 @@ This comparison is exploratory, on validation paths only. On the local score, th
 
 So we do not claim that the anchor always wins.
 
-## 11 · Anchor or blend: why one and not the other (1 min)
+## 12 · Anchor or blend: why one and not the other (1 min)
 
 So, why the anchor? Three reasons. None of them is empirical.
 
@@ -112,9 +120,9 @@ Two: a capital charge. Gamma is one over k, where k is what the desk pays for a 
 
 Three: constraints. With non-convex constraints, for example a cap on the number of instruments, or a VaR limit, a blend of two admissible hedges may not be admissible. The anchor is one optimisation with the constraints inside. This is a hypothesis; we have not tested it.
 
-In our examples, the two give close results. Our reading is that the anchor filters what pure expected shortfall does. It does not buy more tail. And that reading is a conjecture.
+Our reading is that the anchor filters what pure expected shortfall does. It does not buy more tail. And that reading is a conjecture.
 
-## 12 · Conclusions (1 min)
+## 13 · Conclusions (1 min)
 
 To conclude. Variance on the desk and expected shortfall in risk choose different hedges, and the gap can be measured out of sample.
 

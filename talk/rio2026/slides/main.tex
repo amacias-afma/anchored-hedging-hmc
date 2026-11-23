@@ -75,11 +75,10 @@ $\bullet$ Budget 15 min + 5 min questions (cut of 20 Nov). Spoken script: talk/r
 
 % =============================================================================
 \begin{frame}{Why revisit this}  % 1.5 min. Lead to revise the wording: personal motivation.
-\begin{itemize}
-  \item This work started in 2015 and stayed in a drawer. The question behind it has not gone away: the desk and risk still read the same book with different criteria.
-  \item Hedging now drifts towards learned hedges and deep networks. They can be powerful, but a desk still has to explain its hedge to risk, and a bank to its regulator.
-  \item Before going to something more complex, we need an \textbf{explanatory floor}: a hedge whose objective, inputs and trade-offs can be written on one slide and checked out of sample.
-  \item This talk builds that floor for the variance--ES conflict, with the classical Hedged Monte Carlo and one linear program.
+\begin{itemize}\setlength{\itemsep}{14pt}
+  \item Started in 2015, then stayed in a drawer. The question stayed too: \textbf{desk and risk read the same book with different criteria}.
+  \item Hedging is moving to deep networks. A hedge must still be \textbf{explained}: to risk, and to the regulator.
+  \item So first an \textbf{explanatory floor}: objective and trade-offs on one slide, checked out of sample.
 \end{itemize}
 \note{\begin{itemize}
 \item (1.5 min) Personal: this started in 2015 and stayed in a drawer; the desk--risk conflict it addresses is still there.
@@ -90,14 +89,14 @@ $\bullet$ Budget 15 min + 5 min questions (cut of 20 Nov). Spoken script: talk/r
 \end{frame}
 
 \begin{frame}{Two criteria, one book}  % 1.5 min
-\begin{itemize}
-  \item The desk hedges an option to minimise the \textbf{variance} of its P\&L.
-  \item Risk and capital read a \textbf{tail} measure of the same P\&L: expected shortfall (ES).
-  \item When the hedging error is symmetric and thin-tailed, both criteria pick nearly the same hedge. When it is skewed, as with jumps, they part ways (example next).
-  \item Each criterion leaves an exposure in the other that it never reports.
+\begin{itemize}\setlength{\itemsep}{12pt}
+  \item \textbf{The desk} minimises the \textbf{variance} of its P\&L.
+  \item \textbf{Risk and capital} read its \textbf{tail}: expected shortfall (ES) at 97.5\%.
+  \item Symmetric hedging error: nearly the same hedge. Skewed error (jumps): \textbf{they part ways}.
+  \item Each leaves an exposure in the other that it never reports.
 \end{itemize}
 \vfill
-{\footnotesize Basel Framework, MAR33.3: ``a bank must use a 97.5th percentile, one-tailed confidence level'' for ES (base horizon 10 days, MAR33.4). Here $\alpha = 97.5\%$ is applied to the one-period hedging error, not to a 10-day portfolio P\&L.}
+{\scriptsize\color{black!55}Basel Framework, MAR33.3: ES at a 97.5th percentile, one-tailed. Here it is applied to the one-period hedging error, not to a 10-day portfolio P\&L.}
 \note{\begin{itemize}
 \item (1.5 min) Desk: variance of P\&L, stable book, symmetric view of gains and losses.
 \item Risk and capital: ES at 97.5\%, the Basel level (MAR33.3). Note honestly: ours is one-period hedging error, not a 10-day portfolio ES.
@@ -157,17 +156,17 @@ The local hedging error (discounted):
 \end{frame}
 
 \begin{frame}{Variance and ES on the same data}  % 1.5 min
-\begin{itemize}
-  \item \textbf{Variance} (the classical HMC; discrete-time variance-optimal hedging, Schweizer 1995): minimise the variance of the local error, a quadratic problem,
+\begin{itemize}\setlength{\itemsep}{10pt}
+  \item \textbf{Variance} (the classical HMC; Schweizer 1995): a quadratic problem, least squares,
   \[ \min_{\theta,\psi}\ \frac1N\sum_{k=1}^{N}\bigl(\Delta W_t^{(k)}\bigr)^2 \;=\; \tfrac1N\lVert y - K\theta - X\psi\rVert_2^2 \qquad\text{s.t.}\quad K^\top \Delta W = 0 . \]
-  {\footnotesize Per path $k$: $y_k = e^{-r\Delta t}C_{t+1}^{(k)}$ and $X_{kb} = \Delta\tilde S_t^{(k)} B_b(S_t^{(k)})$, so $\Delta W = y - K\theta - X\psi$. Least squares, optimum $q^\star = (\theta^{\mathrm{var}},\psi^{\mathrm{var}})$; here the constraint holds by itself (it is the optimality condition in $\theta$).}
-  \item \textbf{ES} (Rockafellar \& Uryasev 2000, scenario by scenario): a linear program,
-  \[ \min_{\theta,\psi,v,u}\ v + \frac{1}{(1-\alpha)N}\sum_k u_k \quad\text{s.t.}\quad u_k \ge L_k - v,\ \ u_k\ge 0,\ \ K^\top \Delta W = 0 , \]
-  {\footnotesize with $L_k = \pm\Delta W_t^{(k)}$ the loss of the seller ($+$) or the buyer ($-$). Here the constraint binds: it fixes the price.}
-  \item Same paths, same basis, same price condition: only the criterion changes. The ES hedge depends on the side (seller or buyer); the variance hedge does not.
+  Its optimum is $q^\star = (\theta^{\mathrm{var}},\psi^{\mathrm{var}})$.
+  \item \textbf{ES} (Rockafellar \& Uryasev 2000): a linear program, with the loss $L_k = \pm\Delta W_t^{(k)}$ (seller $+$, buyer $-$),
+  \[ \min_{\theta,\psi,v,u}\ v + \frac{1}{(1-\alpha)N}\sum_k u_k \quad\text{s.t.}\quad u_k \ge L_k - v,\ \ u_k\ge 0,\ \ K^\top \Delta W = 0 . \]
+  \item \textbf{Same paths, same basis, same constraint: only the criterion changes.}
 \end{itemize}
-\vfill\footnotesize Both are validated before use (appendix): the variance hedge matches the exact discrete-time hedge (price within \nPriceErrMax\%), and the ES hedge lowers out-of-sample ES in at least \nEsSeedsMin/10 seeds in every cell.
+\vfill{\scriptsize\color{black!55}$\Delta W = y - K\theta - X\psi$, with $y_k = e^{-r\Delta t}C_{t+1}^{(k)}$ and $X_{kb} = \Delta\tilde S_t^{(k)} B_b(S_t^{(k)})$. Both hedges are validated before use (appendix).}
 \note{\begin{itemize}
+\item Off the slide, say it: in the variance problem the constraint holds by itself (it is the optimality condition in $\theta$); in the ES problem it binds and fixes the price. The ES hedge depends on the side, the variance hedge does not.
 \item (1.5 min) Variance: start from the variance of the local error, a quadratic problem in the coefficients; written with the path matrices it is an L2 norm, plain least squares, the classical HMC. Its optimum $q^\star$ is the anchor point later. Solving for $\theta$ first gives the price condition of the previous slide.
 \item ES: Rockafellar--Uryasev, one constraint per scenario, a linear program.
 \item Same paths, same basis, same price condition; only the criterion changes. ES depends on the side, variance does not.
@@ -175,18 +174,15 @@ The local hedging error (discounted):
 \end{itemize}}
 \end{frame}
 
-\begin{frame}{The anchor}  % 2.5 min
-\setlength{\abovedisplayskip}{3pt}\setlength{\belowdisplayskip}{3pt}
-\begin{enumerate}
-  \item \textbf{Excess variance is a norm.} With $h = [K, X]$, $\tfrac1N h^\top h = V\Lambda V^\top$ and $W = V\Lambda^{1/2}$, for every $q$:
+\begin{frame}{The anchor}  % 1.5 min. Split in two 23 Nov (Lead).
+\begin{enumerate}\setlength{\itemsep}{10pt}
+  \item \textbf{Excess variance is a norm.} With $h = [K, X]$, $q = (\theta,\psi)$ and $\tfrac1N h^\top h = W W^\top$:
   \[ \tfrac1N\lVert hq - y\rVert^2 \;=\; \underbrace{\tfrac1N\lVert hq^\star - y\rVert^2}_{\text{minimum variance}} \;+\; \underbrace{\lVert W^\top(q - q^\star)\rVert_2^2}_{\text{excess over the variance hedge}} . \]
-  \item \textbf{Swap L2 for L1}, as in Mac\'ias \& Zubelli (2025): with one constraint per scenario (15{,}000 per date), a quadratic term makes every date a QP of that size; the L1 anchor keeps the same LP with $O(q)$ extra variables, so its cost is of the order of pure ES, even over ${\sim}250$ dates a year with daily rebalancing. L1 is also an exact penalty (finite $\gamma^\star$):
-  \[ \min_\psi\ \ES_\alpha\bigl(L(\psi)\bigr) + \gamma\,\lVert W^\top(q(\psi) - q^\star)\rVert_1 . \]
-  \item $\gamma = 0$: pure ES; $\gamma \ge \gamma^\star$: the variance hedge.
-  \item \textbf{It is the desk's problem with the capital charge inside.} If the desk minimises its distance to the variance hedge plus a cost $k$ per unit of ES,
-  \[ \min_\psi\ d(\psi) + k\,\ES_\alpha(\psi) \iff \min_\psi\ \ES_\alpha(\psi) + \tfrac1k\, d(\psi),\qquad \gamma = 1/k , \]
-  with $d = \lVert W^\top(q-q^\star)\rVert_1$ in currency, like ES. Free capital: variance hedge; very expensive capital: pure ES.
+  \item \textbf{Penalise that distance in L1, inside the ES problem:}
+  \[ \min_{\theta,\psi}\ \ES_\alpha(L) + \gamma\,\lVert W^\top(q - q^\star)\rVert_1 \qquad\text{s.t.}\quad K^\top \Delta W = 0 . \]
+  \item $\gamma = 0$: pure ES. \quad $\gamma \ge \gamma^\star$ (finite): exactly the variance hedge. \quad \textbf{Still one linear program.}
 \end{enumerate}
+\vfill{\scriptsize\color{black!55}L1 anchor from Mac\'ias \& Zubelli (2025). $W = V\Lambda^{1/2}$ from $\tfrac1N h^\top h = V\Lambda V^\top$. With L2 instead, every date is a QP with one constraint per scenario.}
 \note{\begin{itemize}
 \item (2.5 min) The core slide; go slowly.
 \item Step 1: excess variance over the variance hedge is exactly a norm, $\lVert W^\top(q-q^\star)\rVert_2^2$. W turns coefficient distance into P\&L-variance distance.
@@ -197,25 +193,42 @@ The local hedging error (discounted):
 \end{itemize}}
 \end{frame}
 
+\begin{frame}{What $\gamma$ means: a capital charge}  % 1 min
+Suppose the desk minimises its distance to the variance hedge, plus a cost $k$ per unit of ES:
+\[ \min\ d + k\,\ES_\alpha \quad\Longleftrightarrow\quad \min\ \ES_\alpha + \tfrac1k\, d ,\qquad \boxed{\gamma = 1/k} \]
+with $d = \lVert W^\top(q-q^\star)\rVert_1$, in currency like ES.\\[14pt]
+\begin{columns}[T]
+\column{0.46\textwidth}\centering
+\textbf{Free capital}\\ the variance hedge
+\column{0.46\textwidth}\centering
+\textbf{Very expensive capital}\\ pure ES
+\end{columns}
+\vfill
+\begin{block}{}\centering\bfseries
+The anchor is the desk's own problem with the capital charge inside.
+\end{block}
+\note{\begin{itemize}
+\item (1 min) The business reading: the desk's own problem with a capital cost $k$ per unit of ES is the same program with $\gamma = 1/k$.
+\item Free capital: variance hedge; very expensive capital: pure ES. $\gamma$ is a policy choice, set once.
+\item Interpretation, not calibration: our $\hat\gamma$ is chosen statistically, not from a capital cost.
+\end{itemize}}
+\end{frame}
+
 % =============================================================================
 \begin{frame}{How we measure it: the frontier}  % 2 min
 \begin{columns}[T]
 \column{0.54\textwidth}
 \resfig[width=\linewidth]{frontier-read}
-\column{0.44\textwidth}\small
-\textbf{Test.} Fit each hedge on 15{,}000 simulated paths; measure it on 20{,}000 new ones (10 seeds). Two worlds:
-\begin{itemize}\footnotesize
-  \item \textbf{GBM, monthly}: no jumps, 12 rebalancing dates;
-  \item \textbf{Merton jumps, monthly}: fat left tail.
+\column{0.44\textwidth}
+\textbf{Two axes}, relative to the two pure hedges:
+\begin{itemize}\setlength{\itemsep}{6pt}
+  \item $R_{ES}$: share of pure ES's \textbf{tail gain kept} (1 = all);
+  \item $R_V$: share of its \textbf{variance cost still paid} (0 = none).
 \end{itemize}
-Each for the option \textbf{seller} and the \textbf{buyer}.\\[4pt]
-\textbf{Axes}, relative to pure ES and the variance hedge:
-\begin{itemize}\footnotesize
-  \item $R_{ES}$: share of pure ES's tail reduction the hedge keeps (1 = all of it);
-  \item $R_V$: share of pure ES's extra variance the hedge still pays (0 = none).
-\end{itemize}
-Moving $\gamma$ from 0 to $\infty$ walks from $(1,1)$ to $(0,0)$.\\[4pt]
-\textbf{H1} (registered): at $\hat\gamma$ the hedge lands in the shaded target.
+\vspace{6pt}
+As $\gamma$ grows the hedge walks from pure ES $(1,1)$ to the variance hedge $(0,0)$. Good is \textbf{up and left}.\\[10pt]
+\textbf{H1} (registered): at $\hat\gamma$ the hedge lands in the shaded target.\\[10pt]
+{\scriptsize\color{black!55}Fit on 15{,}000 simulated paths, measured on 20{,}000 new ones, 10 seeds. GBM and Merton jumps, monthly; option seller and buyer.}
 \end{columns}
 \note{\begin{itemize}
 \item (2 min) Design: fit on 15,000 paths, test on 20,000 new ones, 10 seeds; GBM and Merton; seller and buyer.
@@ -226,14 +239,13 @@ Moving $\gamma$ from 0 to $\infty$ walks from $(1,1)$ to $(0,0)$.\\[4pt]
 \end{frame}
 
 \begin{frame}{The frontier in all four settings}  % 1.5 min
-\centering\resfig[width=0.93\linewidth]{frontier-test}\\[1pt]
+\centering\resfig[width=\linewidth]{frontier-test}\\[4pt]
 \raggedright\footnotesize
 \begin{columns}[T]
 \column{0.64\textwidth}
-\begin{itemize}
-  \item \textbf{H1 holds in \nHoneHolds{}/4:} at $\hat\gamma$ the anchor keeps \nResLo--\nResHi{} of pure ES's tail gain for \nRvLo--\nRvHi{} of its variance cost (above 1: pure ES overfits its tail). A plain blend also reaches the target (next slide).
-  \item \textbf{Not any regularisation (H1b, registered):} a slope penalty blind to the variance hedge recovers tail, not variance; anchor ahead in \nHonebHolds{}/4 (appendix).
-  \item \textbf{Size:} pure ES gains \nGbmGainLo--\nGbmGainHi\% of local ES under GBM (controls), \nVfourSellerEsES\% for the Merton seller; Merton buyer: $-$\nVfourBuyerEsES\% ES for +\nVfourBuyerEsVar\% variance (anchor: $-$\nVfourBuyerAnES\% for +\nVfourBuyerAnVar\%).
+\begin{itemize}\setlength{\itemsep}{8pt}\small
+  \item \textbf{H1 holds in \nHoneHolds{}/4:} the anchor keeps \nResLo--\nResHi{} of pure ES's tail gain for \nRvLo--\nRvHi{} of its variance cost.
+  \item \textbf{Not just any regularisation:} the anchor is ahead of a generic penalty in \nHonebHolds{}/4 (H1b, registered; appendix).
 \end{itemize}
 \column{0.34\textwidth}
 \begin{block}{How $\hat\gamma$ is chosen}\footnotesize
@@ -271,8 +283,7 @@ On separate validation paths: the $\gamma$ with the largest $R_{ES}-R_V$. Fixed 
 \end{itemize}
 \end{columns}
 \vfill
-\textbf{In our examples the two give close results} (exploratory, validation paths): the anchor is ahead where pure ES is mostly noise; the blend is level or ahead with jumps, and for the buyer at maturity.\\[4pt]
-Our reading, a conjecture: the anchor filters what pure ES does; it does not buy more tail.
+\centering Our reading, a conjecture: \textbf{the anchor filters what pure ES does; it does not buy more tail.}
 \note{\begin{itemize}
 \item (1 min) Open with: ``you have just seen that the results are close --- so why the anchor?''
 \item Capital charge: the desk's own problem with a cost $k$ per unit of ES is this program with $\gamma = 1/k$ (anchor slide, step 4). A blend weight has no such reading. Interpretation, not calibration.

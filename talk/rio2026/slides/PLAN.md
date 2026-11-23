@@ -39,3 +39,10 @@ exploratory checks). Moved to the appendix: desk and risk value the option diffe
 (regularisation, H1b); one hedge per position; after the frontier (exploratory checks).
 Spoken script: `../script.in.md` -> `../out/rio2026-script.md` (`python3 ../render_script.py`).
 
+## Simplification pass (Lead, 23 Nov 2026)
+
+Main deck, 13 frames: the anchor split in two (construction; what gamma means: a capital charge).
+Text frames reduced to short points; design details, sizes and caveats moved to grey footnotes or
+speaker notes. Anchor-vs-blend results stated once (blend frame); reasons on the next frame;
+Conclusions carries the verdict. Limits are said aloud (notes), not shown.
+
