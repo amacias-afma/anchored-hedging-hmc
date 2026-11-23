@@ -158,15 +158,16 @@ The local hedging error (discounted):
 
 \begin{frame}{Variance and ES on the same data}  % 1.5 min
 \begin{itemize}
-  \item \textbf{Variance} (the classical HMC; discrete-time variance-optimal hedging, Schweizer 1995): least squares,
-  \[ \psi^{\mathrm{var}} = \arg\min_\psi \tfrac1N\lVert M_K(y - X\psi)\rVert_2^2 ,\qquad \text{optimum } q^\star = (\theta(\psi^{\mathrm{var}}),\psi^{\mathrm{var}}). \]
+  \item \textbf{Variance} (the classical HMC; discrete-time variance-optimal hedging, Schweizer 1995): minimise the variance of the local error, a quadratic problem,
+  \[ \min_{\theta,\psi}\ \frac1N\sum_{k=1}^{N}\bigl(\Delta W_t^{(k)}\bigr)^2 \;=\; \min_{\theta,\psi}\ \tfrac1N\lVert y - K\theta - X\psi\rVert_2^2 ,\qquad \text{optimum } q^\star = (\theta^{\mathrm{var}},\psi^{\mathrm{var}}). \]
+  {\footnotesize Per path $k$: $y_k = e^{-r\Delta t}C_{t+1}^{(k)}$ and $X_{kb} = \Delta\tilde S_t^{(k)} B_b(S_t^{(k)})$, so $\Delta W = y - K\theta - X\psi$. Least squares; its condition in $\theta$ is the price condition (zero mean, so mean square $=$ variance).}
   \item \textbf{ES} (Rockafellar \& Uryasev 2000, scenario by scenario): a linear program,
   \[ \min_{\psi,v,u}\ v + \frac{1}{(1-\alpha)N}\sum_k u_k \quad\text{s.t.}\quad u_k \ge L_k(\psi) - v,\ u_k\ge 0 . \]
   \item Same paths, same basis, same price condition: only the criterion changes. The ES hedge depends on the side (seller or buyer); the variance hedge does not.
 \end{itemize}
 \vfill\footnotesize Both are validated before use (appendix): the variance hedge matches the exact discrete-time hedge (price within \nPriceErrMax\%), and the ES hedge lowers out-of-sample ES in at least \nEsSeedsMin/10 seeds in every cell.
 \note{\begin{itemize}
-\item (1.5 min) Variance: least squares, the classical HMC; its optimum $q^\star$ is the anchor point later.
+\item (1.5 min) Variance: start from the variance of the local error, a quadratic problem in the coefficients; written with the path matrices it is an L2 norm, plain least squares, the classical HMC. Its optimum $q^\star$ is the anchor point later. Solving for $\theta$ first gives the price condition of the previous slide.
 \item ES: Rockafellar--Uryasev, one constraint per scenario, a linear program.
 \item Same paths, same basis, same price condition; only the criterion changes. ES depends on the side, variance does not.
 \item Both validated before use (appendix): variance matches the exact discrete-time hedge, price within \nPriceErrMax\%; ES lowers out-of-sample ES in at least \nEsSeedsMin/10 seeds in every cell. So the comparison is fair.

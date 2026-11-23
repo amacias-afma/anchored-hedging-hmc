@@ -54,7 +54,7 @@ One technical message only. The price condition is the same for every criterion.
 
 ## 6 · Variance and ES on the same data (1 min)
 
-Two criteria on the same data. Variance is least squares: the classical Hedged Monte Carlo. Its optimum, q star, will be our anchor point.
+Two criteria on the same data. First, variance. We minimise the variance of the local error. That is a quadratic problem in the coefficients, and written with matrices it is an L2 norm: plain least squares, the classical Hedged Monte Carlo. Its optimum, q star, will be our anchor point.
 
 Expected shortfall, with the formulation of Rockafellar and Uryasev, is a linear program, with one constraint per scenario.
 
