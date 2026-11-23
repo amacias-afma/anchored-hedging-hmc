@@ -159,10 +159,11 @@ The local hedging error (discounted):
 \begin{frame}{Variance and ES on the same data}  % 1.5 min
 \begin{itemize}
   \item \textbf{Variance} (the classical HMC; discrete-time variance-optimal hedging, Schweizer 1995): minimise the variance of the local error, a quadratic problem,
-  \[ \min_{\theta,\psi}\ \frac1N\sum_{k=1}^{N}\bigl(\Delta W_t^{(k)}\bigr)^2 \;=\; \min_{\theta,\psi}\ \tfrac1N\lVert y - K\theta - X\psi\rVert_2^2 ,\qquad \text{optimum } q^\star = (\theta^{\mathrm{var}},\psi^{\mathrm{var}}). \]
-  {\footnotesize Per path $k$: $y_k = e^{-r\Delta t}C_{t+1}^{(k)}$ and $X_{kb} = \Delta\tilde S_t^{(k)} B_b(S_t^{(k)})$, so $\Delta W = y - K\theta - X\psi$. Least squares; its condition in $\theta$ is the price condition (zero mean, so mean square $=$ variance).}
+  \[ \min_{\theta,\psi}\ \frac1N\sum_{k=1}^{N}\bigl(\Delta W_t^{(k)}\bigr)^2 \;=\; \tfrac1N\lVert y - K\theta - X\psi\rVert_2^2 \qquad\text{s.t.}\quad K^\top \Delta W = 0 . \]
+  {\footnotesize Per path $k$: $y_k = e^{-r\Delta t}C_{t+1}^{(k)}$ and $X_{kb} = \Delta\tilde S_t^{(k)} B_b(S_t^{(k)})$, so $\Delta W = y - K\theta - X\psi$. Least squares, optimum $q^\star = (\theta^{\mathrm{var}},\psi^{\mathrm{var}})$; here the constraint holds by itself (it is the optimality condition in $\theta$).}
   \item \textbf{ES} (Rockafellar \& Uryasev 2000, scenario by scenario): a linear program,
-  \[ \min_{\psi,v,u}\ v + \frac{1}{(1-\alpha)N}\sum_k u_k \quad\text{s.t.}\quad u_k \ge L_k(\psi) - v,\ u_k\ge 0 . \]
+  \[ \min_{\theta,\psi,v,u}\ v + \frac{1}{(1-\alpha)N}\sum_k u_k \quad\text{s.t.}\quad u_k \ge L_k - v,\ \ u_k\ge 0,\ \ K^\top \Delta W = 0 , \]
+  {\footnotesize with $L_k = \pm\Delta W_t^{(k)}$ the loss of the seller ($+$) or the buyer ($-$). Here the constraint binds: it fixes the price.}
   \item Same paths, same basis, same price condition: only the criterion changes. The ES hedge depends on the side (seller or buyer); the variance hedge does not.
 \end{itemize}
 \vfill\footnotesize Both are validated before use (appendix): the variance hedge matches the exact discrete-time hedge (price within \nPriceErrMax\%), and the ES hedge lowers out-of-sample ES in at least \nEsSeedsMin/10 seeds in every cell.
