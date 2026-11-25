@@ -54,3 +54,9 @@ anchor minus blend at maturity; the toy (a blend inherits what pure ES does); af
 (not input by main.tex): desk/risk prices, price identity, one hedge per position, H1 and steelman
 cell by cell, capital saved at maturity, Greeks, design record, before the paper.
 
+## Order change (Lead, 25 Nov 2026)
+
+The example ("one call, two hedges") now comes after the method and the two formulations, and
+before the anchor: title, why revisit, two criteria, HMC, variance and ES, example, the anchor,
+what gamma means, how we measure, four settings, blend, anchor or blend, conclusions.
+

@@ -136,26 +136,6 @@ $\bullet$ Budget 15 min + 5 min questions (cut of 20 Nov). Spoken script: talk/r
 \end{itemize}}
 \end{frame}
 
-\begin{frame}{An example: one call, two hedges}  % 1.5 min. Simplified 23 Nov (Lead): slim table, control and parameters off the slide.
-A European call, at the money, one year, hedged monthly. The stock has \textbf{jumps}: about one a year, $-8\%$ on average.\\[10pt]
-Hedged to minimise the \textbf{variance} (desk) or the \textbf{ES} (risk). Cells: variance $\to$ ES hedge.\\[6pt]
-\centering\restab{practice-mer-slim}\\[3pt]
-{\scriptsize\color{black!55}Merton (1976) jumps, $\sigma=15\%$, jump sd $12\%$, $r=5\%$, drift $10\%$, premium $\approx$ \nPremiumMer. Test paths, 10 seeds, medians (results/h1\_frontier.csv). Without jumps the two hedges give the same tail risk (appendix).}\\[12pt]
-\raggedright
-\textbf{Risk wins the tail; the desk pays in variance.}
-\vfill
-\begin{block}{}\centering\normalsize\bfseries
-How much of that extra variance buys tail protection out of sample, and how much is noise?
-\end{block}
-\note{\begin{itemize}
-\item (2 min) Read the option once: European call, ATM, one year, monthly rebalancing, Merton jumps (one a year, mean $-8\%$).
-\item Point at the table: the two hedges differ from day one, and in opposite directions for seller and buyer.
-\item Risk wins the tail: ES \nPracMerSelEsChg\% seller, \nPracMerBuyEsChg\% buyer; the desk pays std \nPracMerSelStdChg\% and \nPracMerBuyStdChg\%.
-\item Control: without jumps (GBM) the tail risk is the same within \nGbmTermEsMax\%: the conflict only matters when the error is skewed.
-\item Read the question in the box aloud: it is the question of the whole talk.
-\end{itemize}}
-\end{frame}
-
 % =============================================================================
 \begin{frame}{Hedged Monte Carlo in one slide}  % 2 min
 \begin{columns}[T]
@@ -202,6 +182,26 @@ The local hedging error (discounted):
 \item ES: Rockafellar--Uryasev, one constraint per scenario, a linear program.
 \item Same paths, same basis, same price condition; only the criterion changes. ES depends on the side, variance does not.
 \item Both validated before use (appendix): variance matches the exact discrete-time hedge, price within \nPriceErrMax\%; ES lowers out-of-sample ES in at least \nEsSeedsMin/10 seeds in every cell. So the comparison is fair.
+\end{itemize}}
+\end{frame}
+
+\begin{frame}{An example: one call, two hedges}  % 1.5 min. Slim table (23 Nov). Moved after the two formulations on 25 Nov (Lead): method first, then the example.
+A European call, at the money, one year, hedged monthly. The stock has \textbf{jumps}: about one a year, $-8\%$ on average.\\[10pt]
+Hedged to minimise the \textbf{variance} (desk) or the \textbf{ES} (risk). Cells: variance $\to$ ES hedge.\\[6pt]
+\centering\restab{practice-mer-slim}\\[3pt]
+{\scriptsize\color{black!55}Merton (1976) jumps, $\sigma=15\%$, jump sd $12\%$, $r=5\%$, drift $10\%$, premium $\approx$ \nPremiumMer. Test paths, 10 seeds, medians (results/h1\_frontier.csv). Without jumps the two hedges give the same tail risk (appendix).}\\[12pt]
+\raggedright
+\textbf{Risk wins the tail; the desk pays in variance.}
+\vfill
+\begin{block}{}\centering\normalsize\bfseries
+How much of that extra variance buys tail protection out of sample, and how much is noise?
+\end{block}
+\note{\begin{itemize}
+\item (1.5 min) Now after the two formulations (25 Nov): ``here are the two hedges of the previous slide on one option''. Read the option once: European call, ATM, one year, monthly rebalancing, Merton jumps (one a year, mean $-8\%$).
+\item Point at the table: the two hedges differ from day one, and in opposite directions for seller and buyer.
+\item Risk wins the tail: ES \nPracMerSelEsChg\% seller, \nPracMerBuyEsChg\% buyer; the desk pays std \nPracMerSelStdChg\% and \nPracMerBuyStdChg\%.
+\item Control: without jumps (GBM) the tail risk is the same within \nGbmTermEsMax\%: the conflict only matters when the error is skewed.
+\item Read the question in the box aloud: it is the question of the whole talk The anchor (next slide) is the answer.
 \end{itemize}}
 \end{frame}
 
