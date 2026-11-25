@@ -252,15 +252,20 @@ The anchor is the desk's own problem with the capital charge inside.
 \resfig[width=\linewidth]{frontier-read}
 \column{0.44\textwidth}
 \textbf{Two axes}, relative to the two pure hedges:
-\begin{itemize}\setlength{\itemsep}{6pt}
+\begin{itemize}\setlength{\itemsep}{3pt}
   \item $R_{ES}$: share of pure ES's \textbf{tail gain kept} (1 = all);
   \item $R_V$: share of its \textbf{variance cost still paid} (0 = none).
 \end{itemize}
-\vspace{6pt}
-As $\gamma$ grows the hedge walks from pure ES $(1,1)$ to the variance hedge $(0,0)$. Good is \textbf{up and left}.\\[10pt]
-\textbf{H1} (registered): at $\hat\gamma$ the hedge lands in the shaded target.\\[10pt]
-{\scriptsize\color{black!55}Fit on 15{,}000 simulated paths, measured on 20{,}000 new ones, 10 seeds. GBM and Merton jumps, monthly; option seller and buyer.}
+\vspace{2pt}
+As $\gamma$ grows the hedge walks from pure ES $(1,1)$ to the variance hedge $(0,0)$. Good is \textbf{up and left}.\\[5pt]
+\textbf{H1} (registered): at $\hat\gamma$ the hedge lands in the shaded target.
 \end{columns}
+\vspace{8pt}
+{\small
+\[ R_{ES}(\gamma) = \frac{\ES^{\mathrm{var}} - \ES(\gamma)}{\ES^{\mathrm{var}} - \ES^{\mathrm{pure\,ES}}} ,\qquad\qquad
+   R_V(\gamma) = \frac{V(\gamma) - V^{\mathrm{var}}}{V^{\mathrm{pure\,ES}} - V^{\mathrm{var}}} \]}
+\vspace{-4pt}
+{\scriptsize\color{black!55}$\ES$ and variance $V$ of the local hedging error; ``var'' = variance hedge, ``pure ES'' = ES hedge ($\gamma = 0$). Fit on 15{,}000 simulated paths, measured on 20{,}000 new ones, 10 seeds.}
 \note{\begin{itemize}
 \item (2 min) Design: fit on 15,000 paths, test on 20,000 new ones, 10 seeds; GBM and Merton; seller and buyer.
 \item Axes, both relative: $R_{ES}$ = share of pure ES's tail gain kept (1 = all); $R_V$ = share of pure ES's extra variance still paid (0 = none).
