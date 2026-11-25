@@ -98,6 +98,8 @@ Step one. The excess variance of any hedge, over the variance hedge, is exactly 
 
 Step two. We penalise that distance inside the expected shortfall problem, but in L1, not in L2. This is the idea of our static liquidation chapter. Why L1? Because the problem stays a linear program. With L2, every date would be a quadratic program with fifteen thousand constraints.
 
+> Comment (25 Nov, for questions on L1 against L2; not on the slide): we ran the exact L2 version (exploratory, validation). It does slightly better on our score in three of four settings, as expected, because L2 is the exact variance trade-off. It has no threshold: it never reaches the variance hedge at a finite gamma, and it moves every direction a little. Its penalty is in variance units, so gamma has no price reading. Cost: about 13 seconds per fit with an interior-point solver, so do not oversell the cost argument. We keep L1 for the single LP, the exact penalty and the capital-charge reading.
+
 Step three. Gamma equal to zero is pure expected shortfall. Above a finite gamma, you get exactly the variance hedge. In between, a single hedge. And it is still one linear program.
 
 ## 8 · What gamma means: a capital charge (1 min)
@@ -141,6 +143,8 @@ How is gamma chosen? On separate validation paths: we take the gamma with the be
 Now an objection that we raise ourselves. Take a plain blend of the two hedges. Two lines of algebra show that any such blend also lands in the H1 target. So H1 alone does not separate the anchor from simple averaging.
 
 This comparison is exploratory, on validation paths only. On the local score, the anchor is ahead in 3 of 4 settings, and behind for the Merton seller. At maturity, the blend is ahead for the buyer.
+
+> Comment (25 Nov, to say if it fits; not on the slide): a reading of the four panels. Without jumps, what pure ES adds is mostly noise; the blend copies part of it and the anchor filters it, which is why the anchor goes above one. With jumps the tail gain is real, so there is less to filter and the two look alike. Careful: ES at 97.5 percent uses the same number of scenarios in every world (about 375 of 15,000); what changes is how much signal the tail carries. It is a reading made after the results, and it does not hold for the Merton seller, where the blend wins.
 
 So we do not claim that the anchor always wins.
 
