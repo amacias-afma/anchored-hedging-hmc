@@ -20,6 +20,7 @@
 \setbeamertemplate{navigation symbols}{}
 % colours: white title band with AFMA navy, so the logos sit on white
 \definecolor{afmanavy}{RGB}{27,42,90}
+\definecolor{afmarust}{RGB}{176,92,40}
 \setbeamercolor{structure}{fg=afmanavy}
 \setbeamercolor{frametitle}{bg=white, fg=afmanavy}
 \setbeamercolor{title}{bg=white, fg=afmanavy}
@@ -75,11 +76,24 @@ $\bullet$ Budget 15 min + 5 min questions (cut of 20 Nov). Spoken script: talk/r
 
 % =============================================================================
 \begin{frame}{Why revisit this}  % 1.5 min. Lead to revise the wording: personal motivation.
-\begin{itemize}\setlength{\itemsep}{14pt}
-  \item Started in 2015, then stayed in a drawer. The question stayed too: \textbf{desk and risk read the same book with different criteria}.
-  \item Hedging is moving to deep networks. A hedge must still be \textbf{explained}: to risk, and to the regulator.
-  \item So first an \textbf{explanatory floor}: objective and trade-offs on one slide, checked out of sample.
-\end{itemize}
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small]
+  % timeline
+  \draw[line width=1.2pt, afmanavy!45, -latex] (0,0) -- (13.4,0);
+  \foreach \x/\yr/\txt in {1.6/2015/{The idea \ldots\\ then a drawer}, 6.7/Today/{Hedging moves to\\ deep networks}, 11.8/This talk/{First, an\\ \textbf{explanatory floor}}} {
+    \fill[afmanavy] (\x,0) circle (4pt);
+    \node[above=6pt, afmanavy, font=\normalsize\bfseries] at (\x,0) {\yr};
+    \node[below=7pt, align=center] at (\x,0) {\txt};
+  }
+  % the question that stayed
+  \node[draw=afmarust, line width=0.8pt, rounded corners=3pt, fill=afmarust!8, text width=11.6cm, align=center, inner sep=6pt] (q) at (6.7,-2.45)
+    {The question stayed: \textbf{desk and risk read the same book with different criteria.}};
+  % the floor
+  \node[draw=afmanavy!55, dashed, line width=0.8pt, rounded corners=2pt, minimum width=8.2cm, minimum height=0.95cm, align=center] (top) at (6.7,-4.34)
+    {Learned hedges: must still be \textbf{explained} to risk and to the regulator};
+  \node[fill=afmanavy, text=white, rounded corners=2pt, minimum width=11.6cm, minimum height=1.0cm, align=center] (floor) at (6.7,-5.35)
+    {\textbf{Explanatory floor:} objective and trade-offs on one slide, checked out of sample};
+\end{tikzpicture}
 \note{\begin{itemize}
 \item (1.5 min) Personal: this started in 2015 and stayed in a drawer; the desk--risk conflict it addresses is still there.
 \item The field moves to learned hedges and deep networks. Not against them: the point is that a desk must still explain its hedge to risk, and a bank to its regulator.
@@ -89,14 +103,31 @@ $\bullet$ Budget 15 min + 5 min questions (cut of 20 Nov). Spoken script: talk/r
 \end{frame}
 
 \begin{frame}{Two criteria, one book}  % 1.5 min
-\begin{itemize}\setlength{\itemsep}{12pt}
-  \item \textbf{The desk} minimises the \textbf{variance} of its P\&L.
-  \item \textbf{Risk and capital} read its \textbf{tail}: expected shortfall (ES) at 97.5\%.
+\centering
+\begin{tikzpicture}[x=1.25cm,y=3.1cm,font=\small,
+    declare function={pnl(\x)=exp(-(\x-0.6)*(\x-0.6)/0.9) + 0.20*exp(-(\x+2.3)*(\x+2.3)/0.55);}]
+  % tail (risk)
+  \fill[afmarust!45] plot[domain=-4.2:-1.55, samples=60] (\x,{pnl(\x)}) -- (-1.55,0) -- (-4.2,0) -- cycle;
+  % density
+  \draw[line width=1.3pt, afmanavy] plot[domain=-4.2:3.6, samples=140] (\x,{pnl(\x)});
+  \draw[black!50] (-4.4,0) -- (3.8,0);
+  \node[black!60, font=\scriptsize, anchor=north west] at (-4.4,-0.03) {losses};
+  \node[black!60, font=\scriptsize, anchor=north east] at (3.8,-0.03) {gains};
+  \node[black!60, font=\scriptsize, anchor=north] at (0.2,-0.03) {P\&L of the hedged book};
+  % desk: width
+  \draw[latex-latex, line width=1pt, afmanavy] (-0.75,0.42) -- (1.95,0.42);
+  \node[afmanavy, align=center, anchor=south] at (0.6,1.04) {\textbf{The desk} reads the \textbf{width}:\\ variance};
+  % risk: tail
+  \draw[-latex, line width=0.9pt, afmarust] (-3.1,0.62) -- (-2.5,0.17);
+  \node[afmarust, align=center, anchor=south] at (-3.15,0.62) {\textbf{Risk and capital} read the \textbf{tail}:\\ expected shortfall (ES) at 97.5\%};
+\end{tikzpicture}\\[10pt]
+\raggedright
+\begin{itemize}\setlength{\itemsep}{6pt}
   \item Symmetric hedging error: nearly the same hedge. Skewed error (jumps): \textbf{they part ways}.
   \item Each leaves an exposure in the other that it never reports.
 \end{itemize}
 \vfill
-{\scriptsize\color{black!55}Basel Framework, MAR33.3: ES at a 97.5th percentile, one-tailed. Here it is applied to the one-period hedging error, not to a 10-day portfolio P\&L.}
+{\scriptsize\color{black!55}Schematic. Basel Framework, MAR33.3: ES at a 97.5th percentile, one-tailed. Here it is applied to the one-period hedging error, not to a 10-day portfolio P\&L.}
 \note{\begin{itemize}
 \item (1.5 min) Desk: variance of P\&L, stable book, symmetric view of gains and losses.
 \item Risk and capital: ES at 97.5\%, the Basel level (MAR33.3). Note honestly: ours is one-period hedging error, not a 10-day portfolio ES.
