@@ -142,10 +142,6 @@ Now an objection that we raise ourselves. Take a plain blend of the two hedges. 
 
 This comparison is exploratory, on validation paths only. On the local score, the anchor is ahead in {{nBlendBeats}} of {{nBlendCells}} settings, and behind for the Merton seller. At maturity, the blend is ahead for the buyer.
 
-> Point at the two left panels, then at the two right ones.
-
-How do we read this? Without jumps, on the left, pure expected shortfall gains very little, so most of what it does is noise. The blend copies part of that noise. The anchor filters it, and it even beats pure expected shortfall itself: that is why it goes above one. With jumps, on the right, the tail gain is real, and the two methods track each other. This is a reading, not a result.
-
 So we do not claim that the anchor always wins.
 
 ## 12 · Anchor or blend: why one and not the other (1 min)

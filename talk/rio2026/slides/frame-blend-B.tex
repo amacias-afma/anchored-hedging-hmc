@@ -1,16 +1,15 @@
 % Steelman 2, NIG option B (NIG as one text line). Default.
 \begin{frame}{Steelman: a plain blend of the two hedges}  % 1.5 min. EXPLORATORY, validation only (research/f1-*-exploratory.md).
 \small Any blend $q^\star + w\,(q^{ES} - q^\star)$ also lands in the H1 target (two lines of algebra). \textbf{H1 alone does not separate the anchor from averaging.}
-\\[3pt]\centering\resfig[width=0.86\linewidth]{frontier-blend}\\[2pt]
+\\[3pt]\centering\resfig[width=0.94\linewidth]{frontier-blend}\\[2pt]
 \raggedright\small
 \begin{itemize}\setlength{\itemsep}{3pt}
-  \item \textbf{Local score:} anchor ahead in \nBlendBeats{}/\nBlendCells{} settings, behind for the Merton seller. At maturity the blend is ahead for the buyer.
-  \item \textbf{Reading (a conjecture):} without jumps pure ES is mostly noise: the anchor filters it and beats pure ES itself ($R_{ES} > 1$). With jumps the tail gain is real and the two track each other.
+  \item \textbf{Local score:} anchor ahead in \nBlendBeats{}/\nBlendCells{} settings, behind for the Merton seller.
+  \item \textbf{At maturity:} the blend is ahead for the buyer.
   \item \textbf{We do not claim the anchor always wins.}
 \end{itemize}
 {\scriptsize\color{black!55}Exploratory: validation paths only, rule fixed before the run. A third world (NIG) and the capital table: appendix.}
 \note{\begin{itemize}
-\item Reading, say it as a reading: ES at 97.5\% always rests on the same number of scenarios (about 375 of 15{,}000), in every world. What changes is how much signal the tail carries. Under GBM the ES-optimal and the variance-optimal hedge nearly coincide, so what pure ES adds is mostly estimation noise; with jumps the difference is real. Post hoc, not a registered result.
 \item (1.5 min) Raise the objection ourselves: two lines of algebra put any blend with $w \in [0.5, 0.71]$ in the H1 box. Variance cost is second order at the variance hedge (envelope), ES gain first order.
 \item Exploratory: blend and anchor run on fresh validation paths (selection on one set, scoring on another), never on test. Rule fixed before running: better in $\ge 9/10$ seeds.
 \item Result, local score: anchor ahead under GBM (where pure ES overfits, $R_{ES} > 1$), barely for the Merton buyer (+\nBlendMerBuyDiff{} in score), behind for the Merton seller (\nBlendMerSelWins/10). Say the loss plainly. At maturity (terminal capital) the blend is ahead for the buyer in all three worlds; with jumps the blend matches or beats the anchor.
