@@ -1,7 +1,8 @@
 """Timing only, same solver: the L1 anchor LP solved with HiGHS (default), HiGHS interior point and
 Clarabel, against the exact L2 anchor QP with Clarabel. Follow-up to scratch_timing_l1_l2.py.
 
-    python notebooks/scratch_timing_same_solver.py
+    python notebooks/scratch_timing_same_solver.py                 # 5000 / 15000 / 30000
+    python notebooks/scratch_timing_same_solver.py 100k <out_dir>  # 100000, seed 0
 
 Training paths only; nothing is scored. Same grid as the first timing run (Merton, N in 5000 / 15000 /
 30000, seeds 0-1, both sides; gamma L1 0.2, L2 1.0). The LP solver is swapped by replacing
@@ -51,19 +52,35 @@ def _lp_clarabel(c, a_ub, b_ub, bounds):
 SOLVERS = {"highs": _lp_default, "highs-ipm": _lp_highs_ipm, "clarabel": _lp_clarabel}
 FITS = [("anchor", 0.2, "highs"), ("anchor", 0.2, "highs-ipm"), ("anchor", 0.2, "clarabel"),
         ("anchor_l2", 1.0, "clarabel"), ("es", 0.0, "highs"), ("es", 0.0, "clarabel")]
-rows = []
-out = pathlib.Path(__file__).parent / "timing_same_solver.csv"
-for N in (5000, 15000, 30000):
-    for sd in (0, 1):
-        tr = simulate_merton(S0, MU, 0.15, 1.0, -0.08, 0.12, T, n, N, sd)
-        for side in ("seller", "buyer"):
-            for case, g, solver in FITS:
-                pathwise._lp = SOLVERS[solver]
-                t0 = time.perf_counter()
-                m = PathwiseHMC(R, dt, call, basis, K, case=case, side=side, alpha=ALPHA, gamma=g).fit(tr)
-                sec = time.perf_counter() - t0
-                rows.append(dict(generator="V4", N=N, seed=sd, side=side, case=case, gamma=g, solver=solver,
-                                 seconds=sec, price=float(np.ravel(m.theta[0])[0]), hedge0=float(np.ravel(m.psi[0])[0])))
-                print(rows[-1], flush=True)
-                pd.DataFrame(rows).to_csv(out, index=False)
-pathwise._lp = _lp_default
+
+def main(sizes=(5000, 15000, 30000), seeds=(0, 1), fits=FITS, out_name="timing_same_solver.csv", out_dir=None):
+    import resource
+    rows = []
+    out = pathlib.Path(out_dir or pathlib.Path(__file__).parent) / out_name
+    for N in sizes:
+        for sd in seeds:
+            tr = simulate_merton(S0, MU, 0.15, 1.0, -0.08, 0.12, T, n, N, sd)
+            for side in ("seller", "buyer"):
+                for case, g, solver in fits:
+                    pathwise._lp = SOLVERS[solver]
+                    t0 = time.perf_counter()
+                    m = PathwiseHMC(R, dt, call, basis, K, case=case, side=side, alpha=ALPHA, gamma=g).fit(tr)
+                    sec = time.perf_counter() - t0
+                    rows.append(dict(generator="V4", N=N, seed=sd, side=side, case=case, gamma=g, solver=solver,
+                                     seconds=sec, price=float(np.ravel(m.theta[0])[0]),
+                                     hedge0=float(np.ravel(m.psi[0])[0]),
+                                     peak_rss_gb=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1e6))
+                    print(rows[-1], flush=True)
+                    pd.DataFrame(rows).to_csv(out, index=False)
+    pathwise._lp = _lp_default
+
+
+if __name__ == "__main__":
+    import sys
+    if len(sys.argv) > 1 and sys.argv[1] == "100k":
+        # 27 Nov (Lead): one large size, Clarabel for L1 and L2 first, then HiGHS default for L1.
+        # Written to the directory given as argv[2] while running; copy to notebooks/ when complete.
+        main(sizes=(100000,), seeds=(0,), out_name="timing_100k.csv", out_dir=sys.argv[2],
+             fits=[("anchor", 0.2, "clarabel"), ("anchor_l2", 1.0, "clarabel"), ("anchor", 0.2, "highs")])
+    else:
+        main()
