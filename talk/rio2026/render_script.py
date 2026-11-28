@@ -24,5 +24,5 @@ main = text.split("## Backup")[0].split("## 1 · Title")[1]  # spoken part only 
 body = re.sub(r"(?m)^(#|>|---).*$", "", main)
 words = len(body.split())
 out = HERE / "out/rio2026-script.md"
-out.write_text(text.replace("@@WORDS@@", str(words)).replace("@@MIN@@", f"{words / 130:.0f}"))
+out.write_text(text.replace("@@WORDS@@", str(words)).replace("@@MIN@@", f"{words / 92:.0f}"))
 print(out, words, "spoken words")

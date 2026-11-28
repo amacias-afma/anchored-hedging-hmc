@@ -45,12 +45,14 @@ time; the W anchor is the only regulariser evaluated on test.
 > regularised ES failed. Under jumps it does not trade anything: its score is near zero or negative.
 
 **"Why L1 and not L2?"**
-> Structural, as in our static-liquidation chapter: a quadratic term turns every date into a QP of the size
-> of the ES LP; L1 keeps the same LP with a handful of extra variables, so the cost stays of the order of
-> pure ES — which matters with daily rebalancing, about 250 dates a year. L1 is also an exact penalty: beyond
-> a finite γ you get the variance hedge itself. If pushed: we did run the exact L2 version (exploratory,
-> validation); it does slightly better on our metric in three of four settings. We do not claim L1 is
-> frontier-optimal; we choose it for the LP. (`research/f1-rivals-exploratory.md`)
+> Structural, as in our static-liquidation chapter. L1 is an exact penalty: beyond a finite γ you get the
+> variance hedge itself, so the anchor has a hurdle rate; L2 moves every direction a little at any γ. And the
+> L1 distance is in currency, like ES, so γ = 1/k reads as a capital charge; the L2 penalty is in variance
+> units. The problem also stays a linear program. Not a cost argument: we timed both with the same solver
+> (5,000 to 100,000 scenarios) and they take about the same time (`notebooks/timing_same_solver.csv`,
+> `notebooks/timing_100k.csv`). If pushed: we did run the exact L2 version (exploratory, validation); it does
+> slightly better on our metric in three of four settings. We do not claim L1 is frontier-optimal.
+> (`research/f1-rivals-exploratory.md`)
 
 ## Q: "What does the anchor buy over simply averaging the two hedges?" (Steelman 2 slide)
 

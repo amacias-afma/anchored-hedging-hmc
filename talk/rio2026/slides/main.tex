@@ -213,7 +213,7 @@ How much of that extra variance buys tail protection out of sample, and how much
   \[ \min_{\theta,\psi}\ \ES_\alpha(L) + \gamma\,\lVert W^\top(q - q^\star)\rVert_1 \qquad\text{s.t.}\quad K^\top \Delta W = 0 . \]
   \item $\gamma = 0$: pure ES. \quad $\gamma \ge \gamma^\star$ (finite): exactly the variance hedge. \quad \textbf{Still one linear program.}
 \end{enumerate}
-\vfill{\scriptsize\color{black!55}L1 anchor from Mac\'ias \& Zubelli (2025). $W = V\Lambda^{1/2}$ from $\tfrac1N h^\top h = V\Lambda V^\top$. With L2 instead, every date is a QP with one constraint per scenario.}
+\vfill{\scriptsize\color{black!55}L1 anchor from Mac\'ias \& Zubelli (2025). $W = V\Lambda^{1/2}$ from $\tfrac1N h^\top h = V\Lambda V^\top$.}
 \note{\begin{itemize}
 \item (2.5 min) The core slide; go slowly.
 \item Step 1: excess variance over the variance hedge is exactly a norm, $\lVert W^\top(q-q^\star)\rVert_2^2$. W turns coefficient distance into P\&L-variance distance.
@@ -314,7 +314,7 @@ On separate validation paths: the $\gamma$ with the largest $R_{ES}-R_V$. Fixed 
 \textbf{Anchor} $\min\; ES + \gamma\,\|W^\top (q - q^\star)\|_1$
 \begin{itemize}\setlength{\itemsep}{4pt}
   \item \textbf{A hurdle rate:} a direction moves only if its marginal tail gain exceeds $\gamma$, the cheapest tail first.
-  \item \textbf{A capital charge:} $\gamma = 1/k$, with $k$ the cost the desk pays per unit of ES.
+  \item \textbf{A capital charge:} $\gamma = 1/k$ prices a unit of ES.
   \item \textbf{Constraints inside:} one optimisation, admissible by construction (hypothesis, not tested: appendix).
 \end{itemize}
 \end{columns}
@@ -334,16 +334,15 @@ On separate validation paths: the $\gamma$ with the largest $R_{ES}-R_V$. Fixed 
 \end{frame}
 
 \begin{frame}{Conclusions}  % 1.5 min
-\begin{itemize}\setlength{\itemsep}{7pt}
-  \item Variance on the desk and ES in risk pick \textbf{different hedges}; the gap is measurable out of sample.
-  \item Pure ES pays variance that buys no tail: moving toward the variance hedge keeps most of the tail gain for \textbf{about a third of the variance cost} (\nHoneHolds{}/4 cells, registered).
-  \item The anchor does this in \textbf{one linear program}, and beats a generic regularisation (\nHonebHolds{}/4, registered).
-  \item \textbf{Anchor or blend:} the numbers do not decide (exploratory: each is ahead in some settings). We prefer the anchor for its \textbf{financial meaning} ($\gamma$ is a capital charge), its \textbf{hurdle rate} (it leaves the desk's hedge only when the tail gain pays) and its \textbf{flexibility} (constraints inside; not yet tested).
-  \item \textbf{Next:} fit the capital cost implied by the market with the anchor; and keep the criterion but change the hedge class --- a learned hedge anchored to a delta the regulator understands.
+\begin{itemize}\setlength{\itemsep}{12pt}
+  \item Variance on the desk and ES in risk pick \textbf{different hedges}. Moving toward the variance hedge keeps most of the tail gain for \textbf{about a third of the variance cost} (\nHoneHolds{}/4 cells, registered).
+  \item The anchor does it in \textbf{one linear program}, with $\gamma$ read as a \textbf{capital charge}. It beats a generic regularisation (\nHonebHolds{}/4, registered); against a plain blend the numbers do not decide.
+  \item \textbf{Next:} fit the capital cost implied by the market with the anchor; a learned hedge on the same criterion.
 \end{itemize}
 \vfill\centering\Large Thank you --- questions?\\[4pt]
 \small\texttt{amacias@afmaing.cl} \quad $\cdot$ \quad \texttt{alvaro.macias@usm.cl}
 \note{\begin{itemize}
+\item Shortened 28 Nov (Lead, 14-minute target): the three reasons for the anchor are on the previous slide and are not repeated here. Say the limits aloud.
 \item Limits, off the slide since 23 Nov (Lead) --- say them aloud: one basis, one payoff, synthetic data; Pochart \& Bouchaud's own setup not yet replicated. Two further exploratory checks (stability across samples, execution noise) gave no general ordering between anchor and blend (appendix).
 \item Next, first item: with $\gamma = 1/k$, observed prices or hedges could be used to fit the capital cost $k$ the market implies. An idea, nothing computed yet.
 \item (1.5 min) Three findings: the gap is measurable on both axes; pure ES pays variance that buys no tail, and moving toward the variance hedge recovers most of it (\nHoneHolds/4, registered); the anchor does it in one LP and beats generic regularisation (\nHonebHolds/4). Against a blend (exploratory) say both metrics: ahead on the local score where ES overfits, matched or beaten under jumps; at maturity the blend is ahead for the buyer.

@@ -60,3 +60,11 @@ The example ("one call, two hedges") now comes after the method and the two form
 before the anchor: title, why revisit, two criteria, HMC, variance and ES, example, the anchor,
 what gamma means, how we measure, four settings, blend, anchor or blend, conclusions.
 
+## Cut for time (Lead, 28 Nov 2026)
+
+Rehearsal: 1,650 spoken words took 18 minutes (about 92 words per minute). Target 14 minutes.
+Script cut to about 1,160 words by removing redundancy, no slide removed. Deck: Conclusions reduced
+to three items (the three reasons for the anchor stay on the previous slide only); the anchor
+footnote no longer suggests that L2 costs more (timed with the same solver: same cost, see
+notebooks/timing_same_solver.csv and timing_100k.csv); QA.md answer on L1 vs L2 rewritten.
+
