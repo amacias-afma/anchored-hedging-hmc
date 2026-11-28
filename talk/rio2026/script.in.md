@@ -174,6 +174,8 @@ Anchor or blend? The numbers do not decide: each one is ahead in some settings. 
 
 I should say the limits: one basis, one payoff, synthetic data.
 
+> Comment (28 Nov, idea only, nothing computed; say it if asked what "fit the capital cost" means): for each gamma the anchor gives a hedge and also a price, higher than the variance price for the seller and lower for the buyer. So gamma maps to a price. Read it backwards: for each strike, the gamma (or k = 1 / gamma) at which the anchored price matches the market price is an implied price of tail capital, read like an implied volatility. It depends on the model chosen for the real-world dynamics, and it only exists inside the band between the variance price and the pure ES price.
+
 What comes next? Two things. First, use the anchor to fit the capital cost that the market implies. Second, keep the criterion and change the hedge class: a learned hedge that stays anchored to a delta the regulator understands.
 
 Thank you very much. I am happy to take questions.
