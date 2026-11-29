@@ -205,21 +205,24 @@ How much of that extra variance buys tail protection out of sample, and how much
 \end{itemize}}
 \end{frame}
 
-\begin{frame}{The anchor}  % 1.5 min. Split in two 23 Nov (Lead).
+\begin{frame}{The anchor}  % 1.5 min. Split in two 23 Nov (Lead). Two steps and a result, 28 Nov (Lead).
 \begin{enumerate}\setlength{\itemsep}{10pt}
   \item \textbf{Excess variance is a norm.} With $h = [K, X]$, $q = (\theta,\psi)$ and $\tfrac1N h^\top h = W W^\top$:
   \[ \tfrac1N\lVert hq - y\rVert^2 \;=\; \underbrace{\tfrac1N\lVert hq^\star - y\rVert^2}_{\text{minimum variance}} \;+\; \underbrace{\lVert W^\top(q - q^\star)\rVert_2^2}_{\text{excess over the variance hedge}} . \]
   \item \textbf{Penalise that distance in L1, inside the ES problem:}
   \[ \min_{\theta,\psi}\ \ES_\alpha(L) + \gamma\,\lVert W^\top(q - q^\star)\rVert_1 \qquad\text{s.t.}\quad K^\top \Delta W = 0 . \]
-  \item $\gamma = 0$: pure ES. \quad $\gamma \ge \gamma^\star$ (finite): exactly the variance hedge. \quad \textbf{Still one linear program.}
 \end{enumerate}
+\vspace{6pt}
+\begin{block}{}\centering
+One knob: \quad $\gamma = 0$ is pure ES; \quad $\gamma \ge \gamma^\star$ (finite) is exactly the variance hedge.\\[2pt] \textbf{Still one linear program.}
+\end{block}
 \vfill{\scriptsize\color{black!55}L1 anchor from Mac\'ias \& Zubelli (2025). $W = V\Lambda^{1/2}$ from $\tfrac1N h^\top h = V\Lambda V^\top$.}
 \note{\begin{itemize}
 \item (2.5 min) The core slide; go slowly.
 \item Step 1: excess variance over the variance hedge is exactly a norm, $\lVert W^\top(q-q^\star)\rVert_2^2$. W turns coefficient distance into P\&L-variance distance.
 \item Step 2: swap L2 for L1, the same argument as the static-liquidation chapter: the ES LP has one constraint per scenario; a quadratic term turns every date into a QP of that size, while L1 adds only $O(q)$ variables, so the cost stays of the order of pure ES, which matters with daily rebalancing ($\sim$250 dates a year). Do not claim the QP is intractable: L2 is a fair rival and does slightly better on our metric (validation, exploratory); we choose L1 for the LP structure and because it is an exact penalty: beyond a finite $\gamma^\star$ you get the variance hedge.
-\item Step 3: $\gamma=0$ pure ES, $\gamma$ large the variance hedge; in between a single hedge.
-\item Step 4, the business reading: the desk's own problem with a capital cost $k$ per unit of ES is the same program with $\gamma = 1/k$. Free capital: variance hedge; very expensive capital: pure ES. Interpretation, not calibration.
+\item The result (the box, not a step): one knob. $\gamma=0$ pure ES, above a finite $\gamma^\star$ the variance hedge; in between a single hedge.
+\item The business reading (next slide): the desk's own problem with a capital cost $k$ per unit of ES is the same program with $\gamma = 1/k$. Free capital: variance hedge; very expensive capital: pure ES. Interpretation, not calibration.
 \item The citation in step 2 is the static-liquidation chapter (Mac\'ias \& Zubelli 2025), where the L1 anchor comes from; mention it in one line.
 \end{itemize}}
 \end{frame}
@@ -322,7 +325,7 @@ On separate validation paths: the $\gamma$ with the largest $R_{ES}-R_V$. Fixed 
 \centering Our reading, a conjecture: \textbf{the anchor filters what pure ES does; it does not buy more tail.}
 \note{\begin{itemize}
 \item (1 min) Open with: ``you have just seen that the results are close --- so why the anchor?''
-\item Capital charge: the desk's own problem with a cost $k$ per unit of ES is this program with $\gamma = 1/k$ (anchor slide, step 4). A blend weight has no such reading. Interpretation, not calibration.
+\item Capital charge: the desk's own problem with a cost $k$ per unit of ES is this program with $\gamma = 1/k$ (slide ``What $\gamma$ means''). A blend weight has no such reading. Interpretation, not calibration.
 \item Admissibility: only with non-convex constraints (a cap on the number of instruments, minimum lots, a VaR limit, American exercise). Under convex constraints a blend of two admissible hedges is admissible, and our examples have no such constraints. With them the anchor is a mixed-integer program, no longer an LP. Hypothesis, not tested.
 \item Off the slide, say if asked: in sample the blend is guaranteed $R_V = w^2$, $R_{ES} \ge w$; the anchor is optimal for its own L1 budget. Not claimed: that the anchor is variance-efficient (the exact trade-off is the L2 version), nor that it saves more capital than a blend (for the buyer it does not, in any world: appendix).
 \item The defence of the anchor over a blend, in order: hurdle rate (exact penalty), cheapest tail first, optimal for its own budget (in sample). Standard convex analysis, not empirical claims. If asked: the anchor is one LP and never solves pure ES, so it stays well posed when pure ES overfits; a blend needs the pure ES hedge to exist and behave.
