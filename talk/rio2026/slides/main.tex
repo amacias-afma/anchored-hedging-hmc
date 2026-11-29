@@ -205,19 +205,22 @@ How much of that extra variance buys tail protection out of sample, and how much
 \end{itemize}}
 \end{frame}
 
-\begin{frame}{The anchor}  % 1.5 min. Split in two 23 Nov (Lead). Two steps and a result, 28 Nov (Lead).
-\begin{enumerate}\setlength{\itemsep}{10pt}
-  \item \textbf{Excess variance is a norm.} With $h = [K, X]$, $q = (\theta,\psi)$ and $\tfrac1N h^\top h = W W^\top$:
-  \[ \tfrac1N\lVert hq - y\rVert^2 \;=\; \underbrace{\tfrac1N\lVert hq^\star - y\rVert^2}_{\text{minimum variance}} \;+\; \underbrace{\lVert W^\top(q - q^\star)\rVert_2^2}_{\text{excess over the variance hedge}} . \]
-  \item \textbf{Penalise that distance in L1, inside the ES problem:}
+\begin{frame}{The anchor}  % 1.5 min. Split in two 23 Nov (Lead). Two steps and a result, 28 Nov. Excess explained, 29 Nov (Lead).
+\begin{enumerate}\setlength{\itemsep}{8pt}
+  \item \textbf{Excess variance is a squared distance.} With $h = [K, X]$ and $q = (\theta,\psi)$:
+  \[ \underbrace{\tfrac1N\lVert y - hq\rVert^2}_{\text{variance of any hedge } q} \;=\; \underbrace{\tfrac1N\lVert y - hq^\star\rVert^2}_{\text{minimum variance}} \;+\; \underbrace{\lVert W^\top(q - q^\star)\rVert_2^2}_{\text{variance of the P\&L difference}} . \]
+  {\footnotesize Exact, not a bound: the error of the variance hedge is orthogonal to every change of hedge (Pythagoras).}
+  \item \textbf{Penalise the same vector in L1, inside the ES problem:}
   \[ \min_{\theta,\psi}\ \ES_\alpha(L) + \gamma\,\lVert W^\top(q - q^\star)\rVert_1 \qquad\text{s.t.}\quad K^\top \Delta W = 0 . \]
+  {\footnotesize Another norm of the same vector, in currency like ES. It bounds the std of the P\&L difference.}
 \end{enumerate}
 \vspace{6pt}
 \begin{block}{}\centering
 One knob: \quad $\gamma = 0$ is pure ES; \quad $\gamma \ge \gamma^\star$ (finite) is exactly the variance hedge.\\[2pt] \textbf{Still one linear program.}
 \end{block}
-\vfill{\scriptsize\color{black!55}L1 anchor from Mac\'ias \& Zubelli (2025). $W = V\Lambda^{1/2}$ from $\tfrac1N h^\top h = V\Lambda V^\top$.}
+\vfill{\scriptsize\color{black!55}L1 anchor from Mac\'ias \& Zubelli (2025). $\tfrac1N h^\top h = W W^\top$, with $W = V\Lambda^{1/2}$ from the eigendecomposition. The exact variance trade-off is the L2 version.}
 \note{\begin{itemize}
+\item The excess, in words: write the error of any hedge as the error of the variance hedge minus the P\&L difference between the two hedges. The normal equations make the cross term vanish, so the variances add. The excess is the variance of that P\&L difference. L1 is a different norm of the same vector, not the excess variance in another notation; the L1 value depends on the factor $W$ chosen (principal directions here).
 \item (2.5 min) The core slide; go slowly.
 \item Step 1: excess variance over the variance hedge is exactly a norm, $\lVert W^\top(q-q^\star)\rVert_2^2$. W turns coefficient distance into P\&L-variance distance.
 \item Step 2: swap L2 for L1, the same argument as the static-liquidation chapter: the ES LP has one constraint per scenario; a quadratic term turns every date into a QP of that size, while L1 adds only $O(q)$ variables, so the cost stays of the order of pure ES, which matters with daily rebalancing ($\sim$250 dates a year). Do not claim the QP is intractable: L2 is a fair rival and does slightly better on our metric (validation, exploratory); we choose L1 for the LP structure and because it is an exact penalty: beyond a finite $\gamma^\star$ you get the variance hedge.
