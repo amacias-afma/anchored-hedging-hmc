@@ -134,3 +134,14 @@ Source: `research/f1-rivals-exploratory.md`, `research/f1-nig-exploratory.md` (v
 - "The QP is intractable" — it is ~13 s per fit; the argument is structural.
 - Any number as a test result; the comparison never touched the test set.
 - "The function-space anchor is better" without "buyer side, validation".
+
+**"Why the real-world measure P and not the risk-neutral one? Could you use Q?"** (added 2 Dec)
+> Because we are measuring risk. The variance and the expected shortfall of the hedging error are what the
+> desk and the capital charge actually face, and those live under the real-world measure. In a complete market
+> the drift cancels through the hedge and you recover the risk-neutral price, so nothing is lost. When the
+> hedge is not perfect there is no unique risk-neutral measure: choosing one already puts a price on the
+> residual risk. Here that choice is explicit, through the criterion. You can run the same program on
+> risk-neutral paths: you get a price consistent with that measure, but the expected shortfall is then no
+> longer a capital number. The cost of using P: the drift has to be estimated; in our examples it is given
+> (synthetic data), and with real data that is a limit to state.
+
