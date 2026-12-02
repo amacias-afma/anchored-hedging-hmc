@@ -343,11 +343,12 @@ On separate validation paths: the $\gamma$ with the largest $R_{ES}-R_V$. Fixed 
 \begin{itemize}\setlength{\itemsep}{12pt}
   \item Variance on the desk and ES in risk pick \textbf{different hedges}. Moving toward the variance hedge keeps most of the tail gain for \textbf{about a third of the variance cost} (\nHoneHolds{}/4 cells, registered).
   \item The anchor does it in \textbf{one linear program}, with $\gamma$ read as a \textbf{capital charge}. It beats a generic regularisation (\nHonebHolds{}/4, registered); against a plain blend the numbers do not decide.
-  \item \textbf{Next:} fit the capital cost implied by the market with the anchor; a learned hedge on the same criterion.
+  \item \textbf{Next:} fit the capital cost implied by the market with the anchor; \textbf{real options}, where the project is not traded and the hedge is never perfect.
 \end{itemize}
 \vfill\centering\Large Thank you --- questions?\\[4pt]
 \small\texttt{amacias@afmaing.cl} \quad $\cdot$ \quad \texttt{alvaro.macias@usm.cl}
 \note{\begin{itemize}
+\item Next, changed 2 Dec (Lead): real options replace the learned hedge on the slide. Real options: the project is not traded, the residual is large and permanent, and the exercise decision is where two separately solved strategies do not blend. Not tested. The learned hedge can still be said in one sentence if asked (it closes the ``explanatory floor'' of the opening).
 \item Shortened 28 Nov (Lead, 14-minute target): the three reasons for the anchor are on the previous slide and are not repeated here. Say the limits aloud.
 \item Limits, off the slide since 23 Nov (Lead) --- say them aloud: one basis, one payoff, synthetic data; Pochart \& Bouchaud's own setup not yet replicated. Two further exploratory checks (stability across samples, execution noise) gave no general ordering between anchor and blend (appendix).
 \item Next, first item: with $\gamma = 1/k$, observed prices or hedges could be used to fit the capital cost $k$ the market implies. An idea, nothing computed yet.

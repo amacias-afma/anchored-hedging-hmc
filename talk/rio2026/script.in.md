@@ -20,7 +20,7 @@ About @@WORDS@@ spoken words. At the pace measured in rehearsal (about 92 words 
 | 10 | The frontier in all four settings | H1 holds in all four; not just regularisation | 103 | 9:17 |
 | 11 | Steelman: a plain blend of the two hedges | A blend also reaches the target; we do not always win | 87 | 10:14 |
 | 12 | Anchor or blend: why one and not the other | Hurdle rate, capital charge, constraints inside | 115 | 11:29 |
-| 13 | Conclusions | Three messages and what comes next | 104 | 12:37 |
+| 13 | Conclusions | Three messages; next: implied capital cost and real options | 104 | 12:37 |
 
 ---
 
@@ -160,9 +160,9 @@ The limits: one basis, one payoff, synthetic data.
 
 > Comment (28 Nov, idea only, nothing computed; say it if asked what "fit the capital cost" means): for each gamma the anchor gives a hedge and also a price, higher than the variance price for the seller and lower for the buyer. So gamma maps to a price. Read it backwards: for each strike, the gamma (or k = 1 / gamma) at which the anchored price matches the market price is an implied price of tail capital, read like an implied volatility. It depends on the model chosen for the real-world dynamics, and it only exists inside the band between the variance price and the pure ES price.
 
-Three, what comes next: use the anchor to fit the capital cost that the market implies, and train a learned hedge on the same criterion.
+Three, what comes next. First, use the anchor to fit the capital cost that the market implies. Second, real options: there the project is not traded, so the hedge is never perfect, and the desk's hedge and the capital charge must be traded off in one program.
 
-> Optional, real options (2 Dec, one or two sentences; an idea, nothing computed): "A natural next step is real options. There the project is not traded, so the hedge is never perfect and the residual is large. That is exactly the setting where the desk's hedge and the capital charge must be traded off in one program." If asked: not tested; with a large, real residual the blend may do as well as the anchor, as under jumps; the structural case is the exercise decision, where two separately solved strategies do not blend into one.
+> If asked about real options: not tested; with a large, real residual a blend may do as well, as under jumps; the structural case is the exercise decision, where two separately solved strategies do not blend into one. If asked about deep hedging: a learned hedge trained on this same criterion is the other continuation, and it stays anchored to a delta the regulator understands.
 
 Thank you very much. I am happy to take questions.
 
