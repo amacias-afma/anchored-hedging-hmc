@@ -5,11 +5,11 @@
 \raggedright\small
 \begin{itemize}\setlength{\itemsep}{3pt}
   \item \textbf{Local score:} anchor ahead in \nBlendBeats{}/\nBlendCells{} settings, behind for the Merton seller.
-  \item \textbf{At maturity:} the blend is ahead for the buyer.
   \item \textbf{We do not claim the anchor always wins.}
 \end{itemize}
 {\scriptsize\color{black!55}Exploratory: validation paths only, rule fixed before the run. A third world (NIG) and the capital table: appendix.}
 \note{\begin{itemize}
+\item Off the slide since 2 Dec (Lead), say it aloud: at maturity the blend is ahead for the buyer (appendix, ``Anchor minus blend at maturity'').
 \item (1.5 min) Raise the objection ourselves: two lines of algebra put any blend with $w \in [0.5, 0.71]$ in the H1 box. Variance cost is second order at the variance hedge (envelope), ES gain first order.
 \item Exploratory: blend and anchor run on fresh validation paths (selection on one set, scoring on another), never on test. Rule fixed before running: better in $\ge 9/10$ seeds.
 \item Result, local score: anchor ahead under GBM (where pure ES overfits, $R_{ES} > 1$), barely for the Merton buyer (+\nBlendMerBuyDiff{} in score), behind for the Merton seller (\nBlendMerSelWins/10). Say the loss plainly. At maturity (terminal capital) the blend is ahead for the buyer in all three worlds; with jumps the blend matches or beats the anchor.
