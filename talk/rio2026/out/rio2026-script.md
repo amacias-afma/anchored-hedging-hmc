@@ -162,6 +162,8 @@ The limits: one basis, one payoff, synthetic data.
 
 Three, what comes next: use the anchor to fit the capital cost that the market implies, and train a learned hedge on the same criterion.
 
+> Optional, real options (2 Dec, one or two sentences; an idea, nothing computed): "A natural next step is real options. There the project is not traded, so the hedge is never perfect and the residual is large. That is exactly the setting where the desk's hedge and the capital charge must be traded off in one program." If asked: not tested; with a large, real residual the blend may do as well as the anchor, as under jumps; the structural case is the exercise decision, where two separately solved strategies do not blend into one.
+
 Thank you very much. I am happy to take questions.
 
 ---
