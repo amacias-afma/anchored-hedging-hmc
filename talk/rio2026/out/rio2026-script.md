@@ -44,6 +44,8 @@ Today hedging is moving to deep networks. But a hedge must still be explained, t
 
 This is the P and L of one hedged book. The desk reads its width: it minimises the variance. Risk and capital read its tail: expected shortfall, at 97.5 percent, the Basel level.
 
+> Optional bridge to Dupire's talk (2 Dec, about 15 seconds; adapt to what he actually said): "When the market is liquid and the hedge replicates, the price is pinned down and this conflict disappears. Our question starts where replication is not exact. What is left is a residual, and the desk and risk read that residual differently."
+
 When the hedging error is symmetric, the two criteria choose nearly the same hedge. When it is skewed, for example with jumps, they part ways. And each one leaves an exposure in the other that it never reports.
 
 ## 4 · Hedged Monte Carlo in one slide
@@ -63,6 +65,8 @@ Same paths, same basis, same constraint. Only the criterion changes. Now let us 
 ## 6 · An example: one call, two hedges
 
 A European call, at the money, one year, hedged once a month. The stock has jumps: about one a year, minus eight percent on average.
+
+> Optional, if illiquidity came up (2 Dec, one sentence): "Here the source is jumps. Illiquidity is a different source, but it leaves the same thing: a residual that cannot be hedged away." Do not say the method was tested under illiquidity: it was tested with discrete hedging and jumps; the execution-cost check was exploratory and gave a null.
 
 > Point at the table. Each cell reads: variance hedge, arrow, ES hedge.
 
@@ -97,6 +101,8 @@ If capital is free, you get the variance hedge. If capital is very expensive, yo
 > Read the box.
 
 So the anchor is the desk's own problem, with the capital charge inside. This is an interpretation, not a calibration.
+
+> Optional, illiquid options (2 Dec, about 15 seconds; an idea, nothing computed): "For an illiquid option there is no market price to pin it down. The price is the cost of the hedge plus a charge for the residual. Gamma is that charge. One could read it from liquid options and carry it to less liquid ones. We have not done that yet."
 
 ## 9 · How we measure it: the frontier
 
