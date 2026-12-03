@@ -11,6 +11,23 @@ decided, registered or run.
 - **Worst-case measures** were mentioned as one option.
 - More comments to be added here as the Lead recalls them (who said what is not recorded yet).
 
+## 1b. Work items named by the Lead (2026-12-03, after the talk)
+
+Four points to work on; three recorded, the fourth to be added when the Lead recalls it.
+
+1. **Semivariance instead of variance** as the desk's criterion.
+2. **Causal inference in real options.**
+3. **Expected shortfall in real options:** do the hedge with expected shortfall there too.
+4. *(pending: the Lead did not recall it when dictating)*
+
+Notes on where each one lands (ours, not decisions):
+- Item 1 is the first candidate of the table below: it replaces the desk's criterion, turns the first
+  problem into a QP and makes the desk's hedge depend on the side, as ES does.
+- Item 2 connects with the causal Hedged Monte Carlo line on Bitcoin mining (project docs
+  `causal-inference-hmc`, `causal-hmc-bitcoin-mining`) and with the Codelco real-options idea.
+- Item 3 is the real-options "Next" of the RiO conclusions: there the hedge is never perfect, so the
+  variance and ES hedges should differ more than in the option examples. Not tested.
+
 ## 2. First reading (not a plan)
 
 Variance plays two separate roles in the anchor, and a new measure can replace either one:
