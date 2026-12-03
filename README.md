@@ -2,8 +2,10 @@
 
 > **State at 2026-12-03 (talk given at RiO 2026):** see `research/handoff-2026-12-03.md` (in Spanish) for what was done, what can be claimed, where each file is and what comes next.
 
-**Status: pre-G0.** Not approved, not pre-registered. No experiment has been run; `src/` is empty and
-`research/hypotheses.md` carries a header only.
+**Status at 2026-12-03:** hypotheses H1 and H1b are registered and were evaluated on the test set
+(`research/hypotheses.md`, `research/results-h1.md`, `results/`); a work-in-progress talk was given at
+RiO 2026 (`talk/rio2026/`). The paper is not written. The paragraph below is the original framing of the
+question, kept as written before the work started.
 
 In incomplete markets, a hedge chosen to minimise tail risk (CVaR / expected shortfall) inside Hedged
 Monte Carlo is flatter than the minimum-variance hedge. Pochart & Bouchaud (2004) read that
