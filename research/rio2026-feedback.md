@@ -13,12 +13,13 @@ decided, registered or run.
 
 ## 1b. Work items named by the Lead (2026-12-03, after the talk)
 
-Four points to work on; three recorded, the fourth to be added when the Lead recalls it.
+Four points to work on.
 
 1. **Semivariance instead of variance** as the desk's criterion.
 2. **Causal inference in real options.**
 3. **Expected shortfall in real options:** do the hedge with expected shortfall there too.
-4. *(pending: the Lead did not recall it when dictating)*
+4. **Market-implied capital:** study the capital charge implied by market prices through our equation
+   (the anchor program, with gamma = 1 / k).
 
 Notes on where each one lands (ours, not decisions):
 - Item 1 is the first candidate of the table below: it replaces the desk's criterion, turns the first
@@ -27,6 +28,10 @@ Notes on where each one lands (ours, not decisions):
   `causal-inference-hmc`, `causal-hmc-bitcoin-mining`) and with the Codelco real-options idea.
 - Item 3 is the real-options "Next" of the RiO conclusions: there the hedge is never perfect, so the
   variance and ES hedges should differ more than in the option examples. Not tested.
+- Item 4 is the first "Next" of the RiO conclusions and the bridge written on 28 Nov in the project doc
+  `tail-capital-implied-surface.md`: for each strike, the gamma at which the anchored price matches the
+  market price. Open there: dependence on the model for P, the narrow price band, gamma versus lambda,
+  convexity in strike. Nothing computed.
 
 ## 2. First reading (not a plan)
 
