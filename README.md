@@ -1,5 +1,7 @@
 # anchored-hedging-hmc
 
+> **State at 2026-12-03 (talk given at RiO 2026):** see `research/handoff-2026-12-03.md` (in Spanish) for what was done, what can be claimed, where each file is and what comes next.
+
 **Status: pre-G0.** Not approved, not pre-registered. No experiment has been run; `src/` is empty and
 `research/hypotheses.md` carries a header only.
 

@@ -1,3 +1,5 @@
+> Closed 2026-12-03: the talk was given at RiO 2026. This list is the plan of 8 Nov and is kept for the record. Later decisions are in `slides/PLAN.md`; the state at closing is in `research/handoff-2026-12-03.md`.
+
 # RiO 2026 deck: task list (Lead, 2026-11-08)
 
 Tags: U urgent / NU not urgent; I important / NI not important. Priority: U-I first.
