@@ -47,3 +47,16 @@ The `pochart2004shortfall` paraphrases in slides and paper (flatter φ, lower Ga
 adaptive basis, out-of-sample evaluation, non-additivity of extreme-value hedges) are taken from
 `working-notes.md` §16, not from a fresh reading of the paper. Page/section pointers for each claim
 should be added to a reading map when a verifier pass is done.
+
+## Draft v0 (2026-12-05): what the text cites
+
+Cited without flag (VERIFIED): `pochart2004shortfall`; `bcbs_mar33` (MAR33.3, read 2026-11-08).
+Cited with the red `[unv.]` flag (not read in full; each must be read, or the sentence dropped, before
+circulation): `potters2001hmc`, `schweizer1995variance` (which 1995 paper is intended is still not
+recorded), `rockafellar2000cvar`, `merton1976jumps`, `macias2025static`, and, inside the Related-work
+TODO only, `godin2016cvar`, `buehler2019deep`, `lim2011fragility`.
+Not cited in v0 (out of scope under option A): Roman, Darby-Dowman & Mitra (2007); Davis & Norman;
+Whalley & Wilmott; static hedging of barriers; MAR50. Statements about Pochart & Bouchaud in v0 are
+limited to: they replace the quadratic criterion by a local shortfall criterion with a fixed threshold
+inside the same recursion, the hedge changes under fat tails, and they read the flatter hedge as the
+economics of hedging extreme losses. These come from working-notes §16, not from a fresh reading.

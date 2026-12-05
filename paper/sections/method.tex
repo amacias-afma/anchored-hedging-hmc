@@ -1,13 +1,116 @@
-\section{Method}\label{sec:method}
-\begin{itemize}
-  \item \textbf{HMC recap.} Variance HMC as the first rung \todo{cite Potters--Bouchaud--\v{S}estovi\'c: named in the charter, not in the literature file; verify before citing}.
-  \item \textbf{CVaR as an LP.} Rockafellar--Uryasev representation \citeunv{rockafellar2000cvar}; each local step is an LP.
-  \item \textbf{Price identification.} CVaR is translation-equivariant and does not pin $C_t$. Stage~2 chooses $\varphi_t$ only; $C_t$ pinned by orthogonality of $\varepsilon$ to the value basis. This is the construction of \citet{pochart2004shortfall}: cited, not claimed. \todo{decide: projection (one condition per value-basis function) vs. single mean condition as in the 2015 solver (charter \S7 item 7).}
-  \item \textbf{The L1 anchor.} $\min_\varphi\ \CVaR_\alpha(\varepsilon_\varphi)+\gamma\sum_k|\varphi(S_t^k)-\phivar(S_t^k)|$. Anchor in function space over scenarios, hence basis-invariant. \todo{decide anchor space vs. 2015 solver (charter \S7 item 8).}
-  \item \textbf{Exact penalty.} Finite $\gamma^*$ with $\varphi=\phivar$ for $\gamma\ge\gamma^*$; $\gamma\to0$ recovers pure CVaR. State as a property to be verified by the V0 tests, with proof or reference \todo{source for exact-penalty property}.
-  \item \textbf{Sign bound.} If kept, coefficient sign constraints can flatten $\varphi$ by themselves: a third explanation. Either remove, or add the relaxation ablation \todo{charter \S7 item 9}.
-  \item \textbf{$\gamma$ as declared preference.} Selected once on a validation block, frozen; full path reported.
-  \item \textbf{Plurality of prices.} One payoff gives a family of (price, delta) pairs indexed by $(\gamma,\alpha)$; only the variance end has the F\"ollmer--Schweizer interpretation \citeunv{schweizer1995variance}. Away from it the price is indifference-like (sign- and size-dependent, bid $\neq$ ask, non-additive); non-additivity of extreme-value hedges is already noted by \citet{pochart2004shortfall}. Concede this; no price result claimed.
-  \item \textbf{American exercise.} Analytical note only: what continuation value an intrinsic value is compared with when it comes from a tail criterion \todo{charter \S7 item 4; may be dropped from this paper}.
-  \item \textbf{Limitations of the method.} Tail sample size; time consistency (iterated local CVaR $\ne$ global CVaR); the anchor is shrinkage toward a prior.
-\end{itemize}
+\section{The anchored program}\label{sec:method}
+
+\subsection{Excess variance is a squared distance}
+Let $\Sigma=\tfrac1N h^\top h=V\Lambda V^\top$ be the eigendecomposition of the second-moment matrix of
+the regressors in \eqref{eq:affine}, assumed of full rank, and $W=V\Lambda^{1/2}$, so that
+$\Sigma=WW^\top$.
+
+\begin{proposition}\label{prop:pythagoras}
+For every $q\in\R^{p+m}$,
+\[
+  \tfrac1N\lVert y-hq\rVert_2^2 \;=\; \tfrac1N\lVert y-h\qs\rVert_2^2 \;+\; \lVert W^\top(q-\qs)\rVert_2^2 .
+\]
+\end{proposition}
+\begin{proof}
+Write $y-hq=(y-h\qs)-h(q-\qs)$. The normal equations of \eqref{eq:var} give $h^\top(y-h\qs)=0$, so the
+cross term vanishes and $\tfrac1N\lVert h(q-\qs)\rVert_2^2=(q-\qs)^\top\Sigma(q-\qs)=\lVert W^\top(q-\qs)\rVert_2^2$.
+\end{proof}
+
+For $q$ satisfying the price condition \eqref{eq:price} the local error has zero mean, so the left side
+is its variance. The excess variance of any admissible hedge over the minimum is the variance of the
+difference between its local P\&L and that of the variance hedge, and it equals the squared Euclidean
+norm of the vector $W^\top(q-\qs)$. The identity is exact, not a bound.
+
+\subsection{The $L_1$ anchor}
+We penalise the same vector in $L_1$, inside the ES problem:
+\begin{equation}\label{eq:anchor}
+  \min_{q}\ \ES_\alpha\bigl(L(q)\bigr)+\gamma\,\lVert W^\top(q-\qs)\rVert_1
+  \qquad\text{s.t.}\quad K^\top\Delta W=0 .
+\end{equation}
+With auxiliary variables $\eta\ge 0$ and the constraints $-\eta\le W^\top(q-\qs)\le\eta$ added to
+\eqref{eq:es}, and $\gamma\sum_i\eta_i$ added to its objective, \eqref{eq:anchor} is one linear program
+per date. Under \eqref{eq:price}, $q=(\theta(\psi),\psi)$ is affine in $\psi$, so the program is in
+$(\psi,v,u,\eta)$ and adds $p+m$ variables to \eqref{eq:es}. The entries of $W^\top q$ are in currency,
+as ES is, so $\gamma$ is dimensionless.
+
+The $L_1$ norm is another norm of the vector whose squared $L_2$ norm is the excess variance. It is not
+the excess variance: since $\lVert x\rVert_2\le\lVert x\rVert_1$, the penalty bounds the standard
+deviation of the P\&L difference from above, and its value depends on the factor $W$ chosen, here the
+principal axes, hence on the basis. The exact trade-off between ES and variance is the $L_2$ version,
+$\ES_\alpha+\gamma\lVert W^\top(q-\qs)\rVert_2^2$, a quadratic program (Section~\ref{sec:l2}).
+
+\subsection{An exact threshold}
+Write $f(\psi)=\ES_\alpha(L(\psi))$ for the ES objective after eliminating $\theta$, and
+$W^\top(q(\psi)-\qs)=G(\psi-\ps)$ with $G\in\R^{(p+m)\times m}$ of full column rank.
+
+\begin{proposition}\label{prop:threshold}
+The variance hedge $\ps$ solves \eqref{eq:anchor} if and only if $\gamma\ge\gamma^\star$, where
+\[
+  \gamma^\star \;=\; \min_{g\in\partial f(\ps)}\ \min\bigl\{\lVert s\rVert_\infty:\ G^\top s=-g\bigr\}
+\]
+is finite. With the $L_2$ penalty $\gamma\lVert G(\psi-\ps)\rVert_2^2$ in place of the $L_1$ penalty,
+$\ps$ is optimal for some finite $\gamma$ only if it already minimises $f$.
+\end{proposition}
+\begin{proof}
+The objective is convex and finite, so $\ps$ is optimal if and only if
+$0\in\partial f(\ps)+\gamma\,G^\top\partial\lVert\cdot\rVert_1(0)$, and
+$\partial\lVert\cdot\rVert_1(0)=\{s:\lVert s\rVert_\infty\le 1\}$. This holds if and only if some
+$g\in\partial f(\ps)$ can be written $g=-\gamma G^\top s$ with $\lVert s\rVert_\infty\le1$, which is the
+stated condition. $f$ is a finite convex function on $\R^m$, so $\partial f(\ps)$ is non-empty and
+compact, and $G^\top$ is surjective because $G$ has full column rank; hence $\gamma^\star<\infty$. The
+squared $L_2$ penalty is differentiable with zero gradient at $\ps$, so optimality of $\ps$ requires
+$0\in\partial f(\ps)$.
+\end{proof}
+
+Proposition~\ref{prop:threshold} is the standard exact-penalty property of the $L_1$ norm. Its reading
+here is a hurdle rate: a direction of the hedge leaves the variance hedge only if the marginal tail
+gain it offers per unit of $L_1$ distance exceeds $\gamma$, and just below $\gamma^\star$ the direction
+with the largest such gain moves first. The $L_2$ anchor has no threshold: for any finite $\gamma$ it
+moves every direction along which ES improves.
+
+\subsection{$\gamma$ as a capital charge}\label{sec:capital}
+Let $d(q)=\lVert W^\top(q-\qs)\rVert_1$. Suppose the desk minimises its distance to its own hedge plus
+a cost $k>0$ per unit of ES. Then
+\[
+  \min_q\ d(q)+k\,\ES_\alpha\bigl(L(q)\bigr)
+  \quad\Longleftrightarrow\quad
+  \min_q\ \ES_\alpha\bigl(L(q)\bigr)+\tfrac1k\,d(q),\qquad \gamma=1/k ,
+\]
+which is \eqref{eq:anchor}. Free capital ($k\to0$) gives the variance hedge, and by
+Proposition~\ref{prop:threshold} it does so for every $k\le1/\gamma^\star$; very expensive capital gives
+the ES hedge. Both terms are in currency, so $k$ is a price. This is an interpretation, not a
+calibration: in Section~\ref{sec:results} $\hat\gamma$ is chosen by a statistical rule, not from a cost
+of capital, and our ES is that of a one-period hedging error, not the 10-day portfolio ES of the
+regulation.
+
+\subsection{Two counterparts: the blend and the $L_2$ anchor}\label{sec:l2}
+\paragraph{Blend.} The simplest way to move between the two hedges is to average them date by date,
+$\psi_w=\ps+w(\psi^{\ES}-\ps)$, $w\in[0,1]$.
+
+\begin{remark}\label{rem:blend}
+In sample and at one date, by Proposition~\ref{prop:pythagoras} the excess variance of $\psi_w$ is
+$w^2$ times that of $\psi^{\ES}$, and by convexity of $f$,
+$f(\psi_w)\le(1-w)f(\ps)+w f(\psi^{\ES})$. In the notation of Section~\ref{sec:design}, the blend pays a
+share $w^2$ of the variance cost of the ES hedge and keeps at least a share $w$ of its tail gain. Any
+$w\in[\tfrac12,\tfrac1{\sqrt2}]$ therefore meets the thresholds of H1 in sample.
+\end{remark}
+
+Remark~\ref{rem:blend} says that the variance cost is second order at the variance hedge and the tail
+gain first order, for any way of leaving it. H1 therefore tests whether the in-sample geometry
+survives out of sample; it does not separate the anchor from averaging. The blend is the natural rival
+and we report it in Section~\ref{sec:exploratory}.
+
+The two differ in construction. The blend needs the ES hedge to be solved first and inherits every
+move it makes, in proportion; its weight has no price reading and no threshold. The anchor is one
+program that never solves \eqref{eq:es}, moves a direction only above the hurdle, and is optimal for
+its own $L_1$ budget in sample. Under a convex feasible set a blend of two admissible hedges is
+admissible. Under non-convex constraints (a cap on the number of instruments, minimum lots, a VaR
+limit, early exercise) it need not be, while the anchor carries the constraint inside one
+optimisation, at the price of becoming a mixed-integer program. The settings of this paper have no
+such constraints; this last point is an argument, not a tested result.
+
+\paragraph{$L_2$ anchor.} $\ES_\alpha(L(q))+\gamma\lVert W^\top(q-\qs)\rVert_2^2$ trades ES against
+excess variance exactly and is invariant to the parameterisation of the basis. It is a quadratic
+program with the same scenario constraints as \eqref{eq:es}. It has no threshold
+(Proposition~\ref{prop:threshold}) and its weight is in units of inverse currency, so it has no direct
+price reading. We report its performance and its solution time in Section~\ref{sec:exploratory}.

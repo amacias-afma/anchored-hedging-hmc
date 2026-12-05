@@ -1,0 +1,77 @@
+\section{Design and registration}\label{sec:design}
+
+\subsection{Settings}
+A European call with $S_0=K=100$, $T=1$, $r=0.05$ and drift $\mu=0.10$, in three simulated settings:
+\begin{itemize}[nosep]
+  \item \textbf{V2}: GBM with $\sigma=0.20$, 12 hedging dates;
+  \item \textbf{V4}: jump diffusion of \citetunv{merton1976jumps} with $\sigma=0.15$, intensity 1 per
+        year, mean log-jump $-0.08$ and jump standard deviation $0.12$, 12 hedging dates;
+  \item \textbf{V1} (control): the GBM of V2 with 52 hedging dates.
+\end{itemize}
+Each setting is run for the seller and for the buyer; a \emph{cell} is a (setting, side) pair. V2 is
+the thin-tailed case and V4 the skewed one. V1 is a control: with finer rebalancing the hedging error
+is closer to symmetric and the two criteria must separate less.
+
+Value and hedge share one basis: the constant, $S$ and 16 hinge functions $(S-\kappa_j)^+$ with knots
+at 16 equal-mass quantiles of $S_t$ at each date (``hinge16''). The basis was chosen once, on
+validation paths, by a written rule applied to the variance hedge alone (Section~\ref{sec:gates}),
+before any ES or anchored result. $\alpha=0.975$, so that about 375 of the 15{,}000 training scenarios
+enter the ES objective at each date. Linear programs are solved with HiGHS.
+
+\subsection{Data split}
+For each seed $s=0,\dots,9$ the hedge is fitted on $N=15{,}000$ training paths and evaluated on
+20{,}000 fresh paths. There are three disjoint sets of evaluation paths per seed: \emph{validation set A}, on which
+$\hat\gamma$ and $\hat\lambda$ were selected (seeds 0--2) and on which the exploratory comparisons of
+Section~\ref{sec:exploratory} select their parameters; \emph{validation set B}, on which those
+comparisons are scored; and \emph{test}, used only by the registered hypotheses. Training paths are common to all three and differ
+only by seed.
+
+\subsection{Metrics}
+For a hedge fitted with weight $\gamma$, let $\ES(\gamma)$ be the average over dates $t_1,\dots,t_{n-1}$
+of the cross-sectional $\ES_\alpha$ of the local loss on the evaluation paths, and $V(\gamma)$ the
+average of the cross-sectional variance of $\Delta W_t$. With $\gamma=\infty$ denoting the variance
+hedge and $\gamma=0$ the ES hedge,
+\begin{equation}\label{eq:ratios}
+  R_{ES}(\gamma)=\frac{\ES(\infty)-\ES(\gamma)}{\ES(\infty)-\ES(0)},\qquad
+  R_{V}(\gamma)=\frac{V(\gamma)-V(\infty)}{V(0)-V(\infty)} .
+\end{equation}
+$R_{ES}$ is the share of the tail gain of the ES hedge that is kept and $R_V$ the share of its variance
+cost that is paid. As $\gamma$ grows the hedge moves from $(R_V,R_{ES})=(1,1)$ to $(0,0)$. In sample
+$R_{ES}\le1$; out of sample it can exceed 1 when the ES hedge overfits its tail. The score is
+$S=R_{ES}-R_V$. Both ratios are local, per period. The terminal P\&L is reported descriptively.
+
+\subsection{Registered hypotheses}
+\paragraph{H1} (registered 3 November 2026, before any test evaluation). Grid
+$\gamma\in\{0,0.01,0.03,0.1,0.2,0.3,0.5,1\}$ and $\gamma=\infty$. Per cell, $\hat\gamma$ is the value
+in the grid, zero excluded, that maximises the median score on validation paths; it is selected once
+and frozen. \emph{In each cell with detectable separation, the anchored hedge at $\hat\gamma$ keeps at
+least half of the out-of-sample tail gain of the ES hedge while paying at most half of its variance
+cost.} H1 is falsified in a cell if, on test paths over 10 seeds, the median $R_{ES}(\hat\gamma)<0.5$,
+or the median $R_V(\hat\gamma)>0.5$, or $\ES(\hat\gamma)<\ES(\infty)$ in fewer than 9 seeds (one-sided
+sign test at the 5\% level). Two stopping rules were registered with it. S1: a cell in which the ES
+hedge lowers the ES in fewer than 9 of 10 test seeds is reported as ``no detectable separation'' and H1
+is not evaluated there. S2: the relative separation between the two pure hedges must be smaller on V1
+than on V2 for each side; otherwise the run stops as a defect of the code.
+
+\paragraph{H1b} (amendment A1, registered 4 November 2026, after the H1 result and before any
+evaluation of the benchmark). H1 showed the anchored hedge beating the ES hedge on its own objective
+out of sample under GBM, which any regulariser might do. The benchmark is the ES program
+\eqref{eq:es} with an $L_1$ penalty of weight $\lambda$ on the kink coefficients of the hedge, scaled
+by the root mean square of their regressors: a total-variation penalty on the slope of the hedge that
+uses no variance information. Same class of program, basis, paths, price condition and metrics; a
+log-spaced grid of the same size as that of $\gamma$; $\hat\lambda$ selected by the same rule on the
+same validation paths. \emph{In each cell the anchor at $\hat\gamma$ has a higher score than the
+benchmark at $\hat\lambda$ in at least 9 of 10 test seeds.} Cells: V2 and V4.
+
+\paragraph{Reading fixed at registration.} H1 true in a cell: most of the variance cost of the ES
+hedge buys no out-of-sample tail protection. H1 false: the tail gain is not separable from its variance
+cost at any weight in the grid, a publishable null. H1b true: the gain of the anchor is not reproduced
+by generic regularisation of the tail program. H1b false: at least part of what H1 showed is
+regularisation.
+
+\subsection{What is exploratory}
+Everything in Section~\ref{sec:exploratory} was run after H1 and H1b were known, on validation paths
+only, with a decision rule committed to the repository before each run. Those comparisons were chosen
+in the light of earlier results and are not confirmatory; the test set was not opened for them. The
+terminal-P\&L tables and the prices in Section~\ref{sec:results} come from the registered test run but
+were registered as descriptive, with no test attached.
