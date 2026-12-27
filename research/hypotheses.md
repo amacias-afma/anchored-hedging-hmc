@@ -89,3 +89,24 @@ Nothing about `es_reg` beyond the single in-sample probe above.
 Disclosure after this amendment: specifications evaluated on test = 54 + 2 cells × 2 sides × 7
 values of λ > 0 = 82 (λ = 0 and ∞ coincide with H1's cases and are recomputed, not new);
 test-set evaluations = 2.
+
+### Amendment A2 — 2026-12-26 (Lead): reporting status of the blend and L2 rivals
+What changes: nothing is evaluated. The per-date blend (`mix`) and the exact L2 anchor (`anchor_l2`)
+are reported in the paper as exploratory, on validation paths only (selection on set A, scoring on
+set B), with the rules and results of `research/f1-rivals-exploratory.md`,
+`research/f1-nig-exploratory.md`, `research/stability-exploratory.md` and
+`research/execution-cost-full-exploratory.md`. No hypothesis about them is tested, and no claim of
+superiority, equivalence or separation by side is made. The observation that the terminal ordering
+splits by side was read off those results and is stated as such.
+Conditions set by the Lead on approval:
+  1. Status only: no new decision rule and no evaluation on TEST.
+  2. This amendment is dated after the results it covers. It is not a pre-registration of them and
+     the paper does not present it as one.
+  3. The results that go against the anchor are reported with the rest, including the cells where
+     the L2 anchor scores above the L1 anchor and the cell where the blend scores above the anchor.
+Why: the blend is the natural rival of the anchor (in sample it meets H1's thresholds for
+w in [0.5, 0.71]); leaving it out would be a win against a weaker benchmark.
+What was already observed when this was decided: all results in the notes above.
+Not done, and requiring a new dated amendment before any run: evaluating either rival on TEST.
+Disclosure after this amendment: specifications evaluated on test = 82; test-set evaluations = 2
+(unchanged).
