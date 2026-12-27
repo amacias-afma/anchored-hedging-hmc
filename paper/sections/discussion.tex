@@ -43,6 +43,9 @@ is not tested.
         GBM, and the anchor target inherits that bias; the comparison between criteria is made at a
         common drift and a common basis, and the variance hedge is checked against the exact
         discrete-time hedge at that drift.
+  \item The anchor inherits the symmetry of variance: a move away from the variance hedge is
+        charged the same whether it adds to gains or to losses. Risk is measured by ES; the distance
+        is not one-sided.
   \item No transaction costs or illiquidity in the registered results.
   \item The configuration of \citet{pochart2004shortfall} is not replicated. Our ES hedge optimises
         the threshold and uses a different basis; the shape results of Section~\ref{sec:exploratory}

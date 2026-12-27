@@ -31,6 +31,18 @@ penalty is in currency, like ES, $\gamma$ is the inverse of a price per unit of 
 (Section~\ref{sec:capital}). The construction comes from the authors' work on static liquidation
 \citeunv{macias2025static}.
 
+\paragraph{Why variance as the anchor.} Variance is a poor measure of risk: it treats gains and losses
+alike. We do not use it as one. In the anchored program the risk is measured by expected shortfall,
+which looks only at the loss tail; variance enters as a distance to a reference hedge. That reference
+is the minimum-variance hedge, which stands here for the hedge of the desk: it extends the delta hedge
+to incomplete markets and reduces to it in the Black--Scholes limit
+\citeunv{schweizer1995variance,potters2001hmc}; under jumps it is not the Black--Scholes delta. It is
+also unique, and it comes with an exact accounting: the variance of any other hedge equals the minimum
+variance plus the variance of the difference between the two hedges
+(Proposition~\ref{prop:pythagoras}). The penalty on that difference is symmetric, and we say so
+(Section~\ref{sec:discussion}); an anchor built on a one-sided measure such as semivariance is left
+for later work.
+
 \paragraph{What we find.} The evidence is of two kinds, kept apart throughout.
 
 \emph{Registered.} For a European call under geometric Brownian motion (GBM) and Merton jumps, seller
