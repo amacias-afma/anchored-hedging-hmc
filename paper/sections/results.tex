@@ -1,16 +1,91 @@
-\section{Results}\label{sec:results}
-% Every item below is a placeholder. No text interpreting a result is written before the file exists.
-\begin{itemize}
-  \item \textbf{Control first (V1).} Expected: no separation between methods. Table below. \todo{interpretation after results/ exists.}
-  \item \textbf{Replication of the published configuration.} Before attributing anything to the anchor.
-  \item \textbf{The $\gamma$ path.} Out-of-sample frontier; ladder rungs marked; median and IQR over seeds.
-  \item \textbf{Delta profile.} $\varphi(x)$ across moneyness for variance HMC, $\gamma=0$, intermediate $\gamma$: does the departure from $\phivar$ far from the money survive anchoring?
-  \item \textbf{Where criteria separate (V2--V4).} Gain, if any, versus vol-of-vol and jump intensity.
-  \item \textbf{Residual-risk report.} For each $\gamma$: delta, residual variance, residual CVaR; the residual reported as a result, not omitted.
-  \item \textbf{Deep hedging comparison.} Equal tuning budget.
-\end{itemize}
-\restab{control-call}{\todo{caption from results: what, sample, $n$, one-sentence takeaway.}}
-\restab{pb-replication}{\todo{caption.}}
-\resfig{frontier}{\todo{caption.}}
-\resfig{delta-profile}{\todo{caption.}}
-\restab{ladder-v2-v4}{\todo{full benchmark ladder, including rows that beat the proposed method.}}
+\section{Registered results}\label{sec:results}
+
+\subsection{The two pure hedges are fit for the comparison}\label{sec:gates}
+Before any anchored result, each pure hedge was checked on validation paths against criteria written
+in advance. For the variance hedge the reference is the exact discrete-time locally risk-minimising
+hedge under GBM, computed on a grid. With hinge16 the price is within \nPriceErrMax\% of the reference
+and the remaining criteria are met (Table~\ref{tab:gate-var}); monomial bases fail the same criteria.
+The ES hedge lowers the out-of-sample local ES relative to the variance hedge in at least
+\nEsSeedsMin{} of 10 seeds in every cell (Table~\ref{tab:gate-es}).
+
+\subsection{Two hedges for one option}
+Table~\ref{tab:practice} shows the two pure hedges on the terminal P\&L. Under jumps they differ from
+the first date and in opposite directions for the two sides: the seller holds fewer shares under ES
+and the buyer is short more. Moving from the variance hedge to the ES hedge changes the ES of the
+terminal P\&L by \nPracMerSelEsChg\% for the seller and \nPracMerBuyEsChg\% for the buyer, and its
+standard deviation by \nPracMerSelStdChg\% and \nPracMerBuyStdChg\%. Without jumps the terminal ES of
+the two hedges is within \nGbmTermEsMax\% while the standard deviation still rises. The conflict
+between the criteria matters when the hedging error is skewed.
+
+\restab{practice}{The variance hedge and the ES hedge of the same call. Test paths, medians over 10
+seeds; P\&L per option at maturity. Descriptive. Source: \texttt{results/h1\_frontier.csv}.}
+
+\subsection{H1: the frontier}
+\resfig[width=\linewidth]{frontier-test}{Out-of-sample frontier traced by $\gamma$ in the four cells,
+test paths, median over 10 seeds with interquartile range. Horizontal axis: share of the variance cost
+of the ES hedge paid, $R_V$; vertical axis: share of its tail gain kept, $R_{ES}$. The shaded region is
+the H1 target; the marked point is $\hat\gamma$, frozen on validation paths.}
+
+H1 holds in \nHoneHolds{} of 4 cells (Table~\ref{tab:h1}, Figure~\ref{fig:frontier-test}). At
+$\hat\gamma$ the anchored hedge keeps between \nResLo{} and \nResHi{} of the tail gain of the ES hedge
+and pays between \nRvLo{} and \nRvHi{} of its variance cost; it has lower local ES than the variance
+hedge in every seed of every cell (sign test $p=\nSignP$). Separation was detectable in every cell
+(S1). The control passed (S2): the relative separation of the two pure hedges is \nSepOneSeller\% on
+V1 against \nSepTwoSeller\% on V2 for the seller, and \nSepOneBuyer\% against \nSepTwoBuyer\% for the
+buyer, the latter narrowly.
+
+\restab{h1}{H1 on test paths, 10 seeds. Source: \texttt{results/h1\_evaluation.csv}.}
+
+Three qualifications belong with the count.
+
+\emph{Size.} The four cells are not four effects of the same size (Table~\ref{tab:abs-change}). Under
+GBM the ES hedge lowers the local ES by \nGbmGainLo--\nGbmGainHi\% only: these two cells show the shape
+of the trade-off, not a material saving. Under jumps the gain is \nVfourSellerEsES\% for the seller and
+\nVfourBuyerEsES\% for the buyer. In that last cell the ES hedge buys its gain with
+\nVfourBuyerEsVar\% more local variance, and the anchored hedge obtains a \nVfourBuyerAnES\% gain with
+\nVfourBuyerAnVar\% more.
+
+\restab{abs-change}{The cells of Table~\ref{tab:h1} as changes relative to the variance hedge. Test
+paths, medians over 10 seeds.}
+
+\emph{$R_{ES}>1$.} Under GBM the anchored hedge has lower out-of-sample ES than the ES hedge itself.
+The ES hedge is fitted on a few hundred tail scenarios per date and overfits them; one is the ceiling
+of $R_{ES}$ in sample only. This is why the benchmark of H1b is needed.
+
+\emph{Local metric.} H1 is stated on the local, per-period ES and variance, which is what the programs
+optimise. On the terminal P\&L the trade is weaker: at $\hat\gamma$ the anchored hedge keeps
+\nTermResLo--\nTermResHi{} of the terminal ES gain of the ES hedge for \nTermRvLo--\nTermRvHi{} of its
+terminal variance cost under jumps (Table~\ref{tab:onehedge}; descriptive, no test attached).
+
+\restab{onehedge}{Merton jumps: terminal P\&L per option under the three hedges. Test paths, medians
+over 10 seeds. ES 97.5\% of the terminal P\&L is the capital proxy. Descriptive.}
+
+\subsection{H1b: not any regularisation}
+\resfig[width=\linewidth]{frontier-steelman}{The anchor against the ES program with a slope penalty
+(H1b), test paths, medians over 10 seeds. Each method is shown along its own grid, with the
+validation-selected point marked.}
+
+H1b holds in \nHonebHolds{} of 4 cells and is falsified for the GBM buyer (Table~\ref{tab:h1b},
+Figure~\ref{fig:frontier-steelman}). Two things follow.
+
+First, generic regularisation of the tail program does reproduce the out-of-sample improvement in ES
+over the unregularised ES hedge: the benchmark has $R_{ES}>1$ in every cell except the Merton buyer (Table~\ref{tab:h1b}). That the anchored hedge
+beats the ES hedge on ES is therefore evidence that the tail program overfits, not evidence for the
+anchor in particular.
+
+Second, generic regularisation does not remove the variance cost. The benchmark still pays between
+\nRegRvLo{} and \nRegRvHi{} of it and meets the conditions of H1 in no cell. What distinguishes the
+anchor from the benchmark is that it removes most of the variance cost while keeping the tail gain. For
+the GBM buyer, the cell with the thinnest tail and the smallest separation, the two are not
+distinguishable on the registered score.
+
+\restab{h1b}{H1b on test paths, 10 seeds. Source: \texttt{results/h1b\_evaluation.csv}.}
+
+\subsection{Prices}
+Table~\ref{tab:prices} reports the prices implied by the two pure hedges, as an illustration of
+\eqref{eq:priceid}. Under jumps the seller's ES price is above the variance price and the buyer's
+below; under GBM with monthly rebalancing the three nearly coincide and the buyer's is above. No claim
+is attached.
+
+\restab{prices}{Prices implied by the variance hedge and by the ES hedge of each side. Test run,
+medians over 10 seeds. Illustration of \eqref{eq:priceid}.}

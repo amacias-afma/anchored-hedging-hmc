@@ -1,11 +1,17 @@
-# Article skeleton. Figures/tables are copied from ../results/ by `make sync`, never by hand.
-RESULTS := ../results
-.PHONY: all sync pdf clean
-all: sync pdf
-sync:
+# Article draft. Every number, table and figure is generated, never typed:
+#   make assets  run the RiO deck generator (reads results/ and notebooks/) and copy its
+#                figures, tables and numbers.tex here; then build_extra.py for paper-only items
+#   make pdf     build main.pdf
+SLIDES := ../talk/rio2026/slides
+.PHONY: all assets pdf clean
+all: assets pdf
+assets:
+	cd $(SLIDES) && python3 build_assets.py
 	@mkdir -p figures tables
-	@for f in $(RESULTS)/figures/*.pdf; do [ -e "$$f" ] && cp "$$f" figures/ || true; done
-	@for f in $(RESULTS)/tables/*.tex;  do [ -e "$$f" ] && cp "$$f" tables/  || true; done
+	cp $(SLIDES)/figures/*.pdf figures/
+	cp $(SLIDES)/tables/*.tex tables/
+	cp $(SLIDES)/numbers.tex numbers.tex
+	python3 build_extra.py
 pdf:
 	latexmk -pdf -interaction=nonstopmode -halt-on-error main.tex
 clean:

@@ -1,14 +1,84 @@
 \section{Introduction}\label{sec:intro}
-% Argument: the institutional framing motivates the question; it is not the claim under test.
-\begin{itemize}
-  \item \textbf{Motivation from practice.} The same book is hedged on a dispersion criterion (variance of the replication error) and charged capital on a tail criterion; the gap is not measured.
-        \todo{institutional premises need primary sources before use: Basel trading-book revision to expected shortfall (BCBS d457); CCP margin models as tail-based. Both UNVERIFIED --- do not state as fact.}
-  \item \textbf{Mechanical point (needs no citation).} Each criterion leaves an exposure in the other that the optimised objective never reports. Under elliptical errors they coincide; they separate under discrete rebalancing, heavy tails and jumps.
-  \item \textbf{The published reading.} \citet{pochart2004shortfall} minimise local expected shortfall inside HMC and read the flatter hedge function (lower Gamma) as the economics of hedging extreme losses.
-  \item \textbf{The question.} How much of that flattening is economics, and how much is underdetermination of the shortfall objective away from the tail?
-  \item \textbf{Instrument.} An L1 anchor, weight $\gamma$, to the minimum-variance hedge. What survives anchoring is economics; what disappears was degeneracy.
-  \item \textbf{Deliverable.} The out-of-sample variance--CVaR frontier traced by $\gamma$, not one operating point. Both outcomes (flattening survives / does not) are reportable.
-  \item \textbf{Scope.} Hedging under incompleteness. No price result is claimed; the price gap appears only as a consequence of the hedge disagreement.
-  \item \textbf{Contributions, stated modestly.} The test of a published interpretation; the frontier; the replication of \citet{pochart2004shortfall}'s configuration. Not claimed: tail-criterion HMC and pricing by projection (theirs); priority for the anchor (2015 draft unpublished).
-  \item \textbf{Roadmap} \todo{one sentence per section once the text exists}.
-\end{itemize}
+
+A derivatives desk and the risk function of the same institution read one book with two criteria. The
+desk hedges to keep its daily P\&L stable, which in a least-squares setting means minimising the
+variance of the hedging error. Capital is charged on the tail: the Basel market-risk standard measures
+it by expected shortfall at a 97.5th percentile, one-tailed \citep[MAR33.3]{bcbs_mar33}. When the
+hedging error is symmetric and thin-tailed the two criteria select nearly the same hedge. When it is
+skewed, as under jumps or coarse rebalancing, they do not, and each leaves in the other an exposure
+that its own objective never reports: the variance hedge carries tail risk it does not measure, and
+the ES hedge adds variance it does not measure.
+
+Hedged Monte Carlo makes the disagreement concrete. \citet{potters2001hmc} price and hedge an option
+on simulated paths under the physical measure by minimising, date by date and backward from the payoff,
+the variance of the local hedging error over a finite basis. \citet{pochart2004shortfall} replace the
+quadratic criterion by a local shortfall criterion and show that the optimal hedge changes under fat
+tails. Both work backward from the payoff over a finite basis, with a different local objective, so
+the two hedges can be computed on the same paths and compared.
+
+\paragraph{The question.} The ES hedge lowers the tail and raises the variance. At the 97.5\% level
+only one scenario in forty enters the ES objective, so the program is free to move the hedge wherever
+those scenarios do not constrain it. We ask how much of the extra variance of the ES hedge buys tail
+protection out of sample, and how much is paid for nothing.
+
+\paragraph{The method.} We solve the ES program with an added $L_1$ penalty on the distance to the
+variance hedge, with weight $\gamma$. The distance is measured in the coordinates in which the excess
+variance of a hedge over the minimum is exactly a squared Euclidean norm
+(Proposition~\ref{prop:pythagoras}); the penalty takes the $L_1$ norm of the same vector. The problem
+remains one linear program per date. At $\gamma=0$ it is the ES hedge; above a finite threshold
+$\gamma^\star$ it is exactly the variance hedge (Proposition~\ref{prop:threshold}); and because the
+penalty is in currency, like ES, $\gamma$ is the inverse of a price per unit of ES
+(Section~\ref{sec:capital}). The construction comes from the authors' work on static liquidation
+\citeunv{macias2025static}.
+
+\paragraph{Why variance as the anchor.} Variance is a poor measure of risk: a quadratic criterion
+penalises profits and losses alike, as \citet{pochart2004shortfall} and \citetunv{godin2016cvar} both
+note. We do not use it as one. In the anchored program the risk is measured by expected shortfall,
+which looks only at the loss tail; variance enters as a distance to a reference hedge. That reference
+is the minimum-variance hedge of \citet{potters2001hmc}, which stands here for the hedge of the desk:
+it recovers the Black--Scholes hedge when returns are log-normal and trading is continuous, and departs
+from the Black--Scholes delta otherwise. It is also unique, and it comes with
+an exact accounting: the variance of any other hedge equals the minimum variance plus the variance of
+the difference between the two hedges (Proposition~\ref{prop:pythagoras}). The penalty on that
+difference is symmetric, and we say so (Section~\ref{sec:discussion}); an anchor built on a one-sided
+measure such as semivariance is left for later work.
+
+\paragraph{What we find.} The evidence is of two kinds, kept apart throughout.
+
+\emph{Registered.} For a European call under geometric Brownian motion (GBM) and Merton jumps, seller
+and buyer, hypothesis H1 was registered before the test paths were opened: at a weight $\hat\gamma$
+selected on validation paths, the anchored hedge keeps at least half of the out-of-sample tail gain of
+the ES hedge and pays at most half of its variance cost. H1 holds in \nHoneHolds{} of 4 settings: the
+anchored hedge keeps between \nResLo{} and \nResHi{} of the tail gain for between \nRvLo{} and
+\nRvHi{} of the variance cost (Table~\ref{tab:h1}). A second registered hypothesis, H1b, compares the
+anchor with a steelmanned benchmark, an ES program with a generic slope penalty that uses no variance
+information. The anchor is ahead in \nHonebHolds{} of 4 settings and cannot be separated from it for
+the GBM buyer (Table~\ref{tab:h1b}).
+
+\emph{Exploratory.} On validation paths, with the decision rule fixed before each run and the test set
+untouched, a linear blend of the variance and ES hedges performs comparably to the anchor: the anchor
+is ahead on the registered score in \nMixBehind{} of 4 settings and behind in \nMixAhead, and at
+maturity the blend saves more capital for the buyer. An exact $L_2$ anchor scores higher than the
+$L_1$ anchor in \nLtwoAhead{} of \nLtwoCells{} settings and is not slower to solve. Stability across
+training samples and robustness to execution noise give no general ordering between anchor and blend
+(Section~\ref{sec:exploratory}).
+
+\paragraph{What we claim, and what we do not.} We claim that most of the variance cost of the ES hedge
+buys no out-of-sample tail protection in these settings, that moving toward the variance hedge
+recovers it, and that the $L_1$ anchor does so in one linear program with an exact threshold and a
+capital-charge reading. We do not claim that the anchor beats a blend, that it is more stable, that
+$L_1$ is cheaper to solve than $L_2$, or that it is variance-efficient: the exact variance trade-off is
+the $L_2$ version. Between the anchor and the blend the numbers do not decide; the case for the anchor
+is structural (Section~\ref{sec:discussion}). \citet{pochart2004shortfall} read the flatter hedge they
+obtain as the economics of hedging extreme losses. We have not replicated their configuration (fixed
+shortfall threshold, their adaptive basis), and we make no statement about their result.
+
+\paragraph{Related work.} \todo{to be written after the reading pass. Candidates on the reading queue,
+none read yet and none relied on here: CVaR-based global hedging \citeunv{godin2016cvar}; deep hedging
+under convex risk measures \citeunv{buehler2019deep}; fragility of CVaR in optimisation
+\citeunv{lim2011fragility}; mean--risk--CVaR portfolio programs with $L_1$ terms.}
+
+\paragraph{Outline.} Section~\ref{sec:setup} states the recursion and the two criteria.
+Section~\ref{sec:method} gives the anchored program and its properties. Section~\ref{sec:design}
+records the design and the registration. Section~\ref{sec:results} reports the registered results and
+Section~\ref{sec:exploratory} the exploratory ones. Section~\ref{sec:discussion} discusses limits.

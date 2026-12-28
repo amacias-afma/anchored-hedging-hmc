@@ -1,10 +1,61 @@
 \section{Discussion}\label{sec:discussion}
-\begin{itemize}
-  \item \textbf{What the frontier says about the published interpretation.} Written only after results exist; one paragraph per outcome in the pre-registered list.
-  \item \textbf{Institutional argument} (named part, per the author's decision): the desk hedges on dispersion, risk charges capital on tail, and the gap is unmeasured. Needs primary sources \todo{BCBS d457; CCP margin models: both UNVERIFIED}; stated as motivation, not as a result.
-  \item \textbf{Choice of $\gamma$ is a preference.} What moving along the frontier costs on each axis.
-  \item \textbf{Limitations.} Synthetic generators; tail sample size; time consistency; shrinkage-toward-a-prior caveat and the $\gamma=0$ ablation; no price result; American case; sign bound.
-  \item \textbf{Declared conflicts.} Anchor is the authors' construction (2015 draft, unpublished: no priority claimed; ADIA Lab chapter); the paper tests \citet{pochart2004shortfall}; the anchored estimator is shrinkage, the artefact class the first author's earlier work warns about.
-  \item \textbf{Related work to place once read.} Godin; Augustyniak--Godin--Simard; Carbonneau--Godin; Secomandi; portfolio-side L1/CVaR work; CVaR fragility. All on the reading queue; none cited until read \citeunv{godin2016cvar}\citeunv{augustyniak2017}\citeunv{augustyniak2019}\citeunv{carbonneau2021nontranslation}\citeunv{secomandi2020quadratic}\citeunv{lim2011fragility}.
-  \item \textbf{Relation to the unpublished 2015 draft.} Out-of-sample evaluation absent there; present here, as in \citet{pochart2004shortfall}.
+
+\paragraph{What the evidence supports.} The variance hedge and the ES hedge of the same option differ,
+and the difference is measurable out of sample on both axes. Most of the variance that the ES hedge
+adds buys no tail protection out of sample: a hedge close to the variance hedge keeps most of the tail
+gain for about a third of the variance cost (H1, \nHoneHolds{} cells of 4). The $L_1$ anchor obtains such a
+hedge in one linear program, and a generic penalty on the tail program does not (H1b, \nHonebHolds{} cells of 4).
+
+\paragraph{What it does not support.} That the anchor is the only or the best way to obtain such a
+hedge. A blend of the two pure hedges performs comparably and an $L_2$ anchor scores higher on our
+metric, at the same computational cost. The anchor is not more stable than a blend in general, and
+with execution noise it does not match a cost-aware blend. These comparisons are exploratory; we
+report them because they are what a reader would ask first.
+
+\paragraph{Why the anchor, then.} The reasons are properties of the program, not measured advantages.
+(i) A threshold: above $\gamma^\star$ the solution is the variance hedge exactly, and below it a
+direction moves only if its marginal tail gain exceeds $\gamma$. A blend with any positive weight
+copies every move of the ES hedge; an $L_2$ anchor moves every direction. (ii) A price: $\gamma=1/k$,
+with $k$ the cost of a unit of ES in the desk's own objective. A blend weight and an $L_2$ weight have
+no such reading. (iii) One optimisation, which does not require the ES hedge to be solved and can
+carry constraints. Whether (iii) matters in practice is untested here. A reader who values none of
+the three should use the blend.
+
+\paragraph{A conjecture.} Under GBM and NIG, where the tail gain of the ES hedge is small, the anchor
+does better than the blend and better than the ES hedge itself; under Merton jumps, where the gain is
+large, anchor and blend are close. One reading is that the anchor filters what in the ES hedge is
+sampling noise, and tracks the blend when the tail gain is real. This was formed after the results and
+is not tested.
+
+\paragraph{Limits.}
+\begin{itemize}[nosep]
+  \item One payoff, one maturity and one tail level, on simulated paths with known dynamics. No market
+        data.
+  \item One basis. The $L_1$ norm of $W^\top(q-\qs)$ depends on the principal axes and hence on the
+        basis, and its scale grows with the number of basis functions; grids of $\gamma$ are not
+        comparable across bases.
+  \item The criterion is local and cross-sectional: the ES of the pooled one-period error, minimised
+        date by date. It is neither the conditional ES at each state nor the ES of the terminal P\&L,
+        and the terminal trade-off is weaker than the local one.
+  \item Training paths are shared between the validation and test runs of a seed; only the evaluation
+        paths differ.
+  \item The drift differs from the rate. Basis-restricted hedged Monte Carlo is then biased even under
+        GBM, and the anchor target inherits that bias; the comparison between criteria is made at a
+        common drift and a common basis, and the variance hedge is checked against the exact
+        discrete-time hedge at that drift.
+  \item The anchor inherits the symmetry of variance: a move away from the variance hedge is
+        charged the same whether it adds to gains or to losses. Risk is measured by ES; the distance
+        is not one-sided.
+  \item No transaction costs or illiquidity in the registered results.
+  \item The configuration of \citet{pochart2004shortfall} is not replicated. Our ES hedge optimises
+        the threshold and uses a different basis; the shape results of Section~\ref{sec:exploratory}
+        are descriptive and are not a test of their interpretation.
+  \item $\hat\gamma$ is selected by a statistical rule on validation paths. Its reading as a capital
+        charge is an interpretation.
 \end{itemize}
+
+\paragraph{Further work.} Two directions follow from the reading $\gamma=1/k$ and from the size of the
+unhedgeable residual: fitting the capital cost implied by observed prices, and real options, where the
+underlying project is not traded and the hedge is never perfect. Other criteria for the desk than the
+variance, including semivariance and worst-case measures, were suggested to us and are open. None of
+this has been computed.

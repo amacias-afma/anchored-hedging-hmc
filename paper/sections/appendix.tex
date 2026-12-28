@@ -1,0 +1,27 @@
+\section{Validation of the two pure hedges}\label{app:gates}
+
+\restab{gate-var}{Variance hedge with hinge16 against the exact discrete-time locally risk-minimising
+hedge under GBM ($\sigma=0.20$, $r=0.05$, at-the-money call, $T=1$), for $n$ hedging dates and drift
+$\mu$. Medians over 10 seeds, validation paths. The last row gives the thresholds written before the
+run.}
+
+\restab{gate-es}{ES hedge against the variance hedge, validation paths, medians over 10 seeds: ratio of
+local ES, ratio of local variance, root mean square of the $t$ statistics of the price condition, and
+seeds in which the ES hedge has the lower out-of-sample local ES.}
+
+Going from 12 to 52 hedging dates under GBM, the standard deviation of the terminal P\&L of the
+variance hedge falls by a factor \nStdRatioRebal{} ($\sqrt{52/12}=\nStdRatioTheory$), and the mid-life
+gap between the ES hedge and the variance hedge shrinks from \nGapSellerTwelve{} to
+\nGapSellerFiftyTwo{} for the seller and from \nGapBuyerTwelve{} to \nGapBuyerFiftyTwo{} for the buyer.
+
+\section{A two-direction example of the blend}\label{app:toy}
+
+\resfig[width=0.7\linewidth]{toy-blend}{A constructed two-direction example. Direction 1 buys tail at
+little variance; direction 2 costs variance and buys almost none. Illustration, not data.}
+
+Suppose the ES hedge differs from the variance hedge along two principal directions, one in which the
+tail gain per unit of variance is high and one in which it is low. The blend moves both in proportion:
+at equal weights it has $R_{ES}=\nToyBlendRes$ and $R_V=\nToyBlendRv$, inside the H1 target. The anchor
+moves only the first direction and has $R_{ES}=\nToyAnRes$ for $R_V=\nToyAnRv$. The example shows what
+the threshold of Proposition~\ref{prop:threshold} can do when the difference between the two hedges is
+sparse in the coordinates $W$. Whether it is sparse in the settings of this paper was not tested.

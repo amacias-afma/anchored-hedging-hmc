@@ -1,9 +1,78 @@
 \section{Setup}\label{sec:setup}
-% Argument: fix notation and the incompleteness setting before any method.
-\begin{itemize}
-  \item \textbf{Incompleteness.} Without perfect replication, no-arbitrage does not give a unique price and the residual risk is intrinsic; a criterion tied to preferences is needed \citep{pochart2004shortfall}. Non-constant volatility alone does not break completeness; a non-traded risk source, jumps, or discrete rebalancing does.
-  \item \textbf{Local error.} $\varepsilon = C_{t+1}e^{-r\Delta t} - C_t - \varphi_t\Delta S$; value block $C_t$ and hedge block $\varphi_t$ on function bases.
-  \item \textbf{Criteria.} Variance; CVaR$_\alpha$ at level $\alpha$; the lower partial moment at fixed $\Delta_0$ used by \citet{pochart2004shortfall}. State that the last two are different objectives.
-  \item \textbf{Notation.} $\gamma$ = anchor weight ($\gamma=0$ unanchored CVaR); $\alpha$ = tail level; $\phivar$ = minimum-variance hedge.
-  \item \textbf{Where criteria separate.} Elliptical coincidence; the $\tfrac12\Gamma(\Delta S)^2$ term under discrete rebalancing; skewness of the local error. \todo{skewness pre-test result: placeholder \placeholder{skewness-table}; decides whether the paper exists.}
-\end{itemize}
+
+\subsection{The local hedging error}
+Dates $t_0<t_1<\dots<t_n=T$ with step $\Delta t$, constant rate $r$. The underlying $S_t$ is simulated
+under the physical measure on $N$ paths $k=1,\dots,N$; no risk-neutral measure is assumed. The claim
+pays $H(S_T)$. At each date the value $C_t(S_t)$ and the hedge ratio $\varphi_t(S_t)$ are functions of
+the state. With $\Delta\tilde S_t = e^{-r\Delta t}S_{t+1}-S_t$, the discounted local hedging error of
+a position short the option and long $\varphi_t$ shares is
+\begin{equation}\label{eq:dW}
+  \Delta W_t \;=\; e^{-r\Delta t}C_{t+1}(S_{t+1}) - C_t(S_t) - \varphi_t(S_t)\,\Delta\tilde S_t .
+\end{equation}
+The seller's local loss is $L_t=+\Delta W_t$ and the buyer's is $L_t=-\Delta W_t$.
+
+\subsection{Finite basis and price condition}
+Value and hedge are linear in basis functions,
+$C_t(s)=\sum_{a=1}^{p}\theta_a K_a(s)$ and $\varphi_t(s)=\sum_{b=1}^{m}\psi_b B_b(s)$. On the paths,
+let $K\in\R^{N\times p}$ and $B\in\R^{N\times m}$ be the basis matrices at $S_t^{(k)}$,
+$y_k=e^{-r\Delta t}C_{t+1}(S^{(k)}_{t+1})$ with $C_{t+1}$ the function fitted at the previous step
+(the payoff at $T$), and $X=\mathrm{diag}(\Delta\tilde S_t)\,B$. Then
+\begin{equation}\label{eq:affine}
+  \Delta W \;=\; y - K\theta - X\psi \;=\; y - hq, \qquad h=[K,\;X],\quad q=(\theta,\psi).
+\end{equation}
+Expected shortfall is translation invariant, so minimising it over the value has no lower bound; the
+value has to be fixed by a separate condition. We impose the same one for every criterion:
+\begin{equation}\label{eq:price}
+  K^\top \Delta W = 0 ,
+\end{equation}
+the local error is orthogonal to every value basis function, the sample counterpart of
+$\E[\Delta W_t\mid S_t]=0$. The value basis contains the constant, so the error has zero sample mean.
+Condition~\eqref{eq:price} gives $\theta(\psi)=(K^\top K)^{-1}K^\top(y-X\psi)$, and with
+$M_K=I-K(K^\top K)^{-1}K^\top$,
+\begin{equation}\label{eq:proj}
+  \Delta W(\psi)=M_K\,(y-X\psi),
+\end{equation}
+affine in $\psi$. Every criterion below is a problem in $\psi$ alone, on the same paths, with the same
+bases and the same feasible set.
+
+\subsection{Two criteria}
+\paragraph{Variance.} The desk's hedge minimises the mean square of the local error,
+\begin{equation}\label{eq:var}
+  \qs=(\theta^{\mathrm{var}},\psi^{\mathrm{var}})\in\arg\min_{q}\ \tfrac1N\lVert y-hq\rVert_2^2 ,
+\end{equation}
+the least-squares problem of \citet{potters2001hmc}. Its normal equations are $K^\top\Delta W=0$
+and $X^\top\Delta W=0$: the first is \eqref{eq:price}, which therefore holds without being imposed, and
+the minimised mean square is a variance. The criterion is local, one period at a time. It is not the
+global variance-optimal hedge of \citetunv{schweizer1995variance}, which minimises the variance of
+the terminal net loss. It does not depend on the side.
+
+\paragraph{Expected shortfall.} By the representation of \citetunv{rockafellar2000cvar}, the sample ES
+at level $\alpha$ of the local loss $L=\pm\Delta W$ is minimised by the linear program
+\begin{equation}\label{eq:es}
+  \min_{\psi,\,v,\,u}\ v+\frac{1}{(1-\alpha)N}\sum_{k=1}^{N}u_k
+  \quad\text{s.t.}\quad u_k\ge L_k(\psi)-v,\quad u_k\ge 0 ,
+\end{equation}
+with $L(\psi)=\pm M_K(y-X\psi)$ from \eqref{eq:proj}. Here \eqref{eq:price} binds and fixes the value;
+the criterion acts on the hedge only. The hedge and the value depend on the side.
+\citet{pochart2004shortfall} minimise a shortfall with a fixed threshold inside the same recursion;
+\eqref{eq:es} optimises the threshold $v$.
+
+Two properties of \eqref{eq:es} matter for what follows. First, the ES is that of the
+\emph{cross-section} of local losses at date $t$, pooled over all $S_t^{(k)}$, not the conditional ES
+at each state; there is no tower property for ES and the two differ. Second, only the scenarios beyond
+the cross-sectional VaR enter the objective, about $(1-\alpha)N$ of them. Hedge basis functions
+supported where no such scenario lies are not identified by \eqref{eq:es}.
+
+\subsection{Price: a consequence, not a result}
+We make no claim about prices. For orientation, taking conditional expectations of \eqref{eq:dW} under
+$\E[\Delta W_t\mid S_t]=0$ for two criteria at the same date gives the identity
+\begin{equation}\label{eq:priceid}
+  C^{\ES}_t-C^{\mathrm{var}}_t
+  = e^{-r\Delta t}\,\E\!\left[C^{\ES}_{t+1}-C^{\mathrm{var}}_{t+1}\,\middle|\,S_t\right]
+  -\bigl(\varphi^{\ES}_t-\varphi^{\mathrm{var}}_t\bigr)\,\E\!\left[\Delta\tilde S_t\,\middle|\,S_t\right].
+\end{equation}
+The criterion moves the price only through the hedge gap times the expected discounted gain of the
+underlying, of order $(\mu-r)\Delta t$ per date; with drift equal to $r$ every criterion and side gives
+the same price. A band with the seller's ES price above and the buyer's below the variance price is
+therefore not a property of ES as such: it requires the seller's ES hedge to sit below the variance
+hedge and the buyer's above. Table~\ref{tab:prices} shows both cases.

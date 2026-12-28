@@ -1,0 +1,97 @@
+\section{Exploratory results}\label{sec:exploratory}
+
+Nothing in this section was registered as a hypothesis and none of it used the test set. Each study
+ran on validation paths with its decision rule committed before the run; parameters were selected on
+validation set A and scored on a fresh set B, over 10 seeds unless stated. A method is ``ahead'' in a
+cell when its score is higher in at least 9 of 10 seeds. The studies were chosen one after another in
+the light of the previous results, so they carry forking-paths risk and are reported as descriptions,
+nulls included. Counts are in the Disclosure.
+
+\subsection{The anchor against a blend}
+\resfig[width=\linewidth]{frontier-blend}{The anchor and the per-date blend on validation set B,
+medians over 10 seeds; parameters selected on set A. Exploratory.}
+
+By Remark~\ref{rem:blend} a blend reaches the H1 target in sample. Out of sample it does as well
+(Figure~\ref{fig:frontier-blend}). On the local score the anchor is ahead of the blend in \nMixBehind{}
+of \nBlendCells{} cells and behind for the Merton seller, where it has the higher score in
+\nBlendMerSelWins{} of 10 seeds. For the Merton buyer the anchor is ahead in \nBlendMerBuyWins{} of 10
+seeds by a median of \nBlendMerBuyDiff{} in score. The clear margins are under GBM, where the ES hedge
+overfits and the blend inherits a share of everything it does.
+
+A third setting with symmetric normal-inverse-Gaussian (NIG) returns was added after the Merton result
+was known; it is an added cell, not a replacement. There the tail gain of the ES hedge is small
+(\nNigGainLo--\nNigGainHi\%), as under GBM, and the anchor has the higher score in \nBlendNigBuyWins{}
+of 10 seeds for the buyer and \nBlendNigSelWins{} of 10 for the seller.
+
+At maturity the ordering depends on the side (Tables~\ref{tab:capital} and~\ref{tab:capital-diff}). With
+capital measured by the ES at 97.5\% of the terminal P\&L, the blend saves more capital than the anchor
+for the buyer in \nCapBlendBuyerCells{} of 3 settings, and the anchor more than the blend for the
+seller in \nCapAnchorSellerCells{} of 3, with the Merton seller mixed. Per option under Merton, the
+seller's capital falls by \nCapSelEsAbs{} with the ES hedge, \nCapSelAnAbs{} with the anchor and
+\nCapSelMixAbs{} with the blend, against a price of \nCapPrice.
+
+\restab[\scriptsize]{capital}{Capital (ES 97.5\% of the terminal P\&L), standard deviation and initial
+hedge. Levels per option for the variance hedge; changes relative to it for the others, paired by seed,
+medians over 10 seeds. Validation set B. $^{*}$NIG was added after the Merton result was known.
+Exploratory.}
+
+\restab{capital-diff}{Anchor minus blend at maturity, in percentage points of the change relative to
+the variance hedge, paired by seed. Validation set B. Exploratory.}
+
+We conclude that these data do not separate the anchor from the blend. The split by side was read off
+the results and is not a tested hypothesis.
+
+\subsection{$L_1$ against $L_2$}
+The exact $L_2$ anchor of Section~\ref{sec:l2} has a higher score than the $L_1$ anchor in
+\nLtwoAhead{} of \nLtwoCells{} cells and a lower one in \nLtwoBehind{} (the GBM seller). Solved with the
+same interior-point solver, the two take about the same time from \nTimeNmin{} to \nTimeNmax{}
+scenarios: the ratio of $L_2$ to $L_1$ time lies between \nTimeRatioLo{} and \nTimeRatioHi{}
+(Table~\ref{tab:timing}). There is no cost argument for $L_1$ over $L_2$ in this problem, and no
+performance argument either. What $L_1$ offers is the threshold of Proposition~\ref{prop:threshold} and
+the reading of Section~\ref{sec:capital}.
+
+\restab{timing}{Seconds per 12-date recursion, $L_1$ and $L_2$ anchors solved with the same solver
+(Clarabel), Merton setting, training paths, median over seeds. Timings only; nothing is evaluated.}
+
+\subsection{Other regularisers}
+Before the blend, the benchmark of H1b was widened on validation paths to other penalties. Penalties
+that do not target the variance hedge (an $L_1$ norm of $W^\top q$ without a centre, total variation)
+leave the frontier between the two pure hedges; penalties on raw coefficients do worse than the same
+penalty in the coordinates $W$. An anchor on the hedge function rather than on the coefficients scores
+above the $W$ anchor for the buyers and below it for the sellers. Details are in the repository
+(\texttt{research/regularisers-exploratory.md}).
+
+\subsection{Stability across training samples}
+With \nStabSeeds{} training samples, we compared the dispersion of the fitted hedge function across
+samples for the anchor and for the blend of equal capital. Of \nStabCounted{} cases counted under the
+rule, the anchor is more stable in \nStabAnchor, the blend in \nStabBlend, and there is no clear
+difference in \nStabUnclear. The rule required two thirds for an ordering: there is none. In
+\nStabUnmatched{} further cases, for the seller at small $\gamma$, no blend had the same capital as the
+anchor, whose capital on the selection paths was below that of every blend.
+
+\subsection{Execution noise}
+In the static-liquidation problem from which the anchor comes, the variance block carries the
+covariance of execution costs. We asked whether, with a random proportional cost on every rebalancing,
+an anchor given that cost only through a covariance matches a blend whose ES program simulates the
+cost. The rule asked for equivalence within a tolerance, or the anchor ahead, in four fifths of the
+combinations in which the cost moved the hedges. It was met in \nExecEqOrBetter{} of \nExecMoved. At the
+largest cost, \nExecHiCost\%, it was met in \nExecHiEqOrBetter{} of \nExecHiMoved{} and the blend was
+ahead in \nExecHiBlend. The equivalence is not supported, and execution costs give no case for the
+anchor over a cost-aware blend.
+
+\subsection{Shape of the hedge}
+On training paths, descriptively (Table~\ref{tab:greeks}): under jumps the ES hedge of the seller is
+flatter than the variance hedge out of the money and near maturity, and the ES hedge of the buyer
+concentrates its slope at the strike, with almost none in the money. The anchored hedge keeps the
+level of the ES hedge and restores the slope of the variance hedge away from the strike. The
+sensitivities of the ES hedge scatter across seeds more than those of the variance hedge; the anchor
+reduces the scatter in most cells, not all.
+
+\restab{greeks}{Sensitivities of the fitted hedge and price under Merton jumps, medians over 10 seeds,
+training paths. Exploratory. Source: \texttt{notebooks/greeks\_summary.csv}.}
+
+\subsection{Early exercise}
+A first look at an American put, on training paths only: the criterion moves the price level under
+jumps (the seller's from \nAmSelVar{} to \nAmSelEs{} with the ES hedge) and the exercise boundary by at
+most \nAmBndMax{} in spot; anchor and per-date blend prices are within \nAmAnMixGap. The time
+consistency of ES-based exercise is open.
