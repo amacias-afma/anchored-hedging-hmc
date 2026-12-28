@@ -9,12 +9,12 @@ skewed, as under jumps or coarse rebalancing, they do not, and each leaves in th
 that its own objective never reports: the variance hedge carries tail risk it does not measure, and
 the ES hedge adds variance it does not measure.
 
-Hedged Monte Carlo makes the disagreement concrete. \citetunv{potters2001hmc} price and hedge an option
+Hedged Monte Carlo makes the disagreement concrete. \citet{potters2001hmc} price and hedge an option
 on simulated paths under the physical measure by minimising, date by date and backward from the payoff,
 the variance of the local hedging error over a finite basis. \citet{pochart2004shortfall} replace the
 quadratic criterion by a local shortfall criterion and show that the optimal hedge changes under fat
-tails. Both are the same recursion with a different objective, so the two hedges can be computed on
-the same paths and compared.
+tails. Both work backward from the payoff over a finite basis, with a different local objective, so
+the two hedges can be computed on the same paths and compared.
 
 \paragraph{The question.} The ES hedge lowers the tail and raises the variance. At the 97.5\% level
 only one scenario in forty enters the ES objective, so the program is free to move the hedge wherever
@@ -31,17 +31,17 @@ penalty is in currency, like ES, $\gamma$ is the inverse of a price per unit of 
 (Section~\ref{sec:capital}). The construction comes from the authors' work on static liquidation
 \citeunv{macias2025static}.
 
-\paragraph{Why variance as the anchor.} Variance is a poor measure of risk: it treats gains and losses
-alike. We do not use it as one. In the anchored program the risk is measured by expected shortfall,
+\paragraph{Why variance as the anchor.} Variance is a poor measure of risk: a quadratic criterion
+penalises profits and losses alike, as \citet{pochart2004shortfall} and \citetunv{godin2016cvar} both
+note. We do not use it as one. In the anchored program the risk is measured by expected shortfall,
 which looks only at the loss tail; variance enters as a distance to a reference hedge. That reference
-is the minimum-variance hedge, which stands here for the hedge of the desk: it extends the delta hedge
-to incomplete markets and reduces to it in the Black--Scholes limit
-\citeunv{schweizer1995variance,potters2001hmc}; under jumps it is not the Black--Scholes delta. It is
-also unique, and it comes with an exact accounting: the variance of any other hedge equals the minimum
-variance plus the variance of the difference between the two hedges
-(Proposition~\ref{prop:pythagoras}). The penalty on that difference is symmetric, and we say so
-(Section~\ref{sec:discussion}); an anchor built on a one-sided measure such as semivariance is left
-for later work.
+is the minimum-variance hedge of \citet{potters2001hmc}, which stands here for the hedge of the desk:
+it recovers the Black--Scholes hedge when returns are log-normal and trading is continuous, and departs
+from the Black--Scholes delta otherwise. It is also unique, and it comes with
+an exact accounting: the variance of any other hedge equals the minimum variance plus the variance of
+the difference between the two hedges (Proposition~\ref{prop:pythagoras}). The penalty on that
+difference is symmetric, and we say so (Section~\ref{sec:discussion}); an anchor built on a one-sided
+measure such as semivariance is left for later work.
 
 \paragraph{What we find.} The evidence is of two kinds, kept apart throughout.
 

@@ -40,10 +40,11 @@ bases and the same feasible set.
 \begin{equation}\label{eq:var}
   \qs=(\theta^{\mathrm{var}},\psi^{\mathrm{var}})\in\arg\min_{q}\ \tfrac1N\lVert y-hq\rVert_2^2 ,
 \end{equation}
-the least-squares problem of \citetunv{potters2001hmc}. Its normal equations are $K^\top\Delta W=0$
+the least-squares problem of \citet{potters2001hmc}. Its normal equations are $K^\top\Delta W=0$
 and $X^\top\Delta W=0$: the first is \eqref{eq:price}, which therefore holds without being imposed, and
-the minimised mean square is a variance. This is the local risk-minimising hedge in the sense of
-\citetunv{schweizer1995variance}. It does not depend on the side.
+the minimised mean square is a variance. The criterion is local, one period at a time. It is not the
+global variance-optimal hedge of \citetunv{schweizer1995variance}, which minimises the variance of
+the terminal net loss. It does not depend on the side.
 
 \paragraph{Expected shortfall.} By the representation of \citetunv{rockafellar2000cvar}, the sample ES
 at level $\alpha$ of the local loss $L=\pm\Delta W$ is minimised by the linear program

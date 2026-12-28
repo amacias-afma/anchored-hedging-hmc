@@ -60,3 +60,18 @@ Whalley & Wilmott; static hedging of barriers; MAR50. Statements about Pochart &
 limited to: they replace the quadratic criterion by a local shortfall criterion with a fixed threshold
 inside the same recursion, the hedge changes under fat tails, and they read the flatter hedge as the
 economics of hedging extreme losses. These come from working-notes §16, not from a fresh reading.
+
+## Reading pass 2026-12-28 (draft v1)
+
+Seven PDFs supplied by the Lead; versions in `references/pdfs-INDEX.md`, claims and locations in
+`references/reading-map.md`.
+
+- VERIFIED (read in full, preprint versions): `potters2001hmc`, `pochart2004shortfall`. Cited without flag.
+- PASSAGE READ (the supporting passage only): `schweizer1995variance`, `rockafellar2000cvar`,
+  `merton1976jumps`, `godin2016cvar`. Still cited with the red flag: the scope rule above asks for a
+  full reading, and whether a passage-level reading clears the flag is for the Lead to decide.
+- Abstract and introduction only: `buehler2019deep` (Related-work placeholder).
+- Corrections made to the text: Schweizer (1995) was cited for the local risk-minimising hedge and for
+  the Black-Scholes limit; it supports neither and both uses were removed. "The same recursion" for
+  Pochart and Bouchaud was reworded.
+- Still not retrieved: `lim2011fragility`; `macias2025static` and `bcbs_mar33` are not in the folder.
