@@ -73,10 +73,19 @@ is structural (Section~\ref{sec:discussion}). \citet{pochart2004shortfall} read 
 obtain as the economics of hedging extreme losses. We have not replicated their configuration (fixed
 shortfall threshold, their adaptive basis), and we make no statement about their result.
 
-\paragraph{Related work.} \todo{to be written after the reading pass. Candidates on the reading queue,
-none read yet and none relied on here: CVaR-based global hedging \citeunv{godin2016cvar}; deep hedging
-under convex risk measures \citeunv{buehler2019deep}; fragility of CVaR in optimisation
-\citeunv{lim2011fragility}; mean--risk--CVaR portfolio programs with $L_1$ terms.}
+\paragraph{Related work.} The paper belongs to the Hedged Monte Carlo line: \citet{potters2001hmc} for
+the variance criterion and \citet{pochart2004shortfall} for a local shortfall criterion. Our ES program
+differs from the latter in that the threshold is optimised together with the hedge, through the
+representation of \citetunv{rockafellar2000cvar}, instead of being fixed. Outside that line the tail
+of the hedging error is usually controlled globally, at maturity. \citetunv{godin2016cvar} minimises
+the CVaR of the terminal hedging error under transaction costs by dynamic programming; he classes
+date-by-date criteria such as ours as local and names myopia as their flaw, and his benchmarks include
+global quadratic and semi-quadratic hedging. \citetunv{buehler2019deep} train neural-network strategies
+under convex risk measures, expected shortfall among them, in the presence of frictions. Both take one
+criterion as the objective; the anchor puts two in one program. We make no numerical comparison with
+either, and our criterion is local: its trade-off at maturity is weaker than the local one
+(Section~\ref{sec:discussion}). The portfolio literature on mean--risk programs with CVaR, and on the
+sensitivity of CVaR optimisation to sampling error, is on our reading queue and is not relied on here.
 
 \paragraph{Outline.} Section~\ref{sec:setup} states the recursion and the two criteria.
 Section~\ref{sec:method} gives the anchored program and its properties. Section~\ref{sec:design}

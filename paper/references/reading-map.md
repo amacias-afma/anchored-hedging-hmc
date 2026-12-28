@@ -50,3 +50,16 @@ done on the text extracted from the PDFs in the shared drive (formulas partly ga
 `carbonneau2021nontranslation`, `secomandi2020quadratic`. Schweizer (1988, 1991) and the Bouchaud-Potters
 book are named by the sources above and would be needed to cite local risk-minimisation or the proof
 of the Black-Scholes limit.
+
+## Related-work paragraph (added 2026-12-28)
+
+| Claim in the draft | Key | Status | Where in the source | Date |
+|---|---|---|---|---|
+| Minimises the CVaR of the terminal hedging error under transaction costs by dynamic programming | `godin2016cvar` | PASSAGE READ | Abstract, p. 1 | 2026-12-28 |
+| Classes date-by-date criteria as local and names myopia as their flaw | `godin2016cvar` | PASSAGE READ | Sec. 1, p. 2 | 2026-12-28 |
+| Benchmarks include global quadratic and semi-quadratic hedging | `godin2016cvar` | PASSAGE READ (headings and first lines of Sec. 4.2 only) | Sec. 4.2 | 2026-12-28 |
+| Neural-network strategies under convex risk measures, with frictions | `buehler2019deep` | PASSAGE READ | Abstract, p. 1; Sec. 1, p. 2 | 2026-12-28 |
+| Expected shortfall is among the risk measures covered | `buehler2019deep` | PASSAGE READ (one sentence located by search) | Sec. 3, around eq. (3.5) | 2026-12-28 |
+| "Both take one criterion as the objective" | both | Inference from the two abstracts, not a statement of either source | – | 2026-12-28 |
+
+`lim2011fragility` was dropped from the text: not retrieved.
