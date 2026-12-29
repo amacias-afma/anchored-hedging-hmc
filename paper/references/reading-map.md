@@ -147,3 +147,7 @@ Black-Scholes.
   W'(q - q*), not about q, so the two statements are compatible. The chapter says the method first
   appeared in the first author's 2014 PhD thesis (IMPA); the draft's Conflicts line mentions only a 2015
   draft.
+
+Added 2026-12-29 (Lead): the Conflicts line now names the 2014 PhD thesis. The source for that statement
+is the chapter (`macias2025static`, end of Sec. 2.1, p. 55, and its reference [4]); the thesis itself was
+not retrieved and has no bib key.
