@@ -47,7 +47,10 @@ The exact $L_2$ anchor of Section~\ref{sec:l2} has a higher score than the $L_1$
 same interior-point solver, the two take about the same time from \nTimeNmin{} to \nTimeNmax{}
 scenarios: the ratio of $L_2$ to $L_1$ time lies between \nTimeRatioLo{} and \nTimeRatioHi{}
 (Table~\ref{tab:timing}). There is no cost argument for $L_1$ over $L_2$ in this problem, and no
-performance argument either. What $L_1$ offers is the threshold of Proposition~\ref{prop:threshold} and
+performance argument either. The chapter in which the anchor was introduced chose the $L_1$ norm
+to keep a large liquidation problem linear and cheap to solve \citeunv{macias2025static}; we do not
+find that advantage in the hedging problem of this paper at the sizes of Table~\ref{tab:timing}, and
+we make no statement about the liquidation problem. What $L_1$ offers is the threshold of Proposition~\ref{prop:threshold} and
 the reading of Section~\ref{sec:capital}.
 
 \restab{timing}{Seconds per 12-date recursion, $L_1$ and $L_2$ anchors solved with the same solver

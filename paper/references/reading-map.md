@@ -63,3 +63,34 @@ of the Black-Scholes limit.
 | "Both take one criterion as the objective" | both | Inference from the two abstracts, not a statement of either source | – | 2026-12-28 |
 
 `lim2011fragility` was dropped from the text: not retrieved.
+
+## Second pass, 2026-12-29
+
+`godin2016cvar` read in full (accepted manuscript, 34 pages): now VERIFIED, cited without flag. The four
+claims above stand. Located: global CVaR problem, eq. (3), p. 6; local/global split and myopia, Sec. 1,
+p. 2; quadratic penalty "sanctions both gains and losses", Sec. 1 p. 2 and Sec. 4.2.4 p. 17; benchmarks,
+Sec. 4.2, pp. 16-18; dynamic programming, Lemma 2.2, pp. 8-9.
+
+Not used in the draft, relevant to it:
+- Sec. 3, pp. 10-12: a sequence of conditional CVaRs is not time-consistent in general (after Boda and
+  Filar); a counter-example is in his Appendix C. Our criterion is a date-by-date ES of the pooled local
+  error. A referee may raise this against the Limits paragraph.
+- Tables 2 and 4, pp. 19-21: his CVaR-minimising hedge has a lower CVaR and a higher RMSE than global
+  quadratic hedging, and global semi-quadratic hedging comes second on CVaR. This is the same trade-off
+  as ours, at maturity, and bears on the semivariance line. No figure from those tables is in the draft.
+- He takes the CVaR representation from Rockafellar and Uryasev (2002), the version for general
+  distributions, not the 2000 paper we cite.
+
+| Claim in the draft | Key | Status | Where in the source | Date |
+|---|---|---|---|---|
+| The anchor comes from the authors' work on static liquidation | `macias2025static` | PASSAGE READ; content confirmed by the Lead (author) on 2026-11-08 | Sec. 2.7.2, eqs. (2.26)-(2.30), pp. 71-72; Proposition 2.7.1 | 2026-12-29 |
+| That chapter chose the L1 norm to keep a large problem linear and cheap to solve | `macias2025static` | PASSAGE READ | Sec. 2.7.1, p. 71 (quadratic term makes the problem harder to solve); Remark 2.7.2 and Sec. 2.7.3, pp. 72-73 | 2026-12-29 |
+
+Consistency between papers: the chapter gives computational cost as the reason for L1; this paper finds
+no cost difference between L1 and L2 in its own problem. The draft now says both and limits its statement
+to the hedging problem. The chapter's objective is the convex combination gamma F + (1 - gamma) times the
+distance; this paper writes ES + gamma times the distance. The two gammas are not the same parameter.
+PDF held: the copy the Lead attached in the working session (33 pages), not in the shared folder.
+
+Cross-check with the material filed on 2026-09-13: the Lead stated on 2026-12-29 that the paper does not
+contradict it. Not checked independently here (the filed documents are not in this project).

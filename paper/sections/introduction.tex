@@ -32,7 +32,7 @@ penalty is in currency, like ES, $\gamma$ is the inverse of a price per unit of 
 \citeunv{macias2025static}.
 
 \paragraph{Why variance as the anchor.} Variance is a poor measure of risk: a quadratic criterion
-penalises profits and losses alike, as \citet{pochart2004shortfall} and \citetunv{godin2016cvar} both
+penalises profits and losses alike, as \citet{pochart2004shortfall} and \citet{godin2016cvar} both
 note. We do not use it as one. In the anchored program the risk is measured by expected shortfall,
 which looks only at the loss tail; variance enters as a distance to a reference hedge. That reference
 is the minimum-variance hedge of \citet{potters2001hmc}, which stands here for the hedge of the desk:
@@ -77,7 +77,7 @@ shortfall threshold, their adaptive basis), and we make no statement about their
 the variance criterion and \citet{pochart2004shortfall} for a local shortfall criterion. Our ES program
 differs from the latter in that the threshold is optimised together with the hedge, through the
 representation of \citetunv{rockafellar2000cvar}, instead of being fixed. Outside that line the tail
-of the hedging error is usually controlled globally, at maturity. \citetunv{godin2016cvar} minimises
+of the hedging error is usually controlled globally, at maturity. \citet{godin2016cvar} minimises
 the CVaR of the terminal hedging error under transaction costs by dynamic programming; he classes
 date-by-date criteria such as ours as local and names myopia as their flaw, and his benchmarks include
 global quadratic and semi-quadratic hedging. \citetunv{buehler2019deep} train neural-network strategies
