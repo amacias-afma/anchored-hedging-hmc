@@ -1,5 +1,6 @@
 % Only fields recorded in research/literature.md or research/working-notes.md s13/s16 are entered.
 % Missing fields are deliberately missing, not guessed. Status of every key: REFERENCES-STATUS.md.
+% Reading records live in the field `internalnote`, which no bibliography style prints.
 % Key format: <firstauthor><year><keyword>. Only VERIFIED keys may be cited with \citep; the rest use \citeunv.
 
 @article{pochart2004shortfall,
@@ -10,7 +11,7 @@
   volume  = {4},
   number  = {5},
   pages   = {607--618},
-  note    = {arXiv cond-mat/0308570v1 (27 Aug 2003). VERIFIED: preprint re-read in full 2026-12-28}
+  internalnote    = {arXiv cond-mat/0308570v1 (27 Aug 2003). VERIFIED: preprint re-read in full 2026-12-28}
 }
 
 @incollection{macias2025static,
@@ -23,7 +24,7 @@
   chapter   = {2},
   pages     = {53--85},
   doi       = {10.1142/9789819813049_0002},
-  note      = {Open access (CC BY-NC). VERIFIED: published chapter read in full 2026-12-29}
+  internalnote      = {Open access (CC BY-NC). VERIFIED: published chapter read in full 2026-12-29}
 }
 
 @article{buehler2019deep,
@@ -35,37 +36,42 @@
   pages   = {1271--1291},
   year    = {2019},
   doi     = {10.1080/14697688.2019.1571683},
-  note    = {VERIFIED: arXiv 1802.03042v1 (8 Feb 2018) read in full 2026-12-29}
+  internalnote    = {VERIFIED: arXiv 1802.03042v1 (8 Feb 2018) read in full 2026-12-29}
 }
 
-@misc{godin2016cvar,
-  author = {Godin, F.},
-  title  = {Minimizing {CVaR} in global dynamic hedging with transaction costs},
-  year   = {2016},
-  note   = {Quantitative Finance, to appear (accepted manuscript, v3 May 2015, stamped 23 January 2016; volume and pages not recorded). VERIFIED: manuscript read in full 2026-12-29}
+@article{godin2016cvar,
+  author  = {Godin, F.},
+  title   = {Minimizing {CVaR} in global dynamic hedging with transaction costs},
+  journal = {Quantitative Finance},
+  volume  = {16},
+  number  = {3},
+  pages   = {461--475},
+  year    = {2016},
+  doi     = {10.1080/14697688.2015.1054865},
+  internalnote = {Record checked 2026-12-29 (EconPapers, IDEAS/RePEc). VERIFIED: accepted manuscript (v3 May 2015, stamped 23 January 2016) read in full 2026-12-29; page numbers in the reading map are those of the manuscript}
 }
 
 @misc{augustyniak2017,
   author = {Augustyniak, M. and Godin, F. and Simard, C.},
   year   = {2017},
-  note   = {Quantitative Finance; title TODO. UNVERIFIED: reading queue}
+  internalnote   = {Quantitative Finance; title TODO. UNVERIFIED: reading queue}
 }
 
 @misc{augustyniak2019,
   author = {Augustyniak, M. and Godin, F. and Simard, C.},
   year   = {2019},
-  note   = {Journal of Economic Dynamics and Control; title TODO. UNVERIFIED: reading queue}
+  internalnote   = {Journal of Economic Dynamics and Control; title TODO. UNVERIFIED: reading queue}
 }
 
 @misc{carbonneau2021nontranslation,
   author = {Carbonneau, A. and Godin, F.},
-  note   = {Non-translation-invariant risk measures, arXiv 2107.11340; title and year TODO. UNVERIFIED: reading queue}
+  internalnote   = {Non-translation-invariant risk measures, arXiv 2107.11340; title and year TODO. UNVERIFIED: reading queue}
 }
 
 @misc{secomandi2020quadratic,
   author = {Secomandi, N.},
   title  = {Quadratic Hedging and Optimization of Option Exercise Policies},
-  note   = {arXiv 2001.05788; year TODO. UNVERIFIED: reading queue}
+  internalnote   = {arXiv 2001.05788; year TODO. UNVERIFIED: reading queue}
 }
 
 @article{lim2011fragility,
@@ -76,7 +82,7 @@
   number  = {3},
   pages   = {163--171},
   year    = {2011},
-  note    = {Record checked 2026-11-08 (IAOR); not read}
+  internalnote    = {Record checked 2026-11-08 (IAOR); not read}
 }
 
 @article{rockafellar2000cvar,
@@ -87,7 +93,7 @@
   number  = {3},
   pages   = {21--41},
   year    = {2000},
-  note    = {VERIFIED: authors' manuscript dated 5 September 1999 read in full 2026-12-29}
+  internalnote    = {VERIFIED: authors' manuscript dated 5 September 1999 read in full 2026-12-29}
 }
 
 @article{schweizer1995variance,
@@ -99,7 +105,7 @@
   pages   = {1--32},
   year    = {1995},
   doi     = {10.1287/moor.20.1.1},
-  note    = {VERIFIED: Bonn Discussion Paper B-247, version of 4 May 1995, read in full 2026-12-29}
+  internalnote    = {VERIFIED: Bonn Discussion Paper B-247, version of 4 May 1995, read in full 2026-12-29}
 }
 
 @article{potters2001hmc,
@@ -110,7 +116,7 @@
   number  = {3},
   pages   = {517--525},
   year    = {2001},
-  note    = {arXiv cond-mat/0008147v1 (9 Aug 2000). VERIFIED: preprint read in full 2026-12-28}
+  internalnote    = {arXiv cond-mat/0008147v1 (9 Aug 2000). VERIFIED: preprint read in full 2026-12-28}
 }
 
 @article{merton1976jumps,
@@ -121,12 +127,13 @@
   number  = {1--2},
   pages   = {125--144},
   year    = {1976},
-  note    = {VERIFIED: journal version read in full 2026-12-29}
+  internalnote    = {VERIFIED: journal version read in full 2026-12-29}
 }
 
 @misc{bcbs_mar33,
   author = {{Basel Committee on Banking Supervision}},
   title  = {Basel Framework, MAR33: Internal models approach: capital requirements calculation},
-  note   = {Version effective 1 January 2023. MAR33.3 (ES at 97.5th percentile, one-tailed) and MAR33.4 (10-day base horizon) read 2026-11-08},
+  note   = {Version effective 1 January 2023},
+  internalnote = {MAR33.3 (ES at 97.5th percentile, one-tailed) and MAR33.4 (10-day base horizon) read 2026-11-08},
   url    = {https://www.bis.org/committees/bcbs/basel-framework/81333/chapter-no-footnotes.pdf}
 }
