@@ -42,11 +42,16 @@ bases and the same feasible set.
 \end{equation}
 the least-squares problem of \citet{potters2001hmc}. Its normal equations are $K^\top\Delta W=0$
 and $X^\top\Delta W=0$: the first is \eqref{eq:price}, which therefore holds without being imposed, and
-the minimised mean square is a variance. The criterion is local, one period at a time. It is not the
-global variance-optimal hedge of \citetunv{schweizer1995variance}, which minimises the variance of
-the terminal net loss. It does not depend on the side.
+the minimised mean square is a variance. The criterion is local, one period at a time. In the
+population, and without the restriction to a basis, it corresponds to the sequential regression that
+defines the strategy $\xi^H$ of \citet[Proposition~2.6]{schweizer1995variance}, which that paper
+identifies as the locally risk-minimising strategy. The global variance-optimal strategy treated
+there minimises the variance of the terminal net loss; it adds two terms to $\xi^H$ and coincides
+with it when the discounted price is a martingale \citep[Theorem~2.8 and Section~4.1]{schweizer1995variance}.
+With a drift different from the rate, as here, the two differ in general. The variance hedge does not
+depend on the side.
 
-\paragraph{Expected shortfall.} By the representation of \citetunv{rockafellar2000cvar}, the sample ES
+\paragraph{Expected shortfall.} By the representation of \citet{rockafellar2000cvar}, the sample ES
 at level $\alpha$ of the local loss $L=\pm\Delta W$ is minimised by the linear program
 \begin{equation}\label{eq:es}
   \min_{\psi,\,v,\,u}\ v+\frac{1}{(1-\alpha)N}\sum_{k=1}^{N}u_k

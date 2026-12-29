@@ -13,4 +13,6 @@ Location: shared drive `AFMA_Quant_Lab/06_pricing_options/references`. Target na
 | `godin2016cvar.pdf` | `HedgingVaRVCaRTransactCostsV5-FinalSubmit-May2015.pdf` | accepted manuscript, v3 May 2015, stamped 23 Jan 2016 | Quant. Finance (volume and pages not recorded) |
 
 Page numbers in `reading-map.md` are those of the version held, not of the journal.
-Not in the folder: `macias2025static` (the Lead has it), `bcbs_mar33` (bis.org), `lim2011fragility`.
+`macias2025static`: published chapter, 33 pages, open access (CC BY-NC); read from the copy the Lead attached
+in the working session. It is not in the shared folder yet. Also not in the folder: `bcbs_mar33` (bis.org)
+and `lim2011fragility` (not cited).

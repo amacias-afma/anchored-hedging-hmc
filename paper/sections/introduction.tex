@@ -4,7 +4,8 @@ A derivatives desk and the risk function of the same institution read one book w
 desk hedges to keep its daily P\&L stable, which in a least-squares setting means minimising the
 variance of the hedging error. Capital is charged on the tail: the Basel market-risk standard measures
 it by expected shortfall at a 97.5th percentile, one-tailed \citep[MAR33.3]{bcbs_mar33}. When the
-hedging error is symmetric and thin-tailed the two criteria select nearly the same hedge. When it is
+hedging error is symmetric and thin-tailed the two criteria select nearly the same hedge; for normal
+losses with a fixed mean they select the same one \citep[Section~3]{rockafellar2000cvar}. When it is
 skewed, as under jumps or coarse rebalancing, they do not, and each leaves in the other an exposure
 that its own objective never reports: the variance hedge carries tail risk it does not measure, and
 the ES hedge adds variance it does not measure.
@@ -29,7 +30,9 @@ remains one linear program per date. At $\gamma=0$ it is the ES hedge; above a f
 $\gamma^\star$ it is exactly the variance hedge (Proposition~\ref{prop:threshold}); and because the
 penalty is in currency, like ES, $\gamma$ is the inverse of a price per unit of ES
 (Section~\ref{sec:capital}). The construction comes from the authors' work on static liquidation
-\citeunv{macias2025static}.
+\citep[Section~2.7]{macias2025static}. There the objective is a convex combination, $\gamma$ times
+the tail term plus $1-\gamma$ times the distance, so the $\gamma$ of that chapter runs the other way:
+$\gamma=1$ is its pure tail program.
 
 \paragraph{Why variance as the anchor.} Variance is a poor measure of risk: a quadratic criterion
 penalises profits and losses alike, as \citet{pochart2004shortfall} and \citet{godin2016cvar} both
@@ -76,11 +79,11 @@ shortfall threshold, their adaptive basis), and we make no statement about their
 \paragraph{Related work.} The paper belongs to the Hedged Monte Carlo line: \citet{potters2001hmc} for
 the variance criterion and \citet{pochart2004shortfall} for a local shortfall criterion. Our ES program
 differs from the latter in that the threshold is optimised together with the hedge, through the
-representation of \citetunv{rockafellar2000cvar}, instead of being fixed. Outside that line the tail
+representation of \citet{rockafellar2000cvar}, instead of being fixed. Outside that line the tail
 of the hedging error is usually controlled globally, at maturity. \citet{godin2016cvar} minimises
 the CVaR of the terminal hedging error under transaction costs by dynamic programming; he classes
 date-by-date criteria such as ours as local and names myopia as their flaw, and his benchmarks include
-global quadratic and semi-quadratic hedging. \citetunv{buehler2019deep} train neural-network strategies
+global quadratic and semi-quadratic hedging. \citet{buehler2019deep} train neural-network strategies
 under convex risk measures, expected shortfall among them, in the presence of frictions. Both take one
 criterion as the objective; the anchor puts two in one program. We make no numerical comparison with
 either, and our criterion is local: its trade-off at maturity is weaker than the local one

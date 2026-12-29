@@ -94,3 +94,56 @@ PDF held: the copy the Lead attached in the working session (33 pages), not in t
 
 Cross-check with the material filed on 2026-09-13: the Lead stated on 2026-12-29 that the paper does not
 contradict it. Not checked independently here (the filed documents are not in this project).
+
+## Third pass, 2026-12-29: the five remaining sources read in full
+
+All five are now VERIFIED and cited without flag. Same caveat as before: the reading was done on text
+extracted from the PDFs, where long formulas are partly garbled; a claim that rests on a formula should
+be checked against the PDF by eye.
+
+| Claim in the draft | Key | Where in the source |
+|---|---|---|
+| The local variance hedge corresponds to the sequential regression that defines xi^H, identified there as the locally risk-minimising strategy | `schweizer1995variance` | Proposition 2.6 (formula for xi^H), p. 11-12; identification with Schweizer (1988, 1991), p. 15 |
+| The global variance-optimal strategy adds two terms to xi^H | `schweizer1995variance` | Theorem 2.8 and the paragraph after it, p. 15 |
+| Global and local coincide when the price is a martingale | `schweizer1995variance` | Sec. 4.1, eq. (4.1), p. 19 |
+| For normal losses with a fixed mean, minimum CVaR and minimum variance select the same solution | `rockafellar2000cvar` | Sec. 3, Proposition, p. 10 |
+| Sample ES minimised by a linear program | `rockafellar2000cvar` | eq. (9) p. 6; eq. (17) and the reduction after it, pp. 8-9 |
+| Jump diffusion with Poisson arrivals; log-normal jump sizes | `merton1976jumps` | Sec. 2, eq. (2), p. 128-129; log-normal case, p. 129 and p. 135 |
+| Neural-network strategies under convex risk measures, expected shortfall among them, with frictions | `buehler2019deep` | Abstract; problem (3.1), p. 7; Example 3.9, p. 11; Sec. 5.2, p. 20 |
+| The anchor: tail term plus an L1 distance, in the factor W of the covariance, to the minimum-variance solution | `macias2025static` | Sec. 2.7.1-2.7.2, eqs. (2.24)-(2.30), pp. 70-72; Lemma 2.7.1, p. 73 |
+| The chapter's gamma runs the other way (gamma = 1 is no regularisation) | `macias2025static` | eq. (2.30); Sec. 2.8.2, p. 80 |
+| The chapter reports a longer run time with the quadratic term | `macias2025static` | Sec. 2.7.1, p. 71; Sec. 2.8.2 and Fig. 2.13, pp. 82-83; Conclusions, p. 84 |
+
+### Correction of a correction
+The first pass (28-12) said that Schweizer (1995) "does not define the local risk-minimising hedge" and
+removed the sentence. That was too strong. The paper is about the global problem, but its Proposition 2.6
+gives the sequential-regression formula for xi^H and the text names it as the locally risk-minimising
+strategy of Schweizer (1988, 1991). The draft now cites it for exactly that, and keeps the distinction
+from the global strategy. The step from xi^H to the Hedged Monte Carlo regression (population, no basis)
+is ours, not a statement of the source. Still true: the paper says nothing about the delta or
+Black-Scholes.
+
+### Found in the full readings, not used in the draft
+- `rockafellar2000cvar`, Sec. 3 and Tables 5-6, pp. 11-15: with sampled scenarios the minimum-CVaR
+  portfolio converges slowly to the minimum-variance one, and the authors note that at the optimum the
+  risk measures are little sensitive to the positions. This is close to the question of the paper (the ES
+  program moves the hedge where the tail scenarios do not constrain it) and to the conjecture in the
+  Discussion.
+- `rockafellar2000cvar` assumes a continuous loss distribution and leaves the general case to a later
+  paper (p. 4). Godin cites that later paper (2002) instead.
+- `merton1976jumps`, Sec. 2, p. 132: with a Black-Scholes hedge the writer earns a little most of the
+  time and suffers large losses when a jump arrives; the buyer has the opposite profile. This is the
+  asymmetry between seller and buyer that our Merton cells show. Sec. 2, p. 131: no portfolio of stock
+  and option removes the jump risk.
+- `buehler2019deep`, Sec. 5.2, p. 24: at higher risk aversion (95% and 99% CVaR) the strategy for a call
+  spread "flattens". Same direction as Pochart and Bouchaud. Remark 5.1, p. 20: their experiments are
+  under a risk-neutral measure; ours are under P. Remark 4.8, p. 13: an L1 penalty with a multiplier is
+  used there for trading constraints, a different object from the anchor.
+- `macias2025static`, Sec. 2.3.2, p. 57: the chapter itself states that the variance criterion treats
+  profit and loss alike. Sec. 2.8.2, Table 2.12 and p. 83: at its gamma = 0.9 the quadratic version gives
+  almost the variance solution "because the quadratic norm weighs too much"; this is a scale effect of
+  its convex-combination weight and is not comparable with our L1-against-L2 scores. Remark 2.7.2, p. 73:
+  the L1 norm is not used there to obtain a sparse q. Our threshold result is about the coordinates
+  W'(q - q*), not about q, so the two statements are compatible. The chapter says the method first
+  appeared in the first author's 2014 PhD thesis (IMPA); the draft's Conflicts line mentions only a 2015
+  draft.
