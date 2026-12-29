@@ -1,7 +1,8 @@
 """Paper-only numbers and tables that the RiO deck generator does not produce.
 
 Reads notebooks/f1_verdict.csv, notebooks/timing_same_solver.csv, notebooks/timing_100k.csv and
-notebooks/exploratory_counts.csv. Writes paper/numbers-extra.tex and paper/tables/timing.tex.
+notebooks/exploratory_counts.csv, notebooks/exploratory_counts_other.csv and notebooks/LOG.md
+(row dates only). Writes paper/numbers-extra.tex and paper/tables/timing.tex.
 No number is typed here: every value is computed from those files.
 """
 from pathlib import Path
@@ -49,6 +50,19 @@ macros["nTimeNmax"] = f"{int(tt.N.max()):,}".replace(",", "{,}")
 # ---- exploratory counts by study (validation only)
 ec = pd.read_csv(NB / "exploratory_counts.csv")
 macros["nExplStudies"] = len(ec)
+
+# ---- counts kept apart from the validation total, and the development log
+import subprocess, re
+eo = pd.read_csv(NB / "exploratory_counts_other.csv")
+macros["nProbeSpecs"] = int(eo[eo.data.str.startswith("validation")].specifications.sum())
+macros["nTrainOnlySpecs"] = int(eo[eo.data == "training only"].specifications.sum())
+dates = [m.group(1) for m in (re.match(r"\| (\d{4}-\d{2}-\d{2}) \|", l) for l in (NB / "LOG.md").read_text().splitlines()) if m]
+macros["nLogRows"] = len(dates)
+macros["nLogRowsPre"] = sum(d < "2026-11-03" for d in dates)     # H1 was registered on 2026-11-03
+# ---- commit of the registered results and of the code that produced them
+macros["nResultsCommit"] = subprocess.run(
+    ["git", "log", "-1", "--format=%h", "--", "results", "src"], cwd=HERE.parent,
+    capture_output=True, text=True, check=True).stdout.strip()
 
 (HERE / "numbers-extra.tex").write_text(
     "".join(f"\\newcommand{{\\{k}}}{{{v}}}\n" for k, v in macros.items()))

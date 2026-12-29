@@ -9,8 +9,11 @@ nothing here is guessed.
 
 Where the method was proposed, for portfolio liquidation.
 
-- Title: **TODO — PENDING, the author is locating it.**
-- Defence year: **TODO — PENDING.**
+- Title: *Numerical methods and models for portfolio liquidation, risk quantification and project
+  evaluation*. PhD thesis, Instituto Nacional de Matemática Pura e Aplicada (IMPA), Rio de Janeiro.
+- Date: December 2014.
+- Source of both: reference [4] of Macías & Zubelli (2025), read 2026-12-29. The thesis itself has
+  not been retrieved.
 - Repository permalink: **TODO — PENDING.**
 
 ## 2. Macías & Zubelli (2015), *Pricing and Hedging with Minimum Local Expected Shortfall and Variance*

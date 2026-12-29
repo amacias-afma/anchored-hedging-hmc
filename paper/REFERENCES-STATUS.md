@@ -75,3 +75,13 @@ Seven PDFs supplied by the Lead; versions in `references/pdfs-INDEX.md`, claims 
   the Black-Scholes limit; it supports neither and both uses were removed. "The same recursion" for
   Pochart and Bouchaud was reworded.
 - Still not retrieved: `lim2011fragility`; `macias2025static` and `bcbs_mar33` are not in the folder.
+
+Update 2026-12-29: `godin2016cvar` read in full, VERIFIED, cited without flag. `macias2025static`: passage
+read (Sec. 2.7, pp. 71-73), still flagged. Still flagged pending a full reading or a decision of the Lead:
+`schweizer1995variance`, `rockafellar2000cvar`, `merton1976jumps`, `buehler2019deep`, `macias2025static`.
+
+Update 2026-12-29 (later): `schweizer1995variance`, `rockafellar2000cvar`, `merton1976jumps`,
+`buehler2019deep` and `macias2025static` read in full. Every key cited in the draft is now VERIFIED and no
+citation carries the red flag. Versions read are in `references/pdfs-INDEX.md`; three of them are
+preprints or manuscripts, not the journal text. The sentence on Schweizer (1995) was restored in a
+narrower form (see the reading map, "Correction of a correction").
