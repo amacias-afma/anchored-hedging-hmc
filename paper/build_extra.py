@@ -60,9 +60,21 @@ dates = [m.group(1) for m in (re.match(r"\| (\d{4}-\d{2}-\d{2}) \|", l) for l in
 macros["nLogRows"] = len(dates)
 macros["nLogRowsPre"] = sum(d < "2026-11-03" for d in dates)     # H1 was registered on 2026-11-03
 # ---- commit of the registered results and of the code that produced them
-macros["nResultsCommit"] = subprocess.run(
-    ["git", "log", "-1", "--format=%h", "--", "results", "src"], cwd=HERE.parent,
-    capture_output=True, text=True, check=True).stdout.strip()
+# With git history: ask git, and keep the tracked record results-commit.txt in step with it.
+# Without it (a source archive): read the tracked record, so the build does not need git.
+record = HERE / "results-commit.txt"
+try:
+    commit = subprocess.run(
+        ["git", "log", "-1", "--format=%h", "--", "results", "src"], cwd=HERE.parent,
+        capture_output=True, text=True, check=True).stdout.strip()
+except (OSError, subprocess.CalledProcessError):
+    commit = ""
+if commit:
+    if not record.exists() or record.read_text().strip() != commit:
+        record.write_text(commit + "\n")
+else:
+    commit = record.read_text().strip()
+macros["nResultsCommit"] = commit
 
 (HERE / "numbers-extra.tex").write_text(
     "".join(f"\\newcommand{{\\{k}}}{{{v}}}\n" for k, v in macros.items()))

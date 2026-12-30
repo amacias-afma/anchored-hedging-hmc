@@ -2,6 +2,9 @@
 #   make assets  run the RiO deck generator (reads results/ and notebooks/) and copy its
 #                figures, tables and numbers.tex here; then build_extra.py for paper-only items
 #   make pdf     build main.pdf
+# Needs: the Python packages of ../requirements.txt, and a TeX distribution with latexmk,
+# pdflatex and bibtex. Git is optional: without history the commit printed in the Disclosure
+# is read from results-commit.txt.
 SLIDES := ../talk/rio2026/slides
 .PHONY: all assets pdf clean
 all: assets pdf
